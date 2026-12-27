@@ -162,7 +162,7 @@ export function ExerciseRunner({
               {exercise.center} {exercise.year} {exercise.day && `· ${exercise.day}`} · {exercise.totalPoints} points
             </div>
             <h1 className="mt-1 text-xl font-bold text-slate-900">
-              {exercise.title}
+              <MathText inline content={exercise.title} />
             </h1>
           </div>
 
@@ -245,7 +245,10 @@ export function ExerciseRunner({
               <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-700">
-                    {currentArchetype?.title ?? currentUnit.primaryArchetypeId}
+                    <MathText
+                      inline
+                      content={currentArchetype?.title ?? currentUnit.primaryArchetypeId}
+                    />
                   </span>
                   <span className="text-xs font-semibold text-slate-500">
                     Barème : {currentUnit.maxPoints} pts
@@ -262,7 +265,7 @@ export function ExerciseRunner({
                 )}
 
                 <h2 className="mt-4 text-base font-bold text-slate-900">
-                  {currentUnit.label}
+                  <MathText inline content={currentUnit.label} />
                 </h2>
                 <div className="mt-2 text-sm text-slate-800">
                   <MathText content={currentUnit.prompt} />
@@ -292,7 +295,7 @@ export function ExerciseRunner({
                         className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs text-amber-950"
                       >
                         <strong className="mr-1">Indice {i + 1} :</strong>
-                        <MathText content={hint} className="inline" />
+                        <MathText inline content={hint} />
                       </div>
                     ))}
                   </div>
@@ -313,7 +316,7 @@ export function ExerciseRunner({
                 {exercise.units.map((u) => (
                   <div key={u.id} className="py-4 first:pt-1 last:pb-0">
                     <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-                      <span>{u.label}</span>
+                      <MathText inline content={u.label} />
                       <span>{u.maxPoints} pts</span>
                     </div>
                     <div className="mt-1.5 text-sm text-slate-800">

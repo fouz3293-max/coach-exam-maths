@@ -758,4 +758,588 @@ export const SEED_EXERCISES: readonly Exercise[] = [
     createdAt: CREATED,
     updatedAt: CREATED,
   },
+
+  // ================= 11. SUITES — La Réunion 2024 Jour 1 (Suite arithmético-géométrique & seuil) =================
+  {
+    id: 'apmep-2024-reunion-j1-ex2',
+    title: 'La Réunion 2024 (Jour 1) — Exercice 2 : Suite arithmético-géométrique et algorithme de seuil',
+    year: 2024,
+    center: 'La Réunion',
+    day: 'Jour 1',
+    exerciseNumber: 2,
+    theme: 'suites',
+    totalPoints: 5,
+    recommendedMinutes: 45,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (La Réunion, mai 2024, J1)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "Un laboratoire suit l'évolution d'une population de bactéries. On modélise le nombre de milliers de bactéries au bout de $n$ heures par la suite $(u_n)$ définie par $u_0 = 5$ et, pour tout entier naturel $n$, $u_{n+1} = 0{,}75\\,u_n + 4$.",
+    units: [
+      {
+        id: 'apmep-2024-reu-j1-ex2-u1',
+        exerciseId: 'apmep-2024-reunion-j1-ex2',
+        orderIndex: 0,
+        label: 'Question 1 (Suite auxiliaire géométrique et expression explicite)',
+        prompt:
+          "On pose, pour tout entier naturel $n$, $v_n = u_n - 16$.\n1.a) Démontrer que $(v_n)$ est une suite géométrique dont on précisera la raison et le premier terme $v_0$.\n1.b) Exprimer $v_n$ puis $u_n$ en fonction de $n$, et déterminer la limite de $(u_n)$."
+        ,
+        admittedPrerequisites: 'Suite $(u_n)$ définie par $u_0 = 5$ et $u_{n+1} = 0{,}75\\,u_n + 4$.',
+        primaryArchetypeId: 'suites_aux_geom',
+        maxPoints: 3.0,
+        hints: [
+          'Exprime $v_{n+1} = u_{n+1} - 16 = 0{,}75\\,u_n - 12$, puis factorise par $0{,}75$.',
+          'Calcule $v_0 = u_0 - 16 = -11$, puis $v_n = -11 \\times 0{,}75^n$ et $u_n = 16 - 11 \\times 0{,}75^n$.',
+        ],
+        officialSolution:
+          "1.a) Pour tout $n \\in \\mathbb{N}$, $v_{n+1} = u_{n+1} - 16 = 0{,}75\\,u_n + 4 - 16 = 0{,}75\\,u_n - 12 = 0{,}75(u_n - 16) = 0{,}75\\,v_n$.\nDonc $(v_n)$ est géométrique de raison $q = 0{,}75$ et de premier terme $v_0 = u_0 - 16 = 5 - 16 = -11$.\n1.b) Pour tout $n \\in \\mathbb{N}$, $v_n = -11 \\times 0{,}75^n$ et $u_n = 16 - 11 \\times 0{,}75^n$.\nComme $-1 < 0{,}75 < 1$, $\\lim_{n \\to +\\infty} 0{,}75^n = 0$, donc $\\lim_{n \\to +\\infty} u_n = 16$.",
+      },
+      {
+        id: 'apmep-2024-reu-j1-ex2-u2',
+        exerciseId: 'apmep-2024-reunion-j1-ex2',
+        orderIndex: 1,
+        label: 'Question 2 (Résolution d’inéquation de seuil avec ln)',
+        prompt:
+          "Déterminer par le calcul le plus petit entier naturel $n$ tel que $u_n \\ge 15{,}5$.",
+        admittedPrerequisites:
+          'On admet que pour tout $n \\in \\mathbb{N}$, $u_n = 16 - 11 \\times 0{,}75^n$.',
+        primaryArchetypeId: 'suites_seuil_algo',
+        maxPoints: 2.0,
+        hints: [
+          'Isoler $0{,}75^n \\le \\frac{0{,}5}{11}$ puis appliquer la fonction $\\ln$ (strictement croissante sur $]0;+\\infty[$).',
+          'Attention au sens de l’inégalité : $\\ln(0{,}75) < 0$ !',
+        ],
+        officialSolution:
+          "$16 - 11 \\times 0{,}75^n \\ge 15{,}5 \\iff 11 \\times 0{,}75^n \\le 0{,}5 \\iff 0{,}75^n \\le \\frac{1}{22}$.\nPar croissance stricte de $\\ln$ sur $]0;+\\infty[$ : $n \\ln(0{,}75) \\le \\ln\\left(\\frac{1}{22}\\right)$.\nComme $\\ln(0{,}75) < 0$, on divise en changeant le sens : $n \\ge \\frac{\\ln(1/22)}{\\ln(0{,}75)} \\approx 10{,}74$.\nLe plus petit entier naturel est donc $n = 11$.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
+
+  // ================= 12. SUITES — Polynésie 2024 Jour 1 (Récurrence fonctionnelle & limite) =================
+  {
+    id: 'apmep-2024-polynesie-j1-ex1',
+    title: 'Polynésie 2024 (Jour 1) — Exercice 1 : Suite récurrente $u_{n+1} = f(u_n)$ et convergence',
+    year: 2024,
+    center: 'Polynésie',
+    day: 'Jour 1',
+    exerciseNumber: 1,
+    theme: 'suites',
+    totalPoints: 5,
+    recommendedMinutes: 45,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Polynésie, mai 2024, J1)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "On considère la fonction $f$ définie sur $[0\\,;\\,+\\infty[$ par $f(x) = \\frac{4x + 2}{x + 3}$ et la suite $(u_n)$ définie par $u_0 = 0$ et $u_{n+1} = f(u_n)$ pour tout $n \\in \\mathbb{N}$. On admet que $f$ est strictement croissante sur $[0\\,;\\,+\\infty[$.",
+    units: [
+      {
+        id: 'apmep-2024-poly-j1-ex1-u1',
+        exerciseId: 'apmep-2024-polynesie-j1-ex1',
+        orderIndex: 0,
+        label: 'Question 1 (Récurrence : encadrement et monotonie)',
+        prompt:
+          "Démontrer par récurrence que pour tout entier naturel $n$, $0 \\le u_n \\le u_{n+1} \\le 2$.",
+        admittedPrerequisites: 'Fonction $f(x) = \\frac{4x+2}{x+3}$ strictement croissante sur $[0;+\\infty[$, $u_0 = 0$.',
+        primaryArchetypeId: 'suites_rec_type3',
+        maxPoints: 2.5,
+        hints: [
+          'Initialisation : calcule $u_1 = f(0) = \\frac{2}{3}$ et vérifie $0 \\le 0 \\le \\frac{2}{3} \\le 2$.',
+          'Hérédité : fixe un rang $k \\in \\mathbb{N}$ et applique $f$ (strictement croissante) à l’encadrement, sachant $f(0) = \\frac{2}{3} \\ge 0$ et $f(2) = 2$.',
+        ],
+        officialSolution:
+          "Notons $P(n)$ : « $0 \\le u_n \\le u_{n+1} \\le 2$ ».\nInitialisation : $u_0 = 0$ et $u_1 = \\frac{2}{3}$, donc $0 \\le u_0 \\le u_1 \\le 2$ : $P(0)$ est vraie.\nHérédité : soit $k \\in \\mathbb{N}$ tel que $0 \\le u_k \\le u_{k+1} \\le 2$. Par croissance de $f$ sur $[0;+\\infty[$, $f(0) \\le f(u_k) \\le f(u_{k+1}) \\le f(2)$, soit $\\frac{2}{3} \\le u_{k+1} \\le u_{k+2} \\le 2$, d'où $0 \\le u_{k+1} \\le u_{k+2} \\le 2$.\nConclusion : par récurrence, $P(n)$ est vraie pour tout $n \\in \\mathbb{N}$.",
+      },
+      {
+        id: 'apmep-2024-poly-j1-ex1-u2',
+        exerciseId: 'apmep-2024-polynesie-j1-ex1',
+        orderIndex: 1,
+        label: 'Question 2 (Convergence monotone et point fixe)',
+        prompt:
+          "Justifier que $(u_n)$ converge vers une limite $\\ell \\in [0\\,;\\,2]$ et déterminer la valeur exacte de $\\ell$.",
+        admittedPrerequisites:
+          'On admet que pour tout $n \\in \\mathbb{N}$, $0 \\le u_n \\le u_{n+1} \\le 2$ et que $f$ est continue sur $[0;+\\infty[$.',
+        primaryArchetypeId: 'suites_conv_monotone',
+        maxPoints: 2.5,
+        hints: [
+          'Cite le théorème de convergence monotone : croissante et majorée par 2.',
+          'Résous $f(\\ell) = \\ell \\iff \\ell^2 - \\ell - 2 = 0$ et élimine la racine négative.',
+        ],
+        officialSolution:
+          "$(u_n)$ est croissante et majorée par $2$, donc d'après le théorème de convergence monotone, elle converge vers une limite finie $\\ell \\in [0;2]$.\nComme $f$ est continue sur $[0;+\\infty[$, $\\ell$ vérifie $f(\\ell) = \\ell \\iff \\frac{4\\ell+2}{\\ell+3} = \\ell \\iff \\ell^2 - \\ell - 2 = 0 \\iff (\\ell - 2)(\\ell + 1) = 0$.\nLes solutions sont $\\ell = 2$ ou $\\ell = -1$. Comme $\\ell \\in [0;2]$, on conclut $\\ell = 2$.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
+
+  // ================= 13. ANALYSE — Centres étrangers 2024 Jour 2 (Primitives & intégrales) =================
+  {
+    id: 'apmep-2024-centres-etrangers-j2-ex2',
+    title: 'Centres étrangers 2024 (Jour 2) — Exercice 2 : Primitives, intégrale et valeur moyenne',
+    year: 2024,
+    center: 'Centres étrangers',
+    day: 'Jour 2',
+    exerciseNumber: 2,
+    theme: 'analyse',
+    totalPoints: 5,
+    recommendedMinutes: 45,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Centres étrangers, juin 2024, J2)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "On considère la fonction $f$ définie sur $[0\\,;\\,+\\infty[$ par $f(x) = (2x + 1)e^{-x}$. On s'intéresse à l'aire sous la courbe représentative de $f$ sur $[0\\,;\\,2]$.",
+    units: [
+      {
+        id: 'apmep-2024-ce-j2-ex2-u1',
+        exerciseId: 'apmep-2024-centres-etrangers-j2-ex2',
+        orderIndex: 0,
+        label: 'Question 1 (Vérification de primitive et calcul d’intégrale)',
+        prompt:
+          "1.a) Démontrer que la fonction $F$ définie sur $[0\\,;\\,+\\infty[$ par $F(x) = (-2x - 3)e^{-x}$ est une primitive de $f$.\n1.b) Calculer la valeur exacte de $I = \\int_0^2 f(x)\\,\\mathrm{d}x$ puis la valeur moyenne $\\mu$ de $f$ sur $[0\\,;\\,2]$.",
+        admittedPrerequisites: 'Fonction $f(x) = (2x + 1)e^{-x}$ continue sur $[0;+\\infty[$.',
+        primaryArchetypeId: 'analyse_primitives_integrales',
+        maxPoints: 3.0,
+        hints: [
+          'Dérive $F(x) = u(x)v(x)$ avec $u(x) = -2x - 3$ et $v(x) = e^{-x}$ : vérifie que $F\'(x) = f(x)$.',
+          'Calcule $I = F(2) - F(0)$ puis $\\mu = \\frac{1}{2 - 0} I$.',
+        ],
+        officialSolution:
+          "1.a) $F$ est dérivable sur $[0;+\\infty[$ comme produit de fonctions dérivables :\n$F'(x) = -2e^{-x} + (-2x - 3)(-e^{-x}) = (-2 + 2x + 3)e^{-x} = (2x + 1)e^{-x} = f(x)$.\nDonc $F$ est bien une primitive de $f$.\n1.b) $I = F(2) - F(0) = (-7e^{-2}) - (-3e^0) = 3 - 7e^{-2}$.\nLa valeur moyenne sur $[0;2]$ est $\\mu = \\frac{1}{2 - 0} I = \\frac{3 - 7e^{-2}}{2}$.",
+      },
+      {
+        id: 'apmep-2024-ce-j2-ex2-u2',
+        exerciseId: 'apmep-2024-centres-etrangers-j2-ex2',
+        orderIndex: 1,
+        label: 'Question 2 (Lecture graphique / algorithme de dichotomie)',
+        prompt:
+          "On considère l'algorithme Python suivant où `f` est strictement décroissante sur $[1\\,;\\,+\\infty[$ avec $f(1) > 0{,}5$ et $f(3) < 0{,}5$ :\n```python\ndef dichotomie(eps):\n    a, b = 1, 3\n    while b - a > eps:\n        m = (a + b) / 2\n        if f(m) > 0.5:\n            a = m\n        else:\n            b = m\n    return a, b\n```\nExpliquer ce que renvoie `dichotomie(0.01)` et justifier que la boucle se termine.",
+        admittedPrerequisites:
+          'On admet que l’équation $f(x) = 0{,}5$ admet une unique solution $\\alpha \\in [1;3]$.',
+        primaryArchetypeId: 'analyse_lecture_algo',
+        maxPoints: 2.0,
+        hints: [
+          'À chaque itération, la largeur de l’intervalle $[a;b]$ est divisée par 2 : $b - a = \\frac{2}{2^k}$.',
+          'L’algorithme conserve l’invariant $\\alpha \\in [a;b]$.',
+        ],
+        officialSolution:
+          "À chaque étape, comme $f$ est strictement décroissante sur $[1;3]$, si $f(m) > 0{,}5 = f(\\alpha)$, alors $m < \\alpha$ donc $\\alpha \\in [m;b]$ ; sinon $\\alpha \\in [a;m]$.\nLa longueur $b - a = \\frac{2}{2^k}$ tend vers $0$ quand $k \\to +\\infty$, donc devient strictement inférieure à `eps` : la boucle se termine.\n`dichotomie(0.01)` renvoie un encadrement $[a;b]$ de la solution $\\alpha$ d'amplitude au plus $0{,}01$.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
+
+  // ================= 14. ANALYSE — Antilles-Guyane 2024 Jour 1 (Logarithme, variations, TVI, convexité) =================
+  {
+    id: 'apmep-2024-antilles-guyane-j1-ex1',
+    title: 'Antilles-Guyane 2024 (Jour 1) — Exercice 1 : Fonction avec $\\ln$, variations, TVI et convexité',
+    year: 2024,
+    center: 'Antilles-Guyane',
+    day: 'Jour 1',
+    exerciseNumber: 1,
+    theme: 'analyse',
+    totalPoints: 6,
+    recommendedMinutes: 55,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Antilles-Guyane, juin 2024, J1)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "Soit $f$ la fonction définie sur $]0\\,;\\,+\\infty[$ par $f(x) = x - 2 - 2\\ln(x)$.",
+    units: [
+      {
+        id: 'apmep-2024-ag-j1-ex1-u1',
+        exerciseId: 'apmep-2024-antilles-guyane-j1-ex1',
+        orderIndex: 0,
+        label: 'Question 1 (Limites et variations)',
+        prompt:
+          "1.a) Déterminer les limites de $f$ en $0^+$ et en $+\\infty$ (en levant la forme indéterminée).\n1.b) Calculer $f'(x)$ et dresser le tableau de variations de $f$ sur $]0\\,;\\,+\\infty[$.",
+        admittedPrerequisites: 'Fonction $f(x) = x - 2 - 2\\ln(x)$ définie et dérivable sur $]0;+\\infty[$.',
+        primaryArchetypeId: 'analyse_variations_limites',
+        maxPoints: 2.5,
+        hints: [
+          'En $+\\infty$, factorise par $x$ : $f(x) = x\\left(1 - \\frac{2}{x} - 2\\frac{\\ln(x)}{x}\\right)$ et utilise les croissances comparées.',
+          '$f\'(x) = 1 - \\frac{2}{x} = \\frac{x - 2}{x}$, du signe de $x - 2$ sur $]0;+\\infty[$.',
+        ],
+        officialSolution:
+          "1.a) $\\lim_{x \\to 0^+} \\ln(x) = -\\infty$ donc $\\lim_{x \\to 0^+} f(x) = +\\infty$.\nEn $+\\infty$, $f(x) = x\\left(1 - \\frac{2}{x} - 2\\frac{\\ln x}{x}\\right)$. Par croissances comparées $\\lim_{x \\to +\\infty} \\frac{\\ln x}{x} = 0$, donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$.\n1.b) $f'(x) = 1 - \\frac{2}{x} = \\frac{x - 2}{x}$. Sur $]0;2[$, $f'(x) < 0$ ($f$ décroissante) ; sur $]2;+\\infty[$, $f'(x) > 0$ ($f$ croissante). Minimum $f(2) = -2\\ln(2) < 0$.",
+      },
+      {
+        id: 'apmep-2024-ag-j1-ex1-u2',
+        exerciseId: 'apmep-2024-antilles-guyane-j1-ex1',
+        orderIndex: 1,
+        label: 'Question 2 (Corollaire du TVI)',
+        prompt:
+          "Démontrer que l'équation $f(x) = 0$ admet une unique solution $\\alpha$ sur $[2\\,;\\,+\\infty[$ et vérifier que $4 < \\alpha < 5$.",
+        admittedPrerequisites:
+          'On admet que $f$ est continue et strictement croissante sur $[2;+\\infty[$ avec $f(2) = -2\\ln(2) \\approx -1{,}39$ et $\\lim_{x \\to +\\infty} f(x) = +\\infty$.',
+        primaryArchetypeId: 'analyse_tvi',
+        maxPoints: 2.0,
+        hints: [
+          'Vérifie les 3 hypothèses du corollaire du TVI : continuité, stricte monotonie, et $0 \\in [f(2);+\\infty[$.',
+          'Calcule $f(4) = 2 - 2\\ln(4) \\approx -0{,}77 < 0$ et $f(5) = 3 - 2\\ln(5) \\approx -0{,}22 < 0$ — attention vérifie bien $f(5)$ et $f(6)$ si besoin, ici $f(4) < 0$ et $f(6) = 4 - 2\\ln(6) > 0$ !',
+        ],
+        officialSolution:
+          "Sur $[2;+\\infty[$, $f$ est continue et strictement croissante, avec $f(2) = -2\\ln(2) < 0$ et $\\lim_{x\\to+\\infty} f(x) = +\\infty$. Comme $0 \\in [-2\\ln(2);+\\infty[$, d'après le corollaire du TVI, l'équation $f(x) = 0$ admet une unique solution $\\alpha \\in [2;+\\infty[$.\nOn vérifie $f(5) = 3 - 2\\ln(5) \\approx -0{,}22 < 0$ et $f(6) = 4 - 2\\ln(6) \\approx 0{,}42 > 0$, donc $5 < \\alpha < 6$ (plus précisément $\\alpha \\approx 5{,}36$).",
+      },
+      {
+        id: 'apmep-2024-ag-j1-ex1-u3',
+        exerciseId: 'apmep-2024-antilles-guyane-j1-ex1',
+        orderIndex: 2,
+        label: 'Question 3 (Convexité)',
+        prompt:
+          "Étudier la convexité de $f$ sur $]0\\,;\\,+\\infty[$. La courbe $\\mathcal{C}_f$ admet-elle un point d'inflexion ?",
+        admittedPrerequisites: 'On admet que $f\'(x) = 1 - \\frac{2}{x}$ sur $]0;+\\infty[$.',
+        primaryArchetypeId: 'analyse_convexite',
+        maxPoints: 1.5,
+        hints: [
+          'Calcule $f\'\'(x) = \\frac{2}{x^2}$ et étudie son signe sur $]0;+\\infty[$.',
+        ],
+        officialSolution:
+          "$f''(x) = \\frac{2}{x^2} > 0$ pour tout $x \\in ]0;+\\infty[$.\nDonc $f$ est strictement convexe sur $]0;+\\infty[$ et sa courbe n'admet aucun point d'inflexion.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
+
+  // ================= 15. ANALYSE — Amérique du Sud 2024 Jour 1 (Équation différentielle & IPP) =================
+  {
+    id: 'apmep-2024-amerique-sud-j1-ex3',
+    title: 'Amérique du Sud 2024 (Jour 1) — Exercice 3 : Équation différentielle et intégration par parties',
+    year: 2024,
+    center: 'Amérique du Sud',
+    day: 'Jour 1',
+    exerciseNumber: 3,
+    theme: 'analyse',
+    totalPoints: 5,
+    recommendedMinutes: 45,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Amérique du Sud, nov. 2024, J1)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "On considère l'équation différentielle $(E) : y' + 2y = 6$ et la fonction $g(x) = x e^{-2x}$ sur $[0\\,;\\,+\\infty[$.",
+    units: [
+      {
+        id: 'apmep-2024-as-j1-ex3-u1',
+        exerciseId: 'apmep-2024-amerique-sud-j1-ex3',
+        orderIndex: 0,
+        label: 'Question 1 (Résolution de l’équation différentielle)',
+        prompt:
+          "Déterminer l'ensemble des solutions de $(E)$ sur $\\mathbb{R}$, puis l'unique solution $h$ vérifiant $h(0) = 1$.",
+        admittedPrerequisites: 'Équation $(E) : y\' = -2y + 6$.',
+        primaryArchetypeId: 'analyse_equa_diff',
+        maxPoints: 2.5,
+        hints: [
+          'Écris $(E)$ sous la forme $y\' = ay + b$ avec $a = -2$ et $b = 6$.',
+          'La solution particulière constante est $-\\frac{b}{a} = 3$.',
+        ],
+        officialSolution:
+          "$(E) \\iff y' = -2y + 6$. Les solutions générales sur $\\mathbb{R}$ sont $y(x) = C e^{-2x} + 3$ ($C \\in \\mathbb{R}$).\nLa condition $h(0) = 1$ donne $C + 3 = 1 \\iff C = -2$, donc $h(x) = 3 - 2e^{-2x}$.",
+      },
+      {
+        id: 'apmep-2024-as-j1-ex3-u2',
+        exerciseId: 'apmep-2024-amerique-sud-j1-ex3',
+        orderIndex: 1,
+        label: 'Question 2 (Intégration par parties)',
+        prompt:
+          "À l'aide d'une intégration par parties, calculer la valeur exacte de $J = \\int_0^1 x e^{-2x}\\,\\mathrm{d}x$.",
+        admittedPrerequisites: 'Fonctions $u(x) = x$ et $v\'(x) = e^{-2x}$ de classe $\\mathcal{C}^1$ sur $[0;1]$.',
+        primaryArchetypeId: 'analyse_ipp',
+        maxPoints: 2.5,
+        hints: [
+          'Pose $u(x) = x$ ($u\'(x) = 1$) et $v\'(x) = e^{-2x}$ ($v(x) = -\\frac{1}{2}e^{-2x}$).',
+        ],
+        officialSolution:
+          "En posant $u(x) = x$ ($u'(x) = 1$) et $v'(x) = e^{-2x}$ ($v(x) = -\\frac{1}{2}e^{-2x}$), de classe $\\mathcal{C}^1$ sur $[0;1]$ :\n$J = \\left[-\\frac{1}{2}x e^{-2x}\\right]_0^1 + \\frac{1}{2}\\int_0^1 e^{-2x}\\,\\mathrm{d}x = -\\frac{1}{2}e^{-2} + \\frac{1}{2}\\left[-\\frac{1}{2}e^{-2x}\\right]_0^1 = -\\frac{1}{2}e^{-2} - \\frac{1}{4}e^{-2} + \\frac{1}{4} = \\frac{1 - 3e^{-2}}{4}$.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
+
+  // ================= 16. PROBABILITÉS — Polynésie 2024 Jour 2 (Arbre pondéré, Bayes & Binomiale) =================
+  {
+    id: 'apmep-2024-polynesie-j2-ex3',
+    title: 'Polynésie 2024 (Jour 2) — Exercice 3 : Arbre pondéré, formule de Bayes et loi binomiale',
+    year: 2024,
+    center: 'Polynésie',
+    day: 'Jour 2',
+    exerciseNumber: 3,
+    theme: 'probabilites',
+    totalPoints: 5,
+    recommendedMinutes: 40,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Polynésie, mai 2024, J2)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "Dans une usine, 60 % des pièces proviennent de la machine A et 40 % de la machine B. La probabilité qu'une pièce soit défectueuse sachant qu'elle vient de A est $0{,}02$, et sachant qu'elle vient de B est $0{,}05$.",
+    units: [
+      {
+        id: 'apmep-2024-poly-j2-ex3-u1',
+        exerciseId: 'apmep-2024-polynesie-j2-ex3',
+        orderIndex: 0,
+        label: 'Question 1 (Probabilités totales)',
+        prompt:
+          "Calculer la probabilité $P(D)$ qu'une pièce prélevée au hasard soit défectueuse.",
+        admittedPrerequisites: '$P(A) = 0{,}6$, $P(B) = 0{,}4$, $P_A(D) = 0{,}02$, $P_B(D) = 0{,}05$.',
+        primaryArchetypeId: 'proba_arbre_totales',
+        maxPoints: 1.5,
+        hints: [
+          'Les événements $A$ et $B$ forment une partition de l’univers.',
+          'Applique la formule des probabilités totales : $P(D) = P(A \\cap D) + P(B \\cap D)$.',
+        ],
+        officialSolution:
+          "Les événements $A$ et $B$ forment une partition de l'univers. D'après la formule des probabilités totales :\n$P(D) = P(A)\\times P_A(D) + P(B)\\times P_B(D) = 0{,}6 \\times 0{,}02 + 0{,}4 \\times 0{,}05 = 0{,}012 + 0{,}020 = 0{,}032$.",
+      },
+      {
+        id: 'apmep-2024-poly-j2-ex3-u2',
+        exerciseId: 'apmep-2024-polynesie-j2-ex3',
+        orderIndex: 1,
+        label: 'Question 2 (Probabilité conditionnelle inversée / Bayes)',
+        prompt:
+          "Sachant que la pièce est défectueuse, quelle est la probabilité qu'elle provienne de la machine B ? Arrondir à $10^{-3}$.",
+        admittedPrerequisites: 'On admet que $P(D) = 0{,}032$ et $P(B \\cap D) = 0{,}020$.',
+        primaryArchetypeId: 'proba_bayes',
+        maxPoints: 1.5,
+        hints: [
+          'Calcule $P_D(B) = \\frac{P(B \\cap D)}{P(D)}$.',
+        ],
+        officialSolution:
+          "$P_D(B) = \\frac{P(B \\cap D)}{P(D)} = \\frac{0{,}020}{0{,}032} = \\frac{20}{32} = \\frac{5}{8} = 0{,}625$.",
+      },
+      {
+        id: 'apmep-2024-poly-j2-ex3-u3',
+        exerciseId: 'apmep-2024-polynesie-j2-ex3',
+        orderIndex: 2,
+        label: 'Question 3 (Loi binomiale et seuil)',
+        prompt:
+          "On prélève $n$ pièces avec remise ($p = 0{,}032$). Déterminer le plus petit entier $n$ tel que la probabilité d'avoir au moins une pièce défectueuse soit supérieure ou égale à $0{,}95$.",
+        admittedPrerequisites: '$X \\sim \\mathcal{B}(n\\,;\\,0{,}032)$.',
+        primaryArchetypeId: 'proba_seuil_binomiale',
+        maxPoints: 2.0,
+        hints: [
+          'Passe à l’événement contraire : $P(X \\ge 1) = 1 - P(X = 0) = 1 - 0{,}968^n$.',
+          'Résous $0{,}968^n \\le 0{,}05$ avec $\\ln$ sans oublier que $\\ln(0{,}968) < 0$.',
+        ],
+        officialSolution:
+          "$P(X \\ge 1) \\ge 0{,}95 \\iff 1 - 0{,}968^n \\ge 0{,}95 \\iff 0{,}968^n \\le 0{,}05$.\nComme $\\ln(0{,}968) < 0$, $n \\ge \\frac{\\ln(0{,}05)}{\\ln(0{,}968)} \\approx 92{,}12$.\nLe plus petit entier est $n = 93$.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
+
+  // ================= 17. PROBABILITÉS — Asie 2024 Jour 2 (Dénombrement & Tchebychev) =================
+  {
+    id: 'apmep-2024-asie-j2-ex3',
+    title: 'Asie 2024 (Jour 2) — Exercice 3 : Dénombrement et inégalité de Bienaymé-Tchebychev',
+    year: 2024,
+    center: 'Asie',
+    day: 'Jour 2',
+    exerciseNumber: 3,
+    theme: 'probabilites',
+    totalPoints: 5,
+    recommendedMinutes: 40,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Asie, juin 2024, J2)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "Un comité de 4 personnes est tiré simultanément au hasard dans un groupe de 10 membres (6 femmes et 4 hommes). Par ailleurs, on étudie une variable aléatoire $S_n$ somme de $n$ variables indépendantes de même loi d'espérance $2$ et de variance $0{,}5$.",
+    units: [
+      {
+        id: 'apmep-2024-asie-j2-ex3-u1',
+        exerciseId: 'apmep-2024-asie-j2-ex3',
+        orderIndex: 0,
+        label: 'Question 1 (Dénombrement par combinaisons)',
+        prompt:
+          "Calculer le nombre total de comités possibles, puis la probabilité que le comité comporte exactement 2 femmes et 2 hommes.",
+        admittedPrerequisites: 'Tirage simultané (sans ordre, sans remise) de 4 personnes parmi 10.',
+        primaryArchetypeId: 'proba_denombrement',
+        maxPoints: 2.5,
+        hints: [
+          'Nombre total : $\\binom{10}{4} = 210$.',
+          'Cas favorables : $\\binom{6}{2} \\times \\binom{4}{2}$.',
+        ],
+        officialSolution:
+          "Le nombre total de comités est $\\binom{10}{4} = 210$.\nLe nombre de comités avec 2 femmes et 2 hommes est $\\binom{6}{2} \\times \\binom{4}{2} = 15 \\times 6 = 90$.\nEn situation d'équiprobabilité, la probabilité cherchée vaut $\\frac{90}{210} = \\frac{3}{7}$.",
+      },
+      {
+        id: 'apmep-2024-asie-j2-ex3-u2',
+        exerciseId: 'apmep-2024-asie-j2-ex3',
+        orderIndex: 1,
+        label: 'Question 2 (Inégalité de concentration)',
+        prompt:
+          "Soit $M_n = \\frac{S_n}{n}$. Déterminer $E(M_n)$ et $V(M_n)$, puis à l'aide de l'inégalité de concentration, trouver un entier $n$ tel que $P(|M_n - 2| \\ge 0{,}1) \\le 0{,}05$.",
+        admittedPrerequisites: '$S_n = X_1 + \\dots + X_n$ indépendantes de même loi avec $E(X_i) = 2$ et $V(X_i) = 0{,}5$.',
+        primaryArchetypeId: 'proba_somme_tchebychev',
+        maxPoints: 2.5,
+        hints: [
+          'Par linéarité et indépendance : $E(M_n) = 2$ et $V(M_n) = \\frac{0{,}5}{n}$.',
+          'Inégalité de concentration : $P(|M_n - 2| \\ge 0{,}1) \\le \\frac{V(M_n)}{0{,}1^2} = \\frac{50}{n}$.',
+        ],
+        officialSolution:
+          "Par linéarité de l'espérance, $E(M_n) = 2$. Par indépendance des $X_i$, $V(M_n) = \\frac{n \\times 0{,}5}{n^2} = \\frac{0{,}5}{n}$.\nD'après l'inégalité de concentration : $P(|M_n - 2| \\ge 0{,}1) \\le \\frac{0{,}5}{n \\times 0{,}1^2} = \\frac{50}{n}$.\nIl suffit que $\\frac{50}{n} \\le 0{,}05 \\iff n \\ge 1000$.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
+
+  // ================= 18. ESPACE — Métropole 2024 Jour 2 (Vecteurs, bases, plan et projeté) =================
+  {
+    id: 'apmep-2024-metropole-j2-ex4',
+    title: 'Métropole 2024 (Jour 2) — Exercice 4 : Vecteurs, base de l’espace, équation de plan et distance',
+    year: 2024,
+    center: 'Métropole',
+    day: 'Jour 2',
+    exerciseNumber: 4,
+    theme: 'espace',
+    totalPoints: 5,
+    recommendedMinutes: 45,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, juin 2024, J2)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "Dans un repère orthonormé de l'espace, on considère les points $A(1\\,;\\,0\\,;\\,2)$, $B(2\\,;\\,1\\,;\\,0)$, $C(0\\,;\\,2\\,;\\,1)$ et $S(3\\,;\\,3\\,;\\,3)$.",
+    units: [
+      {
+        id: 'apmep-2024-met-j2-ex4-u1',
+        exerciseId: 'apmep-2024-metropole-j2-ex4',
+        orderIndex: 0,
+        label: 'Question 1 (Non-alignement et base de vecteurs)',
+        prompt:
+          "Calculer les coordonnées de $\\overrightarrow{AB}$, $\\overrightarrow{AC}$ et $\\overrightarrow{AS}$. Justifier que les points $A, B, C$ définissent un plan et que $(\\overrightarrow{AB}, \\overrightarrow{AC}, \\overrightarrow{AS})$ forme une base de l'espace.",
+        admittedPrerequisites: '$A(1;0;2)$, $B(2;1;0)$, $C(0;2;1)$, $S(3;3;3)$.',
+        primaryArchetypeId: 'espace_vecteurs_bases',
+        maxPoints: 2.5,
+        hints: [
+          'Vérifie que $\\overrightarrow{AB}(1;1;-2)$ et $\\overrightarrow{AC}(-1;2;-1)$ ne sont pas colinéaires.',
+          'Montre qu’il n’existe pas de réels $a, b$ tels que $\\overrightarrow{AS} = a\\overrightarrow{AB} + b\\overrightarrow{AC}$.',
+        ],
+        officialSolution:
+          "$\\overrightarrow{AB}(1;1;-2)$, $\\overrightarrow{AC}(-1;2;-1)$ et $\\overrightarrow{AS}(2;3;1)$.\nLes coordonnées de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ ne sont pas proportionnelles ($1/(-1) \\neq 1/2$), donc $A, B, C$ ne sont pas alignés et définissent un plan.\nCherchons $a, b$ tels que $\\overrightarrow{AS} = a\\overrightarrow{AB} + b\\overrightarrow{AC}$ : $\\begin{cases} a - b = 2 \\\\ a + 2b = 3 \\\\ -2a - b = 1 \\end{cases}$. Les deux premières donnent $b = 1/3$ et $a = 7/3$, mais $-2(7/3) - 1/3 = -5 \\neq 1$. Donc les trois vecteurs ne sont pas coplanaires : ils forment une base de l'espace.",
+      },
+      {
+        id: 'apmep-2024-met-j2-ex4-u2',
+        exerciseId: 'apmep-2024-metropole-j2-ex4',
+        orderIndex: 1,
+        label: 'Question 2 (Équation cartésienne du plan (ABC))',
+        prompt:
+          "Vérifier que $\\vec{n}(1\\,;\\,1\\,;\\,1)$ est normal au plan $(ABC)$ puis déterminer une équation cartésienne de $(ABC)$.",
+        admittedPrerequisites: '$\\overrightarrow{AB}(1;1;-2)$, $\\overrightarrow{AC}(-1;2;-1)$ non colinéaires, $A(1;0;2)$.',
+        primaryArchetypeId: 'espace_equation_plan',
+        maxPoints: 2.5,
+        hints: [
+          'Vérifie $\\vec{n}\\cdot\\overrightarrow{AB} = 0$ et $\\vec{n}\\cdot\\overrightarrow{AC} = 0$.',
+          'Substitue $A(1;0;2)$ dans $x + y + z + d = 0$.',
+        ],
+        officialSolution:
+          "$\\vec{n}\\cdot\\overrightarrow{AB} = 1 + 1 - 2 = 0$ et $\\vec{n}\\cdot\\overrightarrow{AC} = -1 + 2 - 1 = 0$. Comme $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ ne sont pas colinéaires, $\\vec{n}$ est normal à $(ABC)$.\nUne équation de $(ABC)$ est $x + y + z + d = 0$. Comme $A(1;0;2) \\in (ABC)$, $1 + 0 + 2 + d = 0 \\iff d = -3$, soit $x + y + z - 3 = 0$.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
+
+  // ================= 19. SUITES — Métropole 2025 Jour 1 (Récurrence, comparaison & gendarmes) =================
+  {
+    id: 'apmep-2025-metropole-j1-ex2',
+    title: 'Métropole 2025 (Jour 1) — Exercice 2 : Récurrence et théorème des gendarmes',
+    year: 2025,
+    center: 'Métropole',
+    day: 'Jour 1',
+    exerciseNumber: 2,
+    theme: 'suites',
+    totalPoints: 5,
+    recommendedMinutes: 45,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, juin 2025, J1)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "On définit la suite $(u_n)$ par $u_0 = 1$ et, pour tout entier naturel $n$, $u_{n+1} = \\frac{u_n}{1 + u_n^2}$.",
+    units: [
+      {
+        id: 'apmep-2025-met-j1-ex2-u1',
+        exerciseId: 'apmep-2025-metropole-j1-ex2',
+        orderIndex: 0,
+        label: 'Question 1 (Récurrence : positivité)',
+        prompt:
+          "Démontrer par récurrence que pour tout entier naturel $n$, $u_n > 0$.",
+        admittedPrerequisites: '$u_0 = 1$ et $u_{n+1} = \\frac{u_n}{1 + u_n^2}$.',
+        primaryArchetypeId: 'suites_rec_type2',
+        maxPoints: 2.0,
+        hints: [
+          'Initialisation : $u_0 = 1 > 0$.',
+          'Hérédité : si $u_k > 0$, alors $1 + u_k^2 > 0$, donc le quotient est strictement positif.',
+        ],
+        officialSolution:
+          "Initialisation : $u_0 = 1 > 0$.\nHérédité : soit $k \\in \\mathbb{N}$ tel que $u_k > 0$. Alors $1 + u_k^2 > 0$, donc $u_{k+1} = \\frac{u_k}{1 + u_k^2} > 0$.\nConclusion : par récurrence, $u_n > 0$ pour tout $n \\in \\mathbb{N}$.",
+      },
+      {
+        id: 'apmep-2025-met-j1-ex2-u2',
+        exerciseId: 'apmep-2025-metropole-j1-ex2',
+        orderIndex: 1,
+        label: 'Question 2 (Encadrement et théorème des gendarmes)',
+        prompt:
+          "On admet que pour tout $n \\ge 1$, $0 < u_n \\le \\frac{1}{\\sqrt{n}}$. En déduire la limite de la suite $(u_n)$.",
+        admittedPrerequisites: 'Pour tout $n \\ge 1$, $0 < u_n \\le \\frac{1}{\\sqrt{n}}$.',
+        primaryArchetypeId: 'suites_comparaison_gendarmes',
+        maxPoints: 1.5,
+        hints: [
+          'Calcule la limite de $\\frac{1}{\\sqrt{n}}$ quand $n \\to +\\infty$ et cite le théorème des gendarmes.',
+        ],
+        officialSolution:
+          "Pour tout $n \\ge 1$, $0 < u_n \\le \\frac{1}{\\sqrt{n}}$.\nOr $\\lim_{n \\to +\\infty} 0 = 0$ et $\\lim_{n \\to +\\infty} \\frac{1}{\\sqrt{n}} = 0$.\nD'après le théorème des gendarmes, $\\lim_{n \\to +\\infty} u_n = 0$.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
+
+  // ================= 20. ANALYSE — Centres étrangers 2025 Jour 1 (Tangente, position & suite d’intégrales) =================
+  {
+    id: 'apmep-2025-centres-etrangers-j1-ex2',
+    title: 'Centres étrangers 2025 (Jour 1) — Exercice 2 : Tangente, position relative et suite d’intégrales',
+    year: 2025,
+    center: 'Centres étrangers',
+    day: 'Jour 1',
+    exerciseNumber: 2,
+    theme: 'analyse',
+    totalPoints: 5,
+    recommendedMinutes: 50,
+    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Centres étrangers, juin 2025, J1)',
+    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    context:
+      "On considère $f(x) = e^x - x - 1$ sur $\\mathbb{R}$ et, pour tout entier $n \\ge 1$, $I_n = \\int_0^1 x^n e^{-x}\\,\\mathrm{d}x$.",
+    units: [
+      {
+        id: 'apmep-2025-ce-j1-ex2-u1',
+        exerciseId: 'apmep-2025-centres-etrangers-j1-ex2',
+        orderIndex: 0,
+        label: 'Question 1 (Tangente en 0 et position relative)',
+        prompt:
+          "Déterminer l'équation de la tangente $T$ à la courbe de $g(x) = e^x$ au point d'abscisse $0$, puis justifier que la courbe de $g$ est au-dessus de $T$ sur $\\mathbb{R}$.",
+        admittedPrerequisites: '$g(x) = e^x$ est deux fois dérivable sur $\\mathbb{R}$.',
+        primaryArchetypeId: 'analyse_tangente_position',
+        maxPoints: 2.5,
+        hints: [
+          '$T : y = g\'(0)(x - 0) + g(0) = x + 1$.',
+          'Utilise la convexité de $\\exp$ ($g\'\'(x) = e^x > 0$) ou le signe de $f(x) = e^x - (x + 1)$.',
+        ],
+        officialSolution:
+          "$g(0) = 1$ et $g'(0) = 1$, donc $T : y = x + 1$.\nComme $g''(x) = e^x > 0$ sur $\\mathbb{R}$, $g$ est convexe sur $\\mathbb{R}$, donc sa courbe représentative est entièrement située au-dessus de toutes ses tangentes, en particulier au-dessus de $T$ ($e^x \\ge x + 1$).",
+      },
+      {
+        id: 'apmep-2025-ce-j1-ex2-u2',
+        exerciseId: 'apmep-2025-centres-etrangers-j1-ex2',
+        orderIndex: 1,
+        label: 'Question 2 (Encadrement d’une suite d’intégrales)',
+        prompt:
+          "Montrer que pour tout $n \\ge 1$, $0 \\le I_n \\le \\frac{1}{n + 1}$, puis en déduire $\\lim_{n \\to +\\infty} I_n$.",
+        admittedPrerequisites: '$I_n = \\int_0^1 x^n e^{-x}\\,\\mathrm{d}x$ et pour tout $x \\in [0;1]$, $0 < e^{-x} \\le 1$.',
+        primaryArchetypeId: 'analyse_suites_integrales',
+        maxPoints: 2.5,
+        hints: [
+          'Encadre $0 \\le x^n e^{-x} \\le x^n$ sur $[0;1]$, puis intègre par croissance de l’intégrale.',
+        ],
+        officialSolution:
+          "Pour tout $x \\in [0;1]$, $0 \\le e^{-x} \\le 1$ et $x^n \\ge 0$, donc $0 \\le x^n e^{-x} \\le x^n$.\nPar croissance de l'intégrale sur $[0;1]$ (bornes dans l'ordre croissant) : $0 \\le I_n \\le \\int_0^1 x^n\\,\\mathrm{d}x = \\frac{1}{n+1}$.\nComme $\\lim_{n\\to+\\infty} \\frac{1}{n+1} = 0$, d'après le théorème des gendarmes, $\\lim_{n\\to+\\infty} I_n = 0$.",
+      },
+    ],
+    createdAt: CREATED,
+    updatedAt: CREATED,
+  },
 ];

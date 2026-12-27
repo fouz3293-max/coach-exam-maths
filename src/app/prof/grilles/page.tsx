@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save } from 'lucide-react';
 import { THEME_LABELS, type Archetype } from '@/domain/types';
+import { MathText } from '@/components/math/MathText';
 
 export default function TeacherRubricsPage() {
   const router = useRouter();
@@ -102,7 +103,9 @@ export default function TeacherRubricsPage() {
               }`}
             >
               <div className="opacity-75">{THEME_LABELS[a.theme]}</div>
-              <div>{a.title}</div>
+              <div>
+                <MathText inline content={a.title} />
+              </div>
             </button>
           ))}
         </div>
@@ -110,8 +113,12 @@ export default function TeacherRubricsPage() {
         {draft && (
           <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs lg:col-span-2">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">{draft.title}</h2>
-              <p className="mt-1 text-xs text-slate-500">{draft.description}</p>
+              <h2 className="text-lg font-bold text-slate-900">
+                <MathText inline content={draft.title} />
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                <MathText inline content={draft.description} />
+              </p>
             </div>
 
             <div className="space-y-3">

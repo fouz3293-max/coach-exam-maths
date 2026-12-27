@@ -12,6 +12,7 @@ import {
   type Student,
   type StudentStats,
 } from '@/domain/types';
+import { MathText } from '@/components/math/MathText';
 
 interface StudentDetailPayload {
   student: Student;
@@ -142,10 +143,12 @@ export default function TeacherStudentProfilePage() {
                   className="rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs"
                 >
                   <div className="flex justify-between font-semibold text-amber-950">
-                    <span>{err.label}</span>
+                    <MathText inline content={err.label} />
                     <span>{err.count}×</span>
                   </div>
-                  <p className="mt-1 text-amber-900">{err.reminder}</p>
+                  <p className="mt-1 text-amber-900">
+                    <MathText inline content={err.reminder} />
+                  </p>
                 </li>
               ))}
             </ul>

@@ -11,6 +11,7 @@ import type {
   ExerciseMode,
   Student,
 } from '@/domain/types';
+import { MathText } from '@/components/math/MathText';
 
 interface AssignmentProgress {
   studentId: string;
@@ -253,7 +254,7 @@ export default function TeacherAssignmentsPage() {
                     : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
                 }`}
               >
-                {arch.shortTitle}
+                <MathText inline content={arch.shortTitle} />
               </button>
             ))}
           </div>
@@ -277,7 +278,9 @@ export default function TeacherAssignmentsPage() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-slate-900">{asg.title}</h3>
+                <h3 className="text-base font-bold text-slate-900">
+                  <MathText inline content={asg.title} />
+                </h3>
                 <div className="text-xs text-slate-500">
                   Échéance : {new Date(asg.dueAt).toLocaleDateString('fr-FR')} ·{' '}
                   {asg.mode === 'bac_blanc' ? 'Bac blanc' : 'Pas à pas'} ·{' '}

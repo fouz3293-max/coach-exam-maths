@@ -5,7 +5,7 @@ import path from 'node:path';
 import { LocalJsonDataStore } from '@/lib/storage/local-store';
 
 describe('LocalJsonDataStore', () => {
-  it('bootstraps demo class TERM-G1, 28 archetypes, and 10 APMEP exercises', async () => {
+  it('bootstraps demo class TERM-G1, 28 archetypes, and 20 APMEP exercises', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bac-store-boot-'));
     const store = new LocalJsonDataStore(dir);
 
@@ -14,7 +14,7 @@ describe('LocalJsonDataStore', () => {
     const classes = await store.listClassesByTeacher('teacher-demo-1');
 
     expect(archetypes).toHaveLength(28);
-    expect(exercises).toHaveLength(10);
+    expect(exercises).toHaveLength(20);
     expect(classes.some((c) => c.code === 'TERM-G1')).toBe(true);
   });
 

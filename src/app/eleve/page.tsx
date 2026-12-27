@@ -21,6 +21,7 @@ import {
   type ThemeId,
 } from '@/domain/types';
 import { MasteryMap } from '@/components/student/MasteryMap';
+import { MathText } from '@/components/math/MathText';
 
 interface DashboardPayload {
   student: {
@@ -199,7 +200,7 @@ export default function StudentDashboardPage() {
                           Devoir prof
                         </span>
                         <div className="mt-1 text-sm font-semibold text-slate-900">
-                          {asg.title}
+                          <MathText inline content={asg.title} />
                         </div>
                         <div className="text-xs text-slate-600">
                           Échéance : {new Date(asg.dueAt).toLocaleDateString('fr-FR')}
@@ -230,7 +231,7 @@ export default function StudentDashboardPage() {
                           : 'Remédiation ciblée'}
                       </span>
                       <div className="mt-1 text-sm font-semibold text-slate-900">
-                        {arch?.title ?? item.archetypeId}
+                        <MathText inline content={arch?.title ?? item.archetypeId} />
                       </div>
                       <div className="text-xs text-slate-600">
                         {pair
@@ -273,12 +274,14 @@ export default function StudentDashboardPage() {
                   className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs"
                 >
                   <div className="flex items-center justify-between font-semibold text-amber-950">
-                    <span>{err.label}</span>
+                    <MathText inline content={err.label} />
                     <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px]">
                       {err.count}×
                     </span>
                   </div>
-                  <p className="mt-1 text-amber-900">{err.reminder}</p>
+                  <p className="mt-1 text-amber-900">
+                    <MathText inline content={err.reminder} />
+                  </p>
                 </li>
               ))}
             </ul>
@@ -367,7 +370,7 @@ export default function StudentDashboardPage() {
                     </span>
                   </div>
                   <h3 className="mt-1.5 text-base font-bold text-slate-900">
-                    {ex.title}
+                    <MathText inline content={ex.title} />
                   </h3>
                   <div className="mt-3 flex flex-wrap gap-1.5">
                     {ex.units.map((u) => (
@@ -375,8 +378,13 @@ export default function StudentDashboardPage() {
                         key={u.id}
                         className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700"
                       >
-                        {archById.get(u.primaryArchetypeId)?.shortTitle ??
-                          u.primaryArchetypeId}
+                        <MathText
+                          inline
+                          content={
+                            archById.get(u.primaryArchetypeId)?.shortTitle ??
+                            u.primaryArchetypeId
+                          }
+                        />
                       </span>
                     ))}
                   </div>
@@ -409,7 +417,13 @@ export default function StudentDashboardPage() {
                 >
                   <div>
                     <div className="text-xs font-semibold text-indigo-600">
-                      {archById.get(u.primaryArchetypeId)?.title ?? u.primaryArchetypeId}
+                      <MathText
+                        inline
+                        content={
+                          archById.get(u.primaryArchetypeId)?.title ??
+                          u.primaryArchetypeId
+                        }
+                      />
                     </div>
                     <div className="mt-0.5 text-sm font-medium text-slate-900">
                       {ex.center} {ex.year} — {u.label}

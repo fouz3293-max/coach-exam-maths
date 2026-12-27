@@ -340,6 +340,15 @@ export class LocalJsonDataStore implements DataStore {
     if (!fs.existsSync(this.storePath)) {
       const initial = createInitialDemoState();
       fs.writeFileSync(this.storePath, JSON.stringify(initial, null, 2), 'utf8');
+    } else {
+      // Merge any newly added SEED_EXERCISES into existing local store without overwriting user data
+      const current = this.readState();
+      const existingIds = new Set(current.exercises.map((e) => e.id));
+      const missing = SEED_EXERCISES.filter((e) => !existingIds.has(e.id));
+      if (missing.length > 0) {
+        current.exercises.push(...missing);
+        this.writeState(current);
+      }
     }
   }
 

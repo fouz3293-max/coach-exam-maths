@@ -11,6 +11,7 @@ import type {
   StudentStats,
 } from '@/domain/types';
 import { HeatmapMatrix } from '@/components/teacher/HeatmapMatrix';
+import { MathText } from '@/components/math/MathText';
 
 interface AnalyticsPayload {
   classes: Classroom[];
@@ -186,13 +187,15 @@ export default function TeacherAnalyticsPage() {
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-semibold text-slate-900">
-                      {err.label}
+                      <MathText inline content={err.label} />
                     </span>
                     <span className="shrink-0 rounded-full bg-rose-100 px-2 py-0.5 font-bold text-rose-800">
                       {err.affectedStudentsCount} élève(s) · {err.count}×
                     </span>
                   </div>
-                  <p className="mt-1 text-slate-600">{err.reminder}</p>
+                  <p className="mt-1 text-slate-600">
+                    <MathText inline content={err.reminder} />
+                  </p>
                 </li>
               ))}
             </ul>

@@ -8,6 +8,7 @@ import {
   type StudentStats,
   type ThemeId,
 } from '@/domain/types';
+import { MathText } from '@/components/math/MathText';
 
 interface HeatmapRow {
   readonly student: {
@@ -86,7 +87,7 @@ export function HeatmapMatrix({ archetypes, rows }: HeatmapMatrixProps) {
                     title={arch.title}
                     className="min-w-28 px-2 py-2.5 text-center font-semibold text-slate-700"
                   >
-                    {arch.shortTitle}
+                    <MathText inline content={arch.shortTitle} />
                   </th>
                 ))}
               </tr>

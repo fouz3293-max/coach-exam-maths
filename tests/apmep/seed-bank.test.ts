@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { SEED_EXERCISES } from '@/lib/apmep/seed-bank';
-import { getArchetypeById } from '@/domain/archetypes';
+import { DEFAULT_ARCHETYPES, getArchetypeById } from '@/domain/archetypes';
 import type { ThemeId } from '@/domain/types';
 
 describe('APMEP Verified Seed Bank', () => {
-  it('contains 8 to 12 real APMEP 2023-2025 exercises covering all 4 themes with valid attribution and archetype IDs', () => {
-    expect(SEED_EXERCISES.length).toBeGreaterThanOrEqual(8);
-    expect(SEED_EXERCISES.length).toBeLessThanOrEqual(12);
+  it('contains at least 20 real APMEP 2023-2025 exercises covering all 4 themes and all 28 archetypes', () => {
+    expect(SEED_EXERCISES.length).toBeGreaterThanOrEqual(20);
 
     const themes = new Set<ThemeId>();
+    const coveredArchetypes = new Set<string>();
     for (const ex of SEED_EXERCISES) {
       themes.add(ex.theme);
       expect(ex.year).toBeGreaterThanOrEqual(2023);
@@ -19,6 +19,7 @@ describe('APMEP Verified Seed Bank', () => {
 
       for (const unit of ex.units) {
         expect(getArchetypeById(unit.primaryArchetypeId)).toBeDefined();
+        coveredArchetypes.add(unit.primaryArchetypeId);
         if (unit.secondaryArchetypeId) {
           expect(getArchetypeById(unit.secondaryArchetypeId)).toBeDefined();
         }
@@ -30,6 +31,9 @@ describe('APMEP Verified Seed Bank', () => {
     }
 
     expect(themes).toEqual(new Set(['suites', 'analyse', 'probabilites', 'espace']));
+    for (const arch of DEFAULT_ARCHETYPES) {
+      expect(coveredArchetypes.has(arch.id)).toBe(true);
+    }
   });
 
   it('includes at least 2 distinct APMEP units for each recurrence type (1, 2, 3) and auxiliary geometric sequences', () => {
