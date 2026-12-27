@@ -17,6 +17,7 @@ export default function TeacherCopyReviewPage() {
   const [zoomPhoto, setZoomPhoto] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -26,13 +27,18 @@ export default function TeacherCopyReviewPage() {
           router.push('/prof/connexion');
           return;
         }
-        if (res.ok) {
-          const json = (await res.json()) as { attempt: Attempt };
-          setAttempt(json.attempt);
-          const source = json.attempt.teacherOverride ?? json.attempt.aiEvaluation;
-          setUnitEvals(source?.unitEvaluations ? [...source.unitEvaluations] : []);
-          setComment(json.attempt.teacherOverride?.comment ?? '');
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || 'Impossible de charger cette copie.');
         }
+        const loaded = json.attempt as Attempt;
+        setAttempt(loaded);
+        const source = loaded.teacherOverride ?? loaded.aiEvaluation;
+        setUnitEvals(source?.unitEvaluations ? [...source.unitEvaluations] : []);
+        setComment(loaded.teacherOverride?.comment ?? '');
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Erreur réseau.');
       })
       .finally(() => setLoading(false));
   }, [params.attemptId, router]);
@@ -65,6 +71,7 @@ export default function TeacherCopyReviewPage() {
     if (!attempt) return;
     setSaving(true);
     setSavedMsg(null);
+    setError(null);
     try {
       const res = await fetch(
         `/api/teacher/attempts/${encodeURIComponent(attempt.id)}/override`,
@@ -74,13 +81,16 @@ export default function TeacherCopyReviewPage() {
           body: JSON.stringify({ comment, unitEvaluations: unitEvals }),
         },
       );
-      if (res.ok) {
-        const json = (await res.json()) as { attempt: Attempt };
-        setAttempt(json.attempt);
-        setSavedMsg(
-          'Retouche enregistrée : la note, la maîtrise et les stats élève ont été recalculées immédiatement.',
-        );
+      const json = await res.json();
+      if (!res.ok) {
+        throw new Error(json.error || 'Échec de l’enregistrement.');
       }
+      setAttempt(json.attempt as Attempt);
+      setSavedMsg(
+        'Retouche enregistrée : la note, la maîtrise et les stats élève ont été recalculées immédiatement.',
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur d’enregistrement.');
     } finally {
       setSaving(false);
     }
@@ -115,6 +125,12 @@ export default function TeacherCopyReviewPage() {
           Soumise le {new Date(attempt.createdAt).toLocaleString('fr-FR')}
         </span>
       </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+          {error}
+        </div>
+      )}
 
       {savedMsg && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">

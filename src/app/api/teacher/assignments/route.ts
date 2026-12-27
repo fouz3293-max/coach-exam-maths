@@ -12,7 +12,9 @@ const CreateAssignmentSchema = z.object({
   archetypeIds: z.array(z.string()).default([]),
   targetUnitIds: z.array(z.string()).default([]),
   studentIds: z.array(z.string()).default([]),
-  dueAt: z.string().min(8),
+  dueAt: z
+    .string()
+    .refine((v) => !Number.isNaN(Date.parse(v)), 'Date limite invalide.'),
   blockAfterDueDate: z.boolean().default(false),
 });
 
@@ -44,20 +46,40 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       const stuAtts = attempts.filter(
         (a) => a.assignmentId === asg.id && a.studentId === s.id,
       );
-      const graded = stuAtts.find((a) => a.status === 'graded');
+      const gradedAtts = stuAtts.filter((a) => a.status === 'graded');
+      const requiredUnits =
+        asg.targetType === 'archetypes' && asg.targetUnitIds.length > 0
+          ? asg.targetUnitIds
+          : [];
+      const completed =
+        requiredUnits.length > 0
+          ? requiredUnits.every((uid) =>
+              gradedAtts.some((a) => a.unitId === uid),
+            )
+          : gradedAtts.length > 0;
       const late = stuAtts.some((a) => a.isLate);
+      const avgScore =
+        gradedAtts.length > 0
+          ? Math.round(
+              gradedAtts.reduce(
+                (sum, g) =>
+                  sum +
+                  (g.teacherOverride?.scorePercent ??
+                    g.aiEvaluation?.scorePercent ??
+                    0),
+                0,
+              ) / gradedAtts.length,
+            )
+          : null;
       return {
         studentId: s.id,
         displayName: s.displayName,
-        status: graded
+        status: completed
           ? 'completed'
           : stuAtts.length > 0
             ? 'in_progress'
             : 'not_started',
-        scorePercent:
-          graded?.teacherOverride?.scorePercent ??
-          graded?.aiEvaluation?.scorePercent ??
-          null,
+        scorePercent: avgScore,
         isLate: late,
       };
     });

@@ -16,19 +16,26 @@ export default function TeacherClassesPage() {
   const [bulkNames, setBulkNames] = useState('');
   const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const loadClasses = async () => {
-    const res = await fetch('/api/teacher/classes');
-    if (res.status === 401 || res.status === 403) {
-      router.push('/prof/connexion');
-      return;
+    try {
+      const res = await fetch('/api/teacher/classes');
+      if (res.status === 401 || res.status === 403) {
+        router.push('/prof/connexion');
+        return;
+      }
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Impossible de charger les classes.');
+      setClasses(json.classes as ClassWithStudents[]);
+      if (!selectedId && json.classes[0]) {
+        setSelectedId(json.classes[0].id);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur réseau.');
+    } finally {
+      setLoading(false);
     }
-    const json = (await res.json()) as { classes: ClassWithStudents[] };
-    setClasses(json.classes);
-    if (!selectedId && json.classes[0]) {
-      setSelectedId(json.classes[0].id);
-    }
-    setLoading(false);
   };
 
   useEffect(() => {
@@ -40,23 +47,27 @@ export default function TeacherClassesPage() {
   const handleCreateClass = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newClassName.trim()) return;
+    setError(null);
     const res = await fetch('/api/teacher/classes', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: newClassName }),
     });
-    if (res.ok) {
-      const data = (await res.json()) as { class: ClassWithStudents };
-      setNewClassName('');
-      setSelectedId(data.class.id);
-      setMessage(`Classe « ${data.class.name} » créée (code : ${data.class.code}).`);
-      await loadClasses();
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Impossible de créer la classe.');
+      return;
     }
+    setNewClassName('');
+    setSelectedId(data.class.id);
+    setMessage(`Classe « ${data.class.name} » créée (code : ${data.class.code}).`);
+    await loadClasses();
   };
 
   const handleBulkAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedClass) return;
+    setError(null);
     const names = bulkNames
       .split(/\r?\n/)
       .map((s) => s.trim())
@@ -70,15 +81,19 @@ export default function TeacherClassesPage() {
         body: JSON.stringify({ action: 'bulk_add_students', names }),
       },
     );
-    if (res.ok) {
-      setBulkNames('');
-      setMessage(`${names.length} élève(s) ajouté(s) avec codes PIN générés.`);
-      await loadClasses();
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Impossible d’ajouter les élèves.');
+      return;
     }
+    setBulkNames('');
+    setMessage(`${names.length} élève(s) ajouté(s) avec codes PIN générés.`);
+    await loadClasses();
   };
 
   const handleResetPin = async (studentId: string) => {
     if (!selectedClass) return;
+    setError(null);
     const res = await fetch(
       `/api/teacher/classes/${encodeURIComponent(selectedClass.id)}`,
       {
@@ -87,10 +102,13 @@ export default function TeacherClassesPage() {
         body: JSON.stringify({ action: 'reset_pin', studentId }),
       },
     );
-    if (res.ok) {
-      setMessage('Nouveau code PIN généré.');
-      await loadClasses();
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Échec de réinitialisation du PIN.');
+      return;
     }
+    setMessage('Nouveau code PIN généré.');
+    await loadClasses();
   };
 
   const handlePurgeClass = async () => {
@@ -102,15 +120,19 @@ export default function TeacherClassesPage() {
     ) {
       return;
     }
+    setError(null);
     const res = await fetch(
       `/api/teacher/classes/${encodeURIComponent(selectedClass.id)}`,
       { method: 'DELETE' },
     );
-    if (res.ok) {
-      setSelectedId('');
-      setMessage('Classe et données élèves purgées.');
-      await loadClasses();
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Échec de la purge de la classe.');
+      return;
     }
+    setSelectedId('');
+    setMessage('Classe et données élèves purgées.');
+    await loadClasses();
   };
 
   if (loading) {
@@ -142,6 +164,12 @@ export default function TeacherClassesPage() {
           Imprimer les cartes PIN
         </button>
       </div>
+
+      {error && (
+        <div className="no-print rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
+          {error}
+        </div>
+      )}
 
       {message && (
         <div className="no-print rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">

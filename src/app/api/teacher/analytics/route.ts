@@ -4,11 +4,12 @@ import { getDataStore } from '@/lib/storage';
 import { requireTeacher, jsonError } from '@/lib/api/guards';
 
 function escapeCsvCell(value: string | number | null): string {
-  const str = value === null ? '' : String(value);
-  if (/[",;\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
+  const raw = value === null ? '' : String(value);
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  if (/[",;\r\n]/.test(safe)) {
+    return `"${safe.replace(/"/g, '""')}"`;
   }
-  return str;
+  return safe;
 }
 
 export async function GET(req: NextRequest): Promise<NextResponse> {

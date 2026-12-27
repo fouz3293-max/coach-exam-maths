@@ -116,18 +116,29 @@ export function evaluateRemediationUpdate(
       continue;
     }
 
-    // Autonomous pass (>= 75% without hints): complete open remediation item and schedule J+5 or J+14 spaced review
+    // Autonomous pass (>= 75% without hints): complete open remediation items & schedule J+5 / J+14 spaced review
     if (autonomous && unitEval.scorePercent >= 75) {
-      const matchingOpen = existingQueue.filter(
+      const matchingOpenByUnit = existingQueue.filter(
+        (item) => !item.completedAt && item.unitId === unitEval.unitId,
+      );
+      const matchingOpenRemediationByArchetype = existingQueue.filter(
         (item) =>
           !item.completedAt &&
-          (item.unitId === unitEval.unitId ||
-            item.archetypeId === unitEval.archetypeId),
+          item.archetypeId === unitEval.archetypeId &&
+          item.reason !== 'spaced_review',
       );
 
-      for (const item of matchingOpen) {
-        if (item.unitId === unitEval.unitId) {
+      for (const item of matchingOpenRemediationByArchetype) {
+        if (!toCompleteIds.includes(item.id)) {
           toCompleteIds.push(item.id);
+        }
+      }
+
+      if (matchingOpenByUnit.length > 0) {
+        for (const item of matchingOpenByUnit) {
+          if (!toCompleteIds.includes(item.id)) {
+            toCompleteIds.push(item.id);
+          }
           if (item.reviewStage === 0) {
             spacedReviewsToSchedule.push({
               studentId: attempt.studentId,
@@ -151,6 +162,26 @@ export function evaluateRemediationUpdate(
               createdAt: now.toISOString(),
             });
           }
+        }
+      } else {
+        // First autonomous pass in free training: schedule J+5 spaced review if none already open for this unit
+        const hasOpenSpaced = existingQueue.some(
+          (item) =>
+            !item.completedAt &&
+            item.unitId === unitEval.unitId &&
+            item.reason === 'spaced_review',
+        );
+        if (!hasOpenSpaced) {
+          spacedReviewsToSchedule.push({
+            studentId: attempt.studentId,
+            archetypeId: unitEval.archetypeId,
+            exerciseId: attempt.exerciseId,
+            unitId: unitEval.unitId,
+            reason: 'spaced_review',
+            reviewStage: 1,
+            dueAt: addDays(now, 5),
+            createdAt: now.toISOString(),
+          });
         }
       }
     }

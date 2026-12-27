@@ -185,28 +185,70 @@ export async function processGradingJob(
       }
     }
 
-    const rawOutput = await provider.gradeSubmission(
-      {
-        exercise,
-        targetUnits,
-        archetypesById,
-        mode: attempt.mode,
-        onlineAnswer: attempt.onlineAnswer,
-        hasPhotos: attempt.photoUrls.length > 0,
-      },
-      photos,
-    );
+    if (attempt.photoUrls.length > 0 && photos.length === 0) {
+      throw new Error('PHOTO_UNAVAILABLE');
+    }
+
+    const promptCtx = {
+      exercise,
+      targetUnits,
+      archetypesById,
+      mode: attempt.mode,
+      onlineAnswer: attempt.onlineAnswer,
+      hasPhotos: attempt.photoUrls.length > 0,
+    };
+
+    const isTransientError = (err: unknown): boolean => {
+      if (!(err instanceof Error)) return false;
+      return /HTTP (?:429|500|502|503|504)|timeout|abort|ECONNRESET|fetch failed/i.test(
+        err.message,
+      );
+    };
+
+    let rawOutput: unknown;
+    try {
+      rawOutput = await provider.gradeSubmission(promptCtx, photos);
+    } catch (firstErr) {
+      if (!isTransientError(firstErr)) throw firstErr;
+      await new Promise((r) => setTimeout(r, 150));
+      rawOutput = await provider.gradeSubmission(promptCtx, photos);
+    }
 
     const parsed = AiGradingOutputSchema.safeParse(rawOutput);
     if (!parsed.success) {
       throw new Error(
-        `Sortie IA invalide (schéma JSON non respecté) : ${parsed.error.issues[0]?.message ?? 'erreur de format'}`,
+        `SCHEMA_INVALID: ${parsed.error.issues[0]?.message ?? 'erreur de format'}`,
       );
     }
 
     const aiData = parsed.data;
+    const normalizedUnits = aiData.unitEvaluations.map((u) => {
+      const clampedPts = Number(
+        Math.max(0, Math.min(u.maxPoints, u.scorePoints)).toFixed(2),
+      );
+      const pct = Math.round((clampedPts / u.maxPoints) * 100);
+      return { ...u, scorePoints: clampedPts, scorePercent: pct };
+    });
+    const recomputedMax = normalizedUnits.reduce((s, u) => s + u.maxPoints, 0);
+    const recomputedScore = Number(
+      normalizedUnits.reduce((s, u) => s + u.scorePoints, 0).toFixed(2),
+    );
+    const recomputedPercent =
+      recomputedMax > 0
+        ? Math.round((recomputedScore / recomputedMax) * 100)
+        : aiData.scorePercent;
+
     const aiEvaluation: AiEvaluation = {
       ...aiData,
+      totalScorePoints:
+        aiData.legibility === 'unreadable' ? 0 : recomputedScore,
+      totalMaxPoints:
+        aiData.legibility === 'unreadable'
+          ? aiData.totalMaxPoints
+          : recomputedMax,
+      scorePercent:
+        aiData.legibility === 'unreadable' ? 0 : recomputedPercent,
+      unitEvaluations: normalizedUnits,
       modelUsed: provider.name,
       gradedAt: new Date().toISOString(),
     };
@@ -254,15 +296,23 @@ export async function processGradingJob(
 
     return gradedAttempt;
   } catch (err) {
-    const message =
+    const rawMsg =
       err instanceof Error ? err.message : 'Erreur inattendue lors de la correction IA.';
+    console.error('[grading-queue] job failed:', jobId, rawMsg);
+
+    const safeMessage = rawMsg.startsWith('PHOTO_UNAVAILABLE')
+      ? 'Impossible de retrouver la photo de la copie. Merci de la réenvoyer.'
+      : rawMsg.startsWith('SCHEMA_INVALID')
+        ? 'La correction automatique n’a pas pu être structurée. Réessaie dans un instant.'
+        : 'Le service de correction automatique est temporairement indisponible. Réessaie dans quelques instants.';
+
     await store.updateGradingJob(jobId, {
       status: 'error',
-      lastError: message,
+      lastError: rawMsg.slice(0, 300),
     });
     const failed = await store.updateAttemptGrading(attempt.id, {
       status: 'error',
-      errorMessage: message,
+      errorMessage: safeMessage,
     });
     if (!failed) throw err;
     return failed;

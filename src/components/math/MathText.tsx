@@ -42,6 +42,23 @@ function tokenizeMath(input: string): Token[] {
   return tokens;
 }
 
+function renderStyledProse(text: string): React.ReactNode {
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*)/g);
+  return parts.map((seg, i) => {
+    if (seg.startsWith('**') && seg.endsWith('**') && seg.length > 4) {
+      return (
+        <strong key={i} className="font-semibold text-slate-900">
+          {seg.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (seg.startsWith('*') && seg.endsWith('*') && seg.length > 2) {
+      return <em key={i}>{seg.slice(1, -1)}</em>;
+    }
+    return <React.Fragment key={i}>{seg}</React.Fragment>;
+  });
+}
+
 export function MathText({ content, className }: MathTextProps) {
   const renderedParts = useMemo(() => {
     const tokens = tokenizeMath(content);
@@ -66,7 +83,7 @@ export function MathText({ content, className }: MathTextProps) {
     <div className={`whitespace-pre-wrap leading-relaxed ${className ?? ''}`}>
       {renderedParts.map((part) => {
         if (part.type === 'text') {
-          return <React.Fragment key={part.key}>{part.value}</React.Fragment>;
+          return <React.Fragment key={part.key}>{renderStyledProse(part.value)}</React.Fragment>;
         }
         if (part.type === 'display') {
           return (

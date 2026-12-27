@@ -38,6 +38,12 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
       },
     };
 
+    const blurryPhotoUrl = await store.saveCopyPhoto({
+      studentId: 'stu-demo-2',
+      buffer: Buffer.from('fake-blurry-jpeg-bytes'),
+      mimeType: 'image/jpeg',
+    });
+
     const { attempt, jobId } = await enqueueSubmissionForGrading(
       store,
       {
@@ -47,7 +53,7 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
         unitId: 'apmep-2024-ce-j1-ex1-u1',
         mode: 'step_by_step',
         modality: 'paper_photo',
-        photoUrls: ['/api/uploads/blurry.jpg'],
+        photoUrls: [blurryPhotoUrl],
         hintsUsedCount: 0,
         scaffoldUsed: false,
         isLate: false,

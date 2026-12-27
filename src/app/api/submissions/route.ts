@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getDataStore } from '@/lib/storage';
 import { requireStudent, jsonError } from '@/lib/api/guards';
@@ -9,6 +9,9 @@ import {
 } from '@/lib/grading/queue';
 import { getGradingProvider } from '@/lib/grading/providers';
 
+const MAX_PHOTO_BYTES = 8 * 1024 * 1024;
+const MAX_DATA_URL_LEN = Math.ceil((MAX_PHOTO_BYTES * 4) / 3) + 128;
+
 const SubmissionBodySchema = z.object({
   exerciseId: z.string().min(1),
   unitId: z.string().min(1).optional(),
@@ -16,8 +19,8 @@ const SubmissionBodySchema = z.object({
   mode: z.enum(['step_by_step', 'bac_blanc']),
   modality: z.enum(['online', 'paper_photo']),
   onlineAnswer: z.string().max(20000).optional(),
-  photoDataUrls: z.array(z.string()).max(4).optional(),
-  photoUrls: z.array(z.string()).max(4).optional(),
+  photoDataUrls: z.array(z.string().max(MAX_DATA_URL_LEN)).max(4).optional(),
+  photoUrls: z.array(z.string().max(300)).max(4).optional(),
   hintsUsedCount: z.number().int().min(0).max(10).default(0),
   scaffoldUsed: z.boolean().default(false),
   durationSeconds: z.number().int().min(0).max(14400).optional(),
@@ -28,9 +31,24 @@ function parseDataUrl(dataUrl: string): { buffer: Buffer; mimeType: string } | n
   const match = dataUrl.match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,(.+)$/i);
   if (!match) return null;
   return {
-    mimeType: match[1].toLowerCase() === 'image/jpg' ? 'image/jpeg' : match[1].toLowerCase(),
+    mimeType:
+      match[1].toLowerCase() === 'image/jpg'
+        ? 'image/jpeg'
+        : match[1].toLowerCase(),
     buffer: Buffer.from(match[2], 'base64'),
   };
+}
+
+function isOwnedPhotoUrl(photoUrl: string, studentId: string): boolean {
+  const safeId = studentId.replace(/[^a-zA-Z0-9_-]/g, '');
+  const escaped = safeId.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const localPattern = new RegExp(
+    `^/api/uploads/${escaped}_\\d+_[a-f0-9]+\\.(?:jpg|png|webp)$`,
+  );
+  const supaPattern = new RegExp(
+    `^supabase://copies/${escaped}/\\d+_[a-f0-9]+\\.(?:jpg|png|webp)$`,
+  );
+  return localPattern.test(photoUrl) || supaPattern.test(photoUrl);
 }
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
@@ -60,7 +78,19 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return jsonError('Merci d’ajouter au moins une photo de ta copie.', 400);
   }
 
-  // Enforce homework assignment deadline & single-attempt rule (except unreadable retries)
+  // CRITICAL: prevent cross-student IDOR via photoUrls
+  if (input.photoUrls?.length) {
+    for (const url of input.photoUrls) {
+      if (!isOwnedPhotoUrl(url, studentId)) {
+        return jsonError(
+          'Accès interdit : cette photo n’appartient pas à ta session élève.',
+          403,
+        );
+      }
+    }
+  }
+
+  // Enforce homework assignment target, deadline, and single-attempt rule (except unreadable/error retries)
   let isLate = false;
   if (input.assignmentId) {
     const assignment = await store.getAssignmentById(input.assignmentId);
@@ -71,12 +101,38 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       assignment.studentIds.length > 0 &&
       !assignment.studentIds.includes(studentId)
     ) {
-      return jsonError('Tu ne fais pas partie des élèves assignés à ce devoir.', 403);
+      return jsonError(
+        'Tu ne fais pas partie des élèves assignés à ce devoir.',
+        403,
+      );
+    }
+
+    // Verify submitted exercise/unit/mode matches assignment specification
+    if (input.mode !== assignment.mode) {
+      return jsonError(
+        'Le mode de réponse ne correspond pas à celui exigé pour ce devoir.',
+        400,
+      );
+    }
+    if (assignment.targetType === 'exercise') {
+      if (assignment.exerciseId && input.exerciseId !== assignment.exerciseId) {
+        return jsonError(
+          'Cet exercice ne correspond pas au devoir sélectionné.',
+          400,
+        );
+      }
+    } else if (assignment.targetUnitIds.length > 0) {
+      if (!input.unitId || !assignment.targetUnitIds.includes(input.unitId)) {
+        return jsonError(
+          'Cette question ne fait pas partie des questions assignées dans ce devoir.',
+          400,
+        );
+      }
     }
 
     const now = Date.now();
-    const dueTs = new Date(assignment.dueAt).getTime();
-    if (now > dueTs) {
+    const dueTs = Date.parse(assignment.dueAt);
+    if (!Number.isNaN(dueTs) && now > dueTs) {
       if (assignment.blockAfterDueDate) {
         return jsonError(
           'La date limite de ce devoir est dépassée et les envois tardifs sont bloqués.',
@@ -107,9 +163,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     for (const dataUrl of input.photoDataUrls.slice(0, 4)) {
       const decoded = parseDataUrl(dataUrl);
       if (!decoded) {
-        return jsonError('Format d’image invalide (JPEG, PNG ou WebP requis).', 400);
+        return jsonError(
+          'Format d’image invalide (JPEG, PNG ou WebP requis).',
+          400,
+        );
       }
-      if (decoded.buffer.byteLength > 8 * 1024 * 1024) {
+      if (decoded.buffer.byteLength > MAX_PHOTO_BYTES) {
         return jsonError('Image trop volumineuse (max 8 Mo par page).', 400);
       }
       const savedUrl = await store.saveCopyPhoto({
@@ -120,6 +179,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       savedPhotoUrls.push(savedUrl);
     }
   }
+
+  const allowSync = Boolean(input.sync) && process.env.NODE_ENV !== 'production';
 
   try {
     const { attempt, jobId } = await enqueueSubmissionForGrading(
@@ -139,10 +200,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         durationSeconds: input.durationSeconds,
         isLate,
       },
-      { autoProcess: !input.sync },
+      { autoProcess: false },
     );
 
-    if (input.sync) {
+    if (allowSync) {
       const processed = await processGradingJob(
         store,
         getGradingProvider(),
@@ -151,14 +212,25 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ attempt: processed, jobId }, { status: 201 });
     }
 
+    // Use Next.js after() so Vercel serverless keeps the worker alive after 201 response
+    const runBg = () => {
+      void processGradingJob(store, getGradingProvider(), jobId).catch((err) => {
+        console.error('[submissions] background grading error:', err);
+      });
+    };
+    try {
+      after(runBg);
+    } catch {
+      // Outside Next.js request lifecycle (e.g. unit tests calling route directly)
+      runBg();
+    }
+
     return NextResponse.json({ attempt, jobId }, { status: 201 });
   } catch (err) {
     if (err instanceof QuotaExceededError) {
       return jsonError(err.message, 429);
     }
-    return jsonError(
-      err instanceof Error ? err.message : 'Impossible de soumettre la copie.',
-      500,
-    );
+    console.error('[submissions] unexpected error:', err);
+    return jsonError('Impossible de soumettre la copie.', 500);
   }
 }

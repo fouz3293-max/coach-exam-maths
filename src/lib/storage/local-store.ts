@@ -418,27 +418,47 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async purgeClass(classId: string, teacherId: string): Promise<boolean> {
-    return this.mutate((state) => {
+    let removedStudentIds: string[] = [];
+    const deleted = await this.mutate((state) => {
       const idx = state.classes.findIndex(
         (c) => c.id === classId && c.teacherId === teacherId,
       );
       if (idx === -1) return false;
       state.classes.splice(idx, 1);
-      const removedStudentIds = new Set(
-        state.students.filter((s) => s.classId === classId).map((s) => s.id),
-      );
+      removedStudentIds = state.students
+        .filter((s) => s.classId === classId)
+        .map((s) => s.id);
+      const removedSet = new Set(removedStudentIds);
       state.students = state.students.filter((s) => s.classId !== classId);
       state.attempts = state.attempts.filter((a) => a.classId !== classId);
       state.assignments = state.assignments.filter((a) => a.classId !== classId);
       state.remediationItems = state.remediationItems.filter(
-        (r) => !removedStudentIds.has(r.studentId),
+        (r) => !removedSet.has(r.studentId),
       );
       state.gradingJobs = state.gradingJobs.filter(
-        (j) => !removedStudentIds.has(j.studentId),
+        (j) => !removedSet.has(j.studentId),
       );
       state.qrTokens = state.qrTokens.filter((q) => q.classId !== classId);
       return true;
     });
+
+    // RGPD: physically delete uploaded copy photos belonging to purged students
+    if (deleted && removedStudentIds.length > 0 && fs.existsSync(this.uploadsDir)) {
+      const prefixes = removedStudentIds.map(
+        (id) => `${id.replace(/[^a-zA-Z0-9_-]/g, '')}_`,
+      );
+      for (const file of fs.readdirSync(this.uploadsDir)) {
+        if (prefixes.some((p) => file.startsWith(p))) {
+          try {
+            fs.unlinkSync(path.join(this.uploadsDir, file));
+          } catch (err) {
+            console.error('[local-store] failed to unlink purged copy:', file, err);
+          }
+        }
+      }
+    }
+
+    return deleted;
   }
 
   async listStudentsByClass(classId: string): Promise<Student[]> {
@@ -780,6 +800,37 @@ export class LocalJsonDataStore implements DataStore {
       const updated: QrUploadToken = { ...state.qrTokens[idx], ...patch };
       state.qrTokens[idx] = updated;
       return updated;
+    });
+  }
+
+  async attachPhotoToQrToken(params: {
+    token: string;
+    photoUrl: string;
+    finalize: boolean;
+    nowIso: string;
+  }): Promise<
+    | { ok: true; uploadedPhotoUrls: readonly string[]; consumed: boolean }
+    | { ok: false; code: 'not_found' | 'expired' | 'used' | 'max_pages' }
+  > {
+    return this.mutate((state) => {
+      const idx = state.qrTokens.findIndex((q) => q.token === params.token);
+      if (idx === -1) return { ok: false, code: 'not_found' as const };
+      const record = state.qrTokens[idx];
+      if (record.consumed) return { ok: false, code: 'used' as const };
+      if (new Date(record.expiresAt).getTime() < new Date(params.nowIso).getTime()) {
+        return { ok: false, code: 'expired' as const };
+      }
+      if (record.uploadedPhotoUrls.length >= record.maxPages) {
+        return { ok: false, code: 'max_pages' as const };
+      }
+      const nextUrls = [...record.uploadedPhotoUrls, params.photoUrl];
+      const consumed = params.finalize || nextUrls.length >= record.maxPages;
+      state.qrTokens[idx] = {
+        ...record,
+        uploadedPhotoUrls: nextUrls,
+        consumed,
+      };
+      return { ok: true as const, uploadedPhotoUrls: nextUrls, consumed };
     });
   }
 }

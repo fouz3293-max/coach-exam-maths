@@ -42,21 +42,39 @@ export default function TeacherAnalyticsPage() {
   const [classId, setClassId] = useState<string>('');
   const [data, setData] = useState<AnalyticsPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const query = classId ? `?classId=${encodeURIComponent(classId)}` : '';
     setLoading(true);
+    setError(null);
     fetch(`/api/teacher/analytics${query}`)
       .then(async (res) => {
         if (res.status === 401 || res.status === 403) {
           router.push('/prof/connexion');
           return;
         }
-        const json = (await res.json()) as AnalyticsPayload;
-        setData(json);
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || 'Impossible de charger les statistiques.');
+        }
+        setData(json as AnalyticsPayload);
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Erreur réseau.');
       })
       .finally(() => setLoading(false));
   }, [classId, router]);
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-7xl px-4 py-10">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
+          {error}
+        </div>
+      </main>
+    );
+  }
 
   if (loading || !data) {
     return (

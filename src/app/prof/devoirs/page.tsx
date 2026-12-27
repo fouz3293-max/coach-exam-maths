@@ -43,29 +43,37 @@ export default function TeacherAssignmentsPage() {
   );
   const [blockAfterDueDate, setBlockAfterDueDate] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   const loadData = async (clsId?: string) => {
-    const query = clsId ? `?classId=${encodeURIComponent(clsId)}` : '';
-    const [asgRes, exRes] = await Promise.all([
-      fetch(`/api/teacher/assignments${query}`),
-      fetch('/api/exercises'),
-    ]);
-    if (asgRes.status === 401 || asgRes.status === 403) {
-      router.push('/prof/connexion');
-      return;
-    }
-    const asgJson = await asgRes.json();
-    const exJson = await exRes.json();
-    setClasses(asgJson.classes ?? []);
-    if (asgJson.selectedClass?.id) {
-      setSelectedClassId(asgJson.selectedClass.id);
-    }
-    setStudents(asgJson.students ?? []);
-    setAssignments(asgJson.assignments ?? []);
-    setExercises(exJson.exercises ?? []);
-    setArchetypes(exJson.archetypes ?? []);
-    if (!exerciseId && exJson.exercises?.[0]) {
-      setExerciseId(exJson.exercises[0].id);
+    setError(null);
+    try {
+      const query = clsId ? `?classId=${encodeURIComponent(clsId)}` : '';
+      const [asgRes, exRes] = await Promise.all([
+        fetch(`/api/teacher/assignments${query}`),
+        fetch('/api/exercises'),
+      ]);
+      if (asgRes.status === 401 || asgRes.status === 403) {
+        router.push('/prof/connexion');
+        return;
+      }
+      const asgJson = await asgRes.json();
+      const exJson = await exRes.json();
+      if (!asgRes.ok) throw new Error(asgJson.error || 'Impossible de charger les devoirs.');
+      if (!exRes.ok) throw new Error(exJson.error || 'Impossible de charger les exercices.');
+      setClasses(asgJson.classes ?? []);
+      if (asgJson.selectedClass?.id) {
+        setSelectedClassId(asgJson.selectedClass.id);
+      }
+      setStudents(asgJson.students ?? []);
+      setAssignments(asgJson.assignments ?? []);
+      setExercises(exJson.exercises ?? []);
+      setArchetypes(exJson.archetypes ?? []);
+      if (!exerciseId && exJson.exercises?.[0]) {
+        setExerciseId(exJson.exercises[0].id);
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur réseau.');
     }
   };
 
@@ -96,11 +104,14 @@ export default function TeacherAssignmentsPage() {
         blockAfterDueDate,
       }),
     });
-    if (res.ok) {
-      setTitle('');
-      setMessage('Devoir assigné à la classe !');
-      await loadData(selectedClassId);
+    const data = await res.json();
+    if (!res.ok) {
+      setError(data.error || 'Impossible de créer le devoir.');
+      return;
     }
+    setTitle('');
+    setMessage('Devoir assigné à la classe !');
+    await loadData(selectedClassId);
   };
 
   return (
@@ -129,6 +140,12 @@ export default function TeacherAssignmentsPage() {
           </select>
         )}
       </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
+          {error}
+        </div>
+      )}
 
       {message && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">

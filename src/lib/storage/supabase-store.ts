@@ -175,12 +175,27 @@ export class SupabaseDataStore implements DataStore {
   }
 
   async purgeClass(classId: string, teacherId: string): Promise<boolean> {
+    const students = await this.listStudentsByClass(classId);
     const { error, count } = await this.admin
       .from('classes')
       .delete({ count: 'exact' })
       .eq('id', classId)
       .eq('teacher_id', teacherId);
-    return !error && (count ?? 0) > 0;
+    if (error) throw new Error(error.message);
+    if ((count ?? 0) === 0) return false;
+
+    // RGPD: delete private storage copy photos for every purged student
+    for (const s of students) {
+      const safeId = s.id.replace(/[^a-zA-Z0-9_-]/g, '');
+      const { data: files, error: listErr } = await this.admin.storage
+        .from('copies')
+        .list(safeId, { limit: 1000 });
+      if (!listErr && files && files.length > 0) {
+        const paths = files.map((f) => `${safeId}/${f.name}`);
+        await this.admin.storage.from('copies').remove(paths);
+      }
+    }
+    return true;
   }
 
   async listStudentsByClass(classId: string): Promise<Student[]> {
@@ -523,25 +538,39 @@ export class SupabaseDataStore implements DataStore {
   }
 
   async listAttemptsByStudent(studentId: string): Promise<Attempt[]> {
-    const { data } = await this.admin
-      .from('attempts')
-      .select('*')
-      .eq('student_id', studentId)
-      .order('created_at', { ascending: false });
-    return ((data ?? []) as Record<string, unknown>[]).map((r) =>
-      this.mapAttemptRow(r),
-    );
+    const all: Attempt[] = [];
+    const pageSize = 1000;
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await this.admin
+        .from('attempts')
+        .select('*')
+        .eq('student_id', studentId)
+        .order('created_at', { ascending: false })
+        .range(from, from + pageSize - 1);
+      if (error) throw new Error(error.message);
+      const rows = (data ?? []) as Record<string, unknown>[];
+      all.push(...rows.map((r) => this.mapAttemptRow(r)));
+      if (rows.length < pageSize) break;
+    }
+    return all;
   }
 
   async listAttemptsByClass(classId: string): Promise<Attempt[]> {
-    const { data } = await this.admin
-      .from('attempts')
-      .select('*')
-      .eq('class_id', classId)
-      .order('created_at', { ascending: false });
-    return ((data ?? []) as Record<string, unknown>[]).map((r) =>
-      this.mapAttemptRow(r),
-    );
+    const all: Attempt[] = [];
+    const pageSize = 1000;
+    for (let from = 0; ; from += pageSize) {
+      const { data, error } = await this.admin
+        .from('attempts')
+        .select('*')
+        .eq('class_id', classId)
+        .order('created_at', { ascending: false })
+        .range(from, from + pageSize - 1);
+      if (error) throw new Error(error.message);
+      const rows = (data ?? []) as Record<string, unknown>[];
+      all.push(...rows.map((r) => this.mapAttemptRow(r)));
+      if (rows.length < pageSize) break;
+    }
+    return all;
   }
 
   async updateAttemptGrading(
@@ -560,12 +589,13 @@ export class SupabaseDataStore implements DataStore {
     if (patch.aiEvaluation !== undefined) {
       updatePayload.ai_evaluation = patch.aiEvaluation;
     }
-    const { data } = await this.admin
+    const { data, error } = await this.admin
       .from('attempts')
       .update(updatePayload)
       .eq('id', attemptId)
       .select('*')
       .maybeSingle();
+    if (error) throw new Error(error.message);
     return data ? this.mapAttemptRow(data as Record<string, unknown>) : null;
   }
 
@@ -573,7 +603,7 @@ export class SupabaseDataStore implements DataStore {
     attemptId: string,
     override: TeacherOverride,
   ): Promise<Attempt | null> {
-    const { data } = await this.admin
+    const { data, error } = await this.admin
       .from('attempts')
       .update({
         status: 'graded',
@@ -583,6 +613,7 @@ export class SupabaseDataStore implements DataStore {
       .eq('id', attemptId)
       .select('*')
       .maybeSingle();
+    if (error) throw new Error(error.message);
     return data ? this.mapAttemptRow(data as Record<string, unknown>) : null;
   }
 
@@ -658,11 +689,14 @@ export class SupabaseDataStore implements DataStore {
     studentId: string,
     sinceIso: string,
   ): Promise<number> {
-    const { count } = await this.admin
+    const { count, error } = await this.admin
       .from('grading_jobs')
       .select('id', { count: 'exact', head: true })
       .eq('student_id', studentId)
       .gte('created_at', sinceIso);
+    if (error) {
+      throw new Error(`Impossible de vérifier le quota horaire : ${error.message}`);
+    }
     return count ?? 0;
   }
 
@@ -818,8 +852,14 @@ export class SupabaseDataStore implements DataStore {
     buffer: Buffer;
     mimeType: string;
   }): Promise<string> {
-    const ext = params.mimeType.includes('png') ? 'png' : 'jpg';
-    const objectPath = `${params.studentId}/${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    const ext = params.mimeType.includes('png')
+      ? 'png'
+      : params.mimeType.includes('webp')
+        ? 'webp'
+        : 'jpg';
+    const safeStudent = params.studentId.replace(/[^a-zA-Z0-9_-]/g, '');
+    const suffix = `${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    const objectPath = `${safeStudent}/${suffix}`;
     const { error } = await this.admin.storage
       .from('copies')
       .upload(objectPath, params.buffer, {
@@ -827,15 +867,35 @@ export class SupabaseDataStore implements DataStore {
         upsert: false,
       });
     if (error) throw new Error(error.message);
-    return `supabase://copies/${objectPath}`;
+    // Unified authenticated proxy URL renderable in <img src> across both local and Supabase modes
+    return `/api/uploads/${safeStudent}_${suffix}`;
   }
 
   async readCopyPhoto(
     photoUrl: string,
   ): Promise<{ buffer: Buffer; mimeType: string } | null> {
-    const prefix = 'supabase://copies/';
-    if (!photoUrl.startsWith(prefix)) return null;
-    const objectPath = photoUrl.slice(prefix.length);
+    let objectPath: string | null = null;
+    if (photoUrl.startsWith('/api/uploads/')) {
+      const fileName = photoUrl.slice('/api/uploads/'.length);
+      if (
+        !fileName ||
+        fileName.includes('..') ||
+        fileName.includes('/') ||
+        fileName.includes('\\')
+      ) {
+        return null;
+      }
+      const sep = fileName.indexOf('_');
+      if (sep <= 0) return null;
+      const studentPart = fileName.slice(0, sep);
+      const rest = fileName.slice(sep + 1);
+      objectPath = `${studentPart}/${rest}`;
+    } else if (photoUrl.startsWith('supabase://copies/')) {
+      const raw = photoUrl.slice('supabase://copies/'.length);
+      if (!raw || raw.includes('..') || raw.startsWith('/')) return null;
+      objectPath = raw;
+    }
+    if (!objectPath) return null;
     const { data, error } = await this.admin.storage
       .from('copies')
       .download(objectPath);
@@ -887,7 +947,7 @@ export class SupabaseDataStore implements DataStore {
     token: string,
     patch: Partial<Pick<QrUploadToken, 'uploadedPhotoUrls' | 'consumed'>>,
   ): Promise<QrUploadToken | null> {
-    const { data } = await this.admin
+    const { data, error } = await this.admin
       .from('qr_upload_tokens')
       .update({
         ...(patch.uploadedPhotoUrls
@@ -898,6 +958,7 @@ export class SupabaseDataStore implements DataStore {
       .eq('token', token)
       .select('*')
       .maybeSingle();
+    if (error) throw new Error(error.message);
     if (!data) return null;
     return {
       token: data.token as string,
@@ -912,5 +973,47 @@ export class SupabaseDataStore implements DataStore {
       expiresAt: data.expires_at as string,
       createdAt: data.created_at as string,
     };
+  }
+
+  async attachPhotoToQrToken(params: {
+    token: string;
+    photoUrl: string;
+    finalize: boolean;
+    nowIso: string;
+  }): Promise<
+    | { ok: true; uploadedPhotoUrls: readonly string[]; consumed: boolean }
+    | { ok: false; code: 'not_found' | 'expired' | 'used' | 'max_pages' }
+  > {
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const record = await this.getQrToken(params.token);
+      if (!record) return { ok: false, code: 'not_found' };
+      if (record.consumed) return { ok: false, code: 'used' };
+      if (new Date(record.expiresAt).getTime() < new Date(params.nowIso).getTime()) {
+        return { ok: false, code: 'expired' };
+      }
+      if (record.uploadedPhotoUrls.length >= record.maxPages) {
+        return { ok: false, code: 'max_pages' };
+      }
+      const nextUrls = [...record.uploadedPhotoUrls, params.photoUrl];
+      const consumed = params.finalize || nextUrls.length >= record.maxPages;
+
+      const { data, error } = await this.admin
+        .from('qr_upload_tokens')
+        .update({ uploaded_photo_urls: nextUrls, consumed })
+        .eq('token', params.token)
+        .eq('consumed', false)
+        .eq('uploaded_photo_urls', JSON.stringify(record.uploadedPhotoUrls))
+        .select('uploaded_photo_urls, consumed')
+        .maybeSingle();
+      if (error) throw new Error(error.message);
+      if (data) {
+        return {
+          ok: true,
+          uploadedPhotoUrls: (data.uploaded_photo_urls as string[]) ?? nextUrls,
+          consumed: Boolean(data.consumed),
+        };
+      }
+    }
+    return { ok: false, code: 'used' };
   }
 }

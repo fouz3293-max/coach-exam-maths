@@ -95,4 +95,13 @@ export interface DataStore {
     token: string,
     patch: Partial<Pick<QrUploadToken, 'uploadedPhotoUrls' | 'consumed'>>,
   ): Promise<QrUploadToken | null>;
+  attachPhotoToQrToken(params: {
+    token: string;
+    photoUrl: string;
+    finalize: boolean;
+    nowIso: string;
+  }): Promise<
+    | { ok: true; uploadedPhotoUrls: readonly string[]; consumed: boolean }
+    | { ok: false; code: 'not_found' | 'expired' | 'used' | 'max_pages' }
+  >;
 }

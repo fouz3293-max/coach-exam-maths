@@ -27,14 +27,26 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const myAssignments = allAssignments
     .filter((a) => a.studentIds.length === 0 || a.studentIds.includes(studentId))
     .map((a) => {
-      const done = attempts.some(
+      const relevantAtts = attempts.filter(
         (att) =>
           att.assignmentId === a.id &&
           (att.status === 'graded' ||
             att.status === 'pending' ||
             att.status === 'processing'),
       );
-      return { ...a, completed: done };
+      const completedUnitIds = relevantAtts
+        .map((att) => att.unitId)
+        .filter((u): u is string => Boolean(u));
+      const done =
+        a.targetType === 'archetypes' && a.targetUnitIds.length > 0
+          ? a.targetUnitIds.every((uid) => completedUnitIds.includes(uid))
+          : relevantAtts.length > 0;
+      const nextUnitId =
+        a.targetType === 'archetypes'
+          ? a.targetUnitIds.find((uid) => !completedUnitIds.includes(uid)) ??
+            a.targetUnitIds[0]
+          : undefined;
+      return { ...a, completed: done, nextUnitId };
     });
 
   const openRemediation = remediation

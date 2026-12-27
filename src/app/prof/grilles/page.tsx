@@ -12,6 +12,7 @@ export default function TeacherRubricsPage() {
   const [draft, setDraft] = useState<Archetype | null>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     fetch('/api/teacher/rubrics')
@@ -20,12 +21,16 @@ export default function TeacherRubricsPage() {
           router.push('/prof/connexion');
           return;
         }
-        const json = (await res.json()) as { archetypes: Archetype[] };
-        setArchetypes(json.archetypes);
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || 'Impossible de charger les grilles.');
+        setArchetypes(json.archetypes as Archetype[]);
         if (json.archetypes[0]) {
           setSelectedId(json.archetypes[0].id);
           setDraft(json.archetypes[0]);
         }
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Erreur réseau.');
       });
   }, [router]);
 
@@ -40,19 +45,21 @@ export default function TeacherRubricsPage() {
     if (!draft) return;
     setSaving(true);
     setMessage(null);
+    setError(null);
     try {
       const res = await fetch('/api/teacher/rubrics', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(draft),
       });
-      if (res.ok) {
-        const json = (await res.json()) as { archetype: Archetype };
-        setArchetypes((prev) =>
-          prev.map((a) => (a.id === json.archetype.id ? json.archetype : a)),
-        );
-        setMessage('Grille d’évaluation mise à jour pour les prochaines corrections IA.');
-      }
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Échec de mise à jour de la grille.');
+      setArchetypes((prev) =>
+        prev.map((a) => (a.id === json.archetype.id ? json.archetype : a)),
+      );
+      setMessage('Grille d’évaluation mise à jour pour les prochaines corrections IA.');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur réseau.');
     } finally {
       setSaving(false);
     }
@@ -68,6 +75,12 @@ export default function TeacherRubricsPage() {
           Ajuste les critères, leur poids, leur caractère bloquant et les rappels d’erreurs sans toucher au code.
         </p>
       </div>
+
+      {error && (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-800">
+          {error}
+        </div>
+      )}
 
       {message && (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">

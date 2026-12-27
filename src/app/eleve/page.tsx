@@ -34,13 +34,14 @@ interface DashboardPayload {
   archetypes: Archetype[];
   exercises: Exercise[];
   remediationQueue: Array<RemediationItem & { isDueNow: boolean }>;
-  assignments: Array<Assignment & { completed: boolean }>;
+  assignments: Array<Assignment & { completed: boolean; nextUnitId?: string }>;
 }
 
 export default function StudentDashboardPage() {
   const router = useRouter();
   const [data, setData] = useState<DashboardPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [catalogMode, setCatalogMode] = useState<'exercises' | 'archetypes'>(
     'exercises',
   );
@@ -53,8 +54,14 @@ export default function StudentDashboardPage() {
           router.push('/eleve/connexion');
           return;
         }
-        const json = (await res.json()) as DashboardPayload;
-        setData(json);
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json.error || 'Impossible de charger le tableau de bord.');
+        }
+        setData(json as DashboardPayload);
+      })
+      .catch((err: unknown) => {
+        setError(err instanceof Error ? err.message : 'Erreur réseau.');
       })
       .finally(() => setLoading(false));
   }, [router]);
@@ -63,6 +70,16 @@ export default function StudentDashboardPage() {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/');
   };
+
+  if (error) {
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-12">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
+          {error}
+        </div>
+      </main>
+    );
+  }
 
   if (loading || !data) {
     return (
@@ -165,11 +182,12 @@ export default function StudentDashboardPage() {
               {data.assignments
                 .filter((a) => !a.completed)
                 .map((asg) => {
+                  const targetUnit = asg.nextUnitId ?? asg.targetUnitIds[0];
                   const href =
                     asg.targetType === 'exercise' && asg.exerciseId
                       ? `/eleve/exercice/${encodeURIComponent(asg.exerciseId)}?mode=${asg.mode}&assignmentId=${encodeURIComponent(asg.id)}`
-                      : asg.targetUnitIds[0]
-                        ? `/eleve/entrainement/${encodeURIComponent(asg.targetUnitIds[0])}?assignmentId=${encodeURIComponent(asg.id)}`
+                      : targetUnit
+                        ? `/eleve/entrainement/${encodeURIComponent(targetUnit)}?assignmentId=${encodeURIComponent(asg.id)}`
                         : '#catalogue';
                   return (
                     <div

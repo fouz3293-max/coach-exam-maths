@@ -23,11 +23,12 @@ export async function GET(
     }
   } else {
     const student = await store.getStudentById(ownerStudentId);
-    if (student) {
-      const cls = await store.getClassById(student.classId);
-      if (!cls || cls.teacherId !== auth.session.teacherId) {
-        return jsonError('Accès interdit à cette image.', 403);
-      }
+    if (!student) {
+      return jsonError('Accès interdit à cette image.', 403);
+    }
+    const cls = await store.getClassById(student.classId);
+    if (!cls || cls.teacherId !== auth.session.teacherId) {
+      return jsonError('Accès interdit à cette image.', 403);
     }
   }
 

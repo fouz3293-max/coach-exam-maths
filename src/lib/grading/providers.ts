@@ -64,6 +64,7 @@ export class GeminiGradingProvider implements GradingProvider {
     const response = await fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(45_000),
       body: JSON.stringify({
         system_instruction: { parts: [{ text: systemInstruction }] },
         contents: [{ role: 'user', parts }],
@@ -142,6 +143,7 @@ export class MistralGradingProvider implements GradingProvider {
         'Content-Type': 'application/json',
         Authorization: `Bearer ${this.apiKey}`,
       },
+      signal: AbortSignal.timeout(45_000),
       body: JSON.stringify({
         model: this.model,
         temperature: 0.1,

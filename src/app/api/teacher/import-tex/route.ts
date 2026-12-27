@@ -33,9 +33,29 @@ const PublishActionSchema = z.object({
     totalPoints: z.number().positive(),
     recommendedMinutes: z.number().int().min(10).max(180).default(45),
     apmepSourceLabel: z.string().min(5),
-    apmepUrl: z.string().url(),
+    apmepUrl: z
+      .string()
+      .url()
+      .refine((raw) => {
+        try {
+          const u = new URL(raw);
+          return (
+            u.protocol === 'https:' &&
+            (u.hostname === 'apmep.fr' || u.hostname === 'www.apmep.fr')
+          );
+        } catch {
+          return false;
+        }
+      }, 'Le lien source doit pointer vers https://www.apmep.fr/.'),
     context: z.string().min(5),
-    figureUrls: z.array(z.string()).optional(),
+    figureUrls: z
+      .array(
+        z.string().refine(
+          (u) => u.startsWith('https://') || u.startsWith('/api/'),
+          'URL de figure non autorisée.',
+        ),
+      )
+      .optional(),
     units: z
       .array(
         z.object({

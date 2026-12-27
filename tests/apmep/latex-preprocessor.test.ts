@@ -5,10 +5,11 @@ import { splitApmepExamTex } from '@/lib/apmep/tex-splitter';
 describe('APMEP LaTeX Preprocessor (Review Focus #1)', () => {
   it('converts APMEP macros (\\np, \\vect, \\e, \\R, \\N, \\ds, \\og...\\fg) to KaTeX-safe LaTeX', () => {
     const raw =
-      "On considère \\np{12500} bactéries, le vecteur $\\vect{AB}$ dans $\\R^3$, $n \\in \\N$, et $\\ds f(x) = \\e^{-x}$ avec \\og bonjour \\fg.";
+      "On considère \\np{12500} bactéries, $N = \\np{12500}$, le vecteur $\\vect{AB}$ dans $\\R^3$, $n \\in \\N$, et $\\ds f(x) = \\e^{-x}$ avec \\og bonjour \\fg.";
     const { content, figurePlaceholders } = preprocessApmepLatex(raw);
 
     expect(figurePlaceholders).toHaveLength(0);
+    expect(content).toContain('12\u202f500');
     expect(content).toContain('12\\,500');
     expect(content).toContain('\\overrightarrow{AB}');
     expect(content).toContain('\\mathbb{R}^3');

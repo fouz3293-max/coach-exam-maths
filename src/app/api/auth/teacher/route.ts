@@ -5,6 +5,11 @@ import {
   buildSessionCookieHeader,
   createSessionToken,
 } from '@/lib/auth/session';
+import {
+  clearAuthFailures,
+  isRateLimited,
+  recordAuthFailure,
+} from '@/lib/auth/rate-limit';
 import { jsonError } from '@/lib/api/guards';
 
 const TeacherLoginSchema = z.object({
@@ -22,14 +27,25 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
+  const rateKey = `teacher:${ip}:${parsed.data.email.trim().toLowerCase()}`;
+  if (isRateLimited(rateKey)) {
+    return jsonError(
+      'Trop de tentatives de connexion échouées. Réessaie dans 15 minutes.',
+      429,
+    );
+  }
+
   const store = getDataStore();
   const teacher = await store.authenticateTeacher(
     parsed.data.email,
     parsed.data.password,
   );
   if (!teacher) {
+    recordAuthFailure(rateKey);
     return jsonError('Email ou mot de passe enseignant incorrect.', 401);
   }
+  clearAuthFailures(rateKey);
 
   const token = createSessionToken({
     role: 'teacher',

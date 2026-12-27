@@ -68,24 +68,58 @@ export default function MobileQrUploadPage() {
     setUploading(true);
     setError(null);
     try {
-      const selected = Array.from(files).slice(0, info.maxPages - info.uploadedCount);
+      const remaining = info.maxPages - info.uploadedCount;
+      const selected = Array.from(files).slice(0, remaining);
+      let currentCount = info.uploadedCount;
+      let consumed = false;
+
       for (let i = 0; i < selected.length; i++) {
         const dataUrl = await compressMobilePhoto(selected[i]);
-        const isLast = i === selected.length - 1;
+        const nextCount = currentCount + 1;
+        // Only finalize automatically if single-page mode OR maxPages reached
+        const shouldFinalize = info.maxPages === 1 || nextCount >= info.maxPages;
         const res = await fetch(
           `/api/qr-bridge/${encodeURIComponent(token)}/upload`,
           {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ photoDataUrl: dataUrl, finalize: isLast }),
+            body: JSON.stringify({ photoDataUrl: dataUrl, finalize: shouldFinalize }),
           },
         );
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Échec de l’envoi.');
+        currentCount = data.uploadedPhotoUrls?.length ?? nextCount;
+        consumed = Boolean(data.consumed);
       }
-      setDone(true);
+
+      setInfo((prev) => (prev ? { ...prev, uploadedCount: currentCount } : prev));
+      if (consumed) {
+        setDone(true);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur d’envoi.');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleFinalize = async () => {
+    setUploading(true);
+    setError(null);
+    try {
+      const res = await fetch(
+        `/api/qr-bridge/${encodeURIComponent(token)}/upload`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ finalizeOnly: true }),
+        },
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Impossible de finaliser.');
+      setDone(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur de finalisation.');
     } finally {
       setUploading(false);
     }
@@ -125,7 +159,7 @@ export default function MobileQrUploadPage() {
                 Mode :{' '}
                 <strong>
                   {info.mode === 'bac_blanc'
-                    ? `Bac blanc (jusqu'à ${info.maxPages} pages)`
+                    ? `Bac blanc (${info.uploadedCount} / ${info.maxPages} pages envoyées)`
                     : 'Pas à pas (1 photo)'}
                 </strong>
               </p>
@@ -133,7 +167,9 @@ export default function MobileQrUploadPage() {
                 <Camera className="h-5 w-5" />
                 {uploading
                   ? 'Envoi en cours...'
-                  : 'Prendre ma feuille en photo'}
+                  : info.uploadedCount > 0
+                    ? `Ajouter la page ${info.uploadedCount + 1}`
+                    : 'Prendre ma feuille en photo'}
                 <input
                   type="file"
                   accept="image/*"
@@ -144,6 +180,16 @@ export default function MobileQrUploadPage() {
                   className="hidden"
                 />
               </label>
+              {info.maxPages > 1 && info.uploadedCount > 0 && (
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={() => void handleFinalize()}
+                  className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-50"
+                >
+                  Terminer l’envoi ({info.uploadedCount} page{info.uploadedCount > 1 ? 's' : ''})
+                </button>
+              )}
               <p className="text-center text-xs text-slate-500">
                 Assure-toi que la feuille soit bien éclairée et bien cadrée.
               </p>

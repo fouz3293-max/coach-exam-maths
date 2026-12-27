@@ -3,11 +3,53 @@ export interface PreprocessedLatex {
   readonly figurePlaceholders: readonly string[];
 }
 
-function formatFrenchNumber(raw: string): string {
+function formatFrenchNumber(raw: string, inMath: boolean): string {
   const cleaned = raw.trim().replace(/\s+/g, '');
   const [intPart, decPart] = cleaned.split(/[.,]/);
-  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, '\\,');
+  const sep = inMath ? '\\,' : '\u202f';
+  const grouped = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, sep);
   return decPart !== undefined ? `${grouped},${decPart}` : grouped;
+}
+
+function replaceNumberMacrosContextAware(text: string): string {
+  const mathRegex = /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\$[^$\n]+?\$|\\\([\s\S]+?\\\))/g;
+  let result = '';
+  let lastIndex = 0;
+
+  for (const match of text.matchAll(mathRegex)) {
+    const idx = match.index ?? 0;
+    const prose = text.slice(lastIndex, idx);
+    result += prose.replace(/\\(?:np|num)\{([^{}]+)\}/g, (_m, n: string) =>
+      formatFrenchNumber(n, false),
+    );
+    const mathSeg = match[0];
+    result += mathSeg.replace(/\\(?:np|num)\{([^{}]+)\}/g, (_m, n: string) =>
+      formatFrenchNumber(n, true),
+    );
+    lastIndex = idx + mathSeg.length;
+  }
+
+  result += text
+    .slice(lastIndex)
+    .replace(/\\(?:np|num)\{([^{}]+)\}/g, (_m, n: string) =>
+      formatFrenchNumber(n, false),
+    );
+  return result;
+}
+
+function cleanTabularBlock(inner: string): string {
+  const rows = inner
+    .replace(/\\hline|\\cline\{[^{}]*\}/g, '')
+    .split(/\\\\/)
+    .map((row) =>
+      row
+        .split('&')
+        .map((cell) => cell.trim())
+        .filter(Boolean)
+        .join(' | '),
+    )
+    .filter(Boolean);
+  return rows.length > 0 ? `\n${rows.join('\n')}\n` : '';
 }
 
 export function preprocessApmepLatex(rawTex: string): PreprocessedLatex {
@@ -15,7 +57,6 @@ export function preprocessApmepLatex(rawTex: string): PreprocessedLatex {
 
   let text = rawTex.replace(/\r\n/g, '\n');
 
-  // Remove document preamble/postamble if present
   const docStart = text.indexOf('\\begin{document}');
   if (docStart !== -1) {
     text = text.slice(docStart + '\\begin{document}'.length);
@@ -38,13 +79,16 @@ export function preprocessApmepLatex(rawTex: string): PreprocessedLatex {
     },
   );
 
-  // Clean tabular/variation blocks safely into readable text when outside math
+  // Convert tabular environments into clean readable text rows
+  text = text.replace(
+    /\\begin\{tabular\*?\}(?:\[[^\]]*\])?\{[^{}]*\}([\s\S]*?)\\end\{tabular\*?\}/g,
+    (_m, body: string) => cleanTabularBlock(body),
+  );
+
   text = text.replace(/\\begin\{center\}/g, '\n').replace(/\\end\{center\}/g, '\n');
 
-  // Convert APMEP number macros \np{...} and \num{...}
-  text = text.replace(/\\(?:np|num)\{([^{}]+)\}/g, (_m, n: string) =>
-    formatFrenchNumber(n),
-  );
+  // Convert APMEP number macros \np{...} and \num{...} context-aware (prose vs math)
+  text = replaceNumberMacrosContextAware(text);
 
   // Convert APMEP vector macro \vect{...}
   text = text.replace(/\\vect\{([^{}]+)\}/g, '\\overrightarrow{$1}');
@@ -76,7 +120,6 @@ export function preprocessApmepLatex(rawTex: string): PreprocessedLatex {
     .replace(/\\item\s*/g, '\n• ')
     .replace(/~/g, ' ');
 
-  // Normalize excessive blank lines
   text = text
     .replace(/[ \t]+\n/g, '\n')
     .replace(/\n{3,}/g, '\n\n')
