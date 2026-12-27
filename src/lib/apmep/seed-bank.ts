@@ -1,13 +1,17 @@
 import type { Exercise } from '@/domain/types';
+import { ANNALES_2023 } from './annales-2023';
+import { ANNALES_2024 } from './annales-2024';
+import { ANNALES_2025 } from './annales-2025';
+import { ANNALES_2026 } from './annales-2026';
 
 const CREATED = '2026-12-27T12:00:00.000Z';
 
 /**
- * Banque initiale vérifiée de 10 exercices d'annales Terminale Générale Spécialité Maths (APMEP, 2023-2025).
- * Couvre les 4 grands thèmes et assure >= 2 unités distinctes sur chaque type de récurrence (1, 2, 3)
- * ainsi que sur les suites auxiliaires géométriques pour activer immédiatement la remédiation adaptative.
+ * Banque vérifiée d'annales Terminale Générale Spécialité Maths (APMEP, 2023-2026).
+ * Découpée en unités par question pour exposer la redondance des 28 archétypes du Bac
+ * sur plusieurs sessions et centres d'examen (au moins 3 occurrences par archétype).
  */
-export const SEED_EXERCISES: readonly Exercise[] = [
+const CORE_EXERCISES: readonly Exercise[] = [
   // ================= 1. SUITES — Métropole 2024 Jour 1 (Auxiliaire géométrique + Récurrence Type 1 + Seuil) =================
   {
     id: 'apmep-2024-metropole-j1-ex2',
@@ -1342,4 +1346,12 @@ export const SEED_EXERCISES: readonly Exercise[] = [
     createdAt: CREATED,
     updatedAt: CREATED,
   },
+];
+
+export const SEED_EXERCISES: readonly Exercise[] = [
+  ...CORE_EXERCISES,
+  ...ANNALES_2023,
+  ...ANNALES_2024,
+  ...ANNALES_2025,
+  ...ANNALES_2026,
 ];

@@ -47,6 +47,7 @@ export default function StudentDashboardPage() {
     'exercises',
   );
   const [themeFilter, setThemeFilter] = useState<ThemeId | 'all'>('all');
+  const [yearFilter, setYearFilter] = useState<number | 'all'>('all');
 
   useEffect(() => {
     fetch('/api/student/dashboard')
@@ -95,8 +96,14 @@ export default function StudentDashboardPage() {
     data.exercises.flatMap((ex) => ex.units.map((u) => [u.id, { ex, u }])),
   );
 
+  const availableYears = Array.from(
+    new Set(data.exercises.map((ex) => ex.year)),
+  ).sort((a, b) => b - a);
+
   const filteredExercises = data.exercises.filter(
-    (ex) => themeFilter === 'all' || ex.theme === themeFilter,
+    (ex) =>
+      (themeFilter === 'all' || ex.theme === themeFilter) &&
+      (yearFilter === 'all' || ex.year === yearFilter),
   );
 
   return (
@@ -322,6 +329,21 @@ export default function StudentDashboardPage() {
               {(['suites', 'analyse', 'probabilites', 'espace'] as const).map((t) => (
                 <option key={t} value={t}>
                   {THEME_LABELS[t]}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={yearFilter}
+              onChange={(e) =>
+                setYearFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))
+              }
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+            >
+              <option value="all">Toutes les années (2023–2026)</option>
+              {availableYears.map((y) => (
+                <option key={y} value={y}>
+                  Session {y}
                 </option>
               ))}
             </select>

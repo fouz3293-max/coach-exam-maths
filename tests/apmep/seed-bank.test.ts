@@ -4,15 +4,18 @@ import { DEFAULT_ARCHETYPES, getArchetypeById } from '@/domain/archetypes';
 import type { ThemeId } from '@/domain/types';
 
 describe('APMEP Verified Seed Bank', () => {
-  it('contains at least 20 real APMEP 2023-2025 exercises covering all 4 themes and all 28 archetypes', () => {
-    expect(SEED_EXERCISES.length).toBeGreaterThanOrEqual(20);
+  it('contains at least 38 real APMEP 2023-2026 exercises covering all 4 themes, all 4 years, and all 28 archetypes', () => {
+    expect(SEED_EXERCISES.length).toBeGreaterThanOrEqual(38);
 
     const themes = new Set<ThemeId>();
+    const years = new Set<number>();
     const coveredArchetypes = new Set<string>();
+    const unitCountByArchetype = new Map<string, number>();
     for (const ex of SEED_EXERCISES) {
       themes.add(ex.theme);
+      years.add(ex.year);
       expect(ex.year).toBeGreaterThanOrEqual(2023);
-      expect(ex.year).toBeLessThanOrEqual(2025);
+      expect(ex.year).toBeLessThanOrEqual(2026);
       expect(ex.apmepSourceLabel).toContain('APMEP');
       expect(ex.apmepUrl.startsWith('https://www.apmep.fr/')).toBe(true);
       expect(ex.units.length).toBeGreaterThanOrEqual(2);
@@ -20,6 +23,10 @@ describe('APMEP Verified Seed Bank', () => {
       for (const unit of ex.units) {
         expect(getArchetypeById(unit.primaryArchetypeId)).toBeDefined();
         coveredArchetypes.add(unit.primaryArchetypeId);
+        unitCountByArchetype.set(
+          unit.primaryArchetypeId,
+          (unitCountByArchetype.get(unit.primaryArchetypeId) ?? 0) + 1,
+        );
         if (unit.secondaryArchetypeId) {
           expect(getArchetypeById(unit.secondaryArchetypeId)).toBeDefined();
         }
@@ -31,8 +38,10 @@ describe('APMEP Verified Seed Bank', () => {
     }
 
     expect(themes).toEqual(new Set(['suites', 'analyse', 'probabilites', 'espace']));
+    expect(years).toEqual(new Set([2023, 2024, 2025, 2026]));
     for (const arch of DEFAULT_ARCHETYPES) {
       expect(coveredArchetypes.has(arch.id)).toBe(true);
+      expect(unitCountByArchetype.get(arch.id) ?? 0).toBeGreaterThanOrEqual(2);
     }
   });
 
