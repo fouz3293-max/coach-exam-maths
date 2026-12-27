@@ -1,0 +1,98 @@
+import type {
+  AiEvaluation,
+  Archetype,
+  Assignment,
+  Attempt,
+  Classroom,
+  Exercise,
+  GradingJob,
+  GradingStatus,
+  QrUploadToken,
+  RemediationItem,
+  Student,
+  Teacher,
+  TeacherOverride,
+} from '@/domain/types';
+
+export type NewAttemptInput = Omit<Attempt, 'id' | 'createdAt' | 'updatedAt'>;
+export type NewAssignmentInput = Omit<Assignment, 'id' | 'createdAt'>;
+export type NewRemediationInput = Omit<RemediationItem, 'id'>;
+
+export interface DataStore {
+  // Teachers
+  authenticateTeacher(email: string, password: string): Promise<Teacher | null>;
+  getTeacherById(id: string): Promise<Teacher | null>;
+
+  // Classes & Students
+  listClassesByTeacher(teacherId: string): Promise<Classroom[]>;
+  getClassById(classId: string): Promise<Classroom | null>;
+  getClassByCode(code: string): Promise<Classroom | null>;
+  createClass(teacherId: string, name: string, hourlyQuotaPerStudent?: number): Promise<Classroom>;
+  purgeClass(classId: string, teacherId: string): Promise<boolean>;
+
+  listStudentsByClass(classId: string): Promise<Student[]>;
+  getStudentById(studentId: string): Promise<Student | null>;
+  bulkCreateStudents(classId: string, names: readonly string[]): Promise<Student[]>;
+  resetStudentPin(studentId: string): Promise<Student | null>;
+  authenticateStudent(classCode: string, identifier: string, pin: string): Promise<Student | null>;
+
+  // Archetypes (editable rubrics)
+  listArchetypes(): Promise<Archetype[]>;
+  getArchetypeById(id: string): Promise<Archetype | null>;
+  updateArchetype(archetype: Archetype): Promise<Archetype>;
+
+  // Exercises (APMEP bank)
+  listExercises(): Promise<Exercise[]>;
+  getExerciseById(id: string): Promise<Exercise | null>;
+  upsertExercise(exercise: Exercise): Promise<Exercise>;
+
+  // Attempts
+  createAttempt(input: NewAttemptInput): Promise<Attempt>;
+  getAttemptById(id: string): Promise<Attempt | null>;
+  listAttemptsByStudent(studentId: string): Promise<Attempt[]>;
+  listAttemptsByClass(classId: string): Promise<Attempt[]>;
+  updateAttemptGrading(
+    attemptId: string,
+    patch: {
+      status: GradingStatus;
+      aiEvaluation?: AiEvaluation;
+      errorMessage?: string;
+    },
+  ): Promise<Attempt | null>;
+  applyTeacherOverride(attemptId: string, override: TeacherOverride): Promise<Attempt | null>;
+
+  // Grading Jobs
+  createGradingJob(attemptId: string, studentId: string): Promise<GradingJob>;
+  getGradingJobById(jobId: string): Promise<GradingJob | null>;
+  updateGradingJob(
+    jobId: string,
+    patch: Partial<Pick<GradingJob, 'status' | 'attemptsCount' | 'lastError'>>,
+  ): Promise<GradingJob | null>;
+  countRecentJobsForStudent(studentId: string, sinceIso: string): Promise<number>;
+
+  // Remediation Queue
+  listRemediationByStudent(studentId: string): Promise<RemediationItem[]>;
+  addRemediationItems(items: readonly NewRemediationInput[]): Promise<RemediationItem[]>;
+  completeRemediationItems(ids: readonly string[], completedAt: string): Promise<void>;
+
+  // Assignments
+  listAssignmentsByClass(classId: string): Promise<Assignment[]>;
+  getAssignmentById(id: string): Promise<Assignment | null>;
+  createAssignment(input: NewAssignmentInput): Promise<Assignment>;
+
+  // Photos (private copies storage)
+  saveCopyPhoto(params: {
+    studentId: string;
+    buffer: Buffer;
+    mimeType: string;
+  }): Promise<string>;
+  readCopyPhoto(photoUrl: string): Promise<{ buffer: Buffer; mimeType: string } | null>;
+
+  // QR Upload Tokens (single-use 10-min TTL)
+  createQrToken(token: QrUploadToken): Promise<QrUploadToken>;
+  getQrToken(token: string): Promise<QrUploadToken | null>;
+  updateQrToken(
+    token: string,
+    patch: Partial<Pick<QrUploadToken, 'uploadedPhotoUrls' | 'consumed'>>,
+  ): Promise<QrUploadToken | null>;
+}

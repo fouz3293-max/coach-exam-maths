@@ -1,0 +1,785 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { DEFAULT_ARCHETYPES } from '@/domain/archetypes';
+import { SEED_EXERCISES } from '@/lib/apmep/seed-bank';
+import type {
+  AiEvaluation,
+  Archetype,
+  Assignment,
+  Attempt,
+  Classroom,
+  Exercise,
+  GradingJob,
+  GradingStatus,
+  QrUploadToken,
+  RemediationItem,
+  Student,
+  Teacher,
+  TeacherOverride,
+} from '@/domain/types';
+import type {
+  DataStore,
+  NewAssignmentInput,
+  NewAttemptInput,
+  NewRemediationInput,
+} from './types';
+
+interface LocalDatabaseState {
+  teachers: Teacher[];
+  classes: Classroom[];
+  students: Student[];
+  archetypes: Archetype[];
+  exercises: Exercise[];
+  attempts: Attempt[];
+  gradingJobs: GradingJob[];
+  remediationItems: RemediationItem[];
+  assignments: Assignment[];
+  qrTokens: QrUploadToken[];
+}
+
+export function hashPassword(password: string): string {
+  return crypto.createHash('sha256').update(`bac-maths-apmep::${password}`).digest('hex');
+}
+
+function normalizeIdentifier(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '.')
+    .replace(/^\.+|\.+$/g, '');
+}
+
+function generatePin(): string {
+  return String(crypto.randomInt(1000, 10000));
+}
+
+function generateClassCode(name: string): string {
+  const prefix = name
+    .toUpperCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^A-Z0-9]+/g, '')
+    .slice(0, 6) || 'TERM';
+  return `${prefix}-${crypto.randomInt(10, 99)}`;
+}
+
+function createInitialDemoState(): LocalDatabaseState {
+  const now = new Date().toISOString();
+  const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
+  const oneDayAgo = new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString();
+
+  const teacherId = 'teacher-demo-1';
+  const classId = 'cls-demo-1';
+
+  const students: Student[] = [
+    {
+      id: 'stu-demo-1',
+      classId,
+      identifier: 'lucas',
+      displayName: 'Lucas M.',
+      pin: '1234',
+      createdAt: twoDaysAgo,
+    },
+    {
+      id: 'stu-demo-2',
+      classId,
+      identifier: 'sarah',
+      displayName: 'Sarah B.',
+      pin: '2345',
+      createdAt: twoDaysAgo,
+    },
+    {
+      id: 'stu-demo-3',
+      classId,
+      identifier: 'yanis',
+      displayName: 'Yanis K.',
+      pin: '3456',
+      createdAt: twoDaysAgo,
+    },
+    {
+      id: 'stu-demo-4',
+      classId,
+      identifier: 'emma',
+      displayName: 'Emma L.',
+      pin: '4567',
+      createdAt: twoDaysAgo,
+    },
+  ];
+
+  // Realistic initial attempts so teacher heatmap & student dashboard are immediately rich
+  const attempts: Attempt[] = [
+    {
+      id: 'att-demo-1',
+      studentId: 'stu-demo-1',
+      classId,
+      exerciseId: 'apmep-2024-metropole-j1-ex2',
+      unitId: 'apmep-2024-metropole-j1-ex2-u1',
+      mode: 'step_by_step',
+      modality: 'online',
+      onlineAnswer:
+        'Pour tout n ∈ ℕ, v_{n+1} = u_{n+1} - 6 = 0,8 u_n - 4,8 = 0,8 v_n. Donc (v_n) est géométrique de raison 0,8 et v_0 = -4. Donc u_n = 6 - 4 × 0,8^n et lim u_n = 6 car -1 < 0,8 < 1.',
+      photoUrls: [],
+      hintsUsedCount: 0,
+      scaffoldUsed: false,
+      durationSeconds: 420,
+      isLate: false,
+      status: 'graded',
+      unitSnapshots: [],
+      aiEvaluation: {
+        legibility: 'clear',
+        transcription:
+          'Pour tout n ∈ ℕ, v_{n+1} = 0,8 v_n ; v_0 = -4 ; u_n = 6 - 4 × 0,8^n ; lim u_n = 6.',
+        totalScorePoints: 2.35,
+        totalMaxPoints: 2.5,
+        scorePercent: 94,
+        overallFeedback:
+          'Très belle rédaction complète sur la suite auxiliaire géométrique et sa limite.',
+        modelUsed: 'demo-seed',
+        gradedAt: twoDaysAgo,
+        unitEvaluations: [
+          {
+            unitId: 'apmep-2024-metropole-j1-ex2-u1',
+            unitLabel: 'Questions 1a–1c',
+            archetypeId: 'suites_aux_geom',
+            scorePoints: 2.35,
+            maxPoints: 2.5,
+            scorePercent: 94,
+            criteriaVerdicts: [
+              { criterionId: 'c1', label: 'Calcul rigoureux de v_{n+1} en fonction de v_n', met: true, blocking: true, comment: 'Parfait.' },
+              { criterionId: 'c2', label: 'Raison q et premier terme v_0 identifiés', met: true, blocking: true, comment: 'q = 0,8 et v_0 = -4 bien précisés.' },
+              { criterionId: 'c3', label: 'Expression de v_n puis u_n', met: true, blocking: true, comment: 'Exact.' },
+              { criterionId: 'c4', label: 'Justification de la limite', met: true, blocking: false, comment: 'Encadrement -1 < 0,8 < 1 cité.' },
+            ],
+            errorCodes: [],
+            feedback: 'Méthode Bac parfaitement maîtrisée.',
+          },
+        ],
+      },
+      createdAt: twoDaysAgo,
+      updatedAt: twoDaysAgo,
+    },
+    {
+      id: 'att-demo-2',
+      studentId: 'stu-demo-1',
+      classId,
+      exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
+      unitId: 'apmep-2024-ce-j1-ex1-u1',
+      mode: 'step_by_step',
+      modality: 'online',
+      onlineAnswer:
+        'Supposons pour tout n que 1 ≤ u_n ≤ u_{n+1} ≤ 3. Alors f(1) ≤ f(u_n) ≤ f(u_{n+1}) ≤ f(3) donc 1 ≤ u_{n+1} ≤ u_{n+2} ≤ 3.',
+      photoUrls: [],
+      hintsUsedCount: 0,
+      scaffoldUsed: false,
+      durationSeconds: 360,
+      isLate: false,
+      status: 'graded',
+      unitSnapshots: [],
+      aiEvaluation: {
+        legibility: 'clear',
+        transcription: 'Supposons pour tout n que 1 ≤ u_n ≤ u_{n+1} ≤ 3...',
+        totalScorePoints: 0.9,
+        totalMaxPoints: 2.5,
+        scorePercent: 36,
+        overallFeedback:
+          'Attention : initialisation oubliée, hypothèse formulée « pour tout n », et croissance de f non citée.',
+        modelUsed: 'demo-seed',
+        gradedAt: oneDayAgo,
+        unitEvaluations: [
+          {
+            unitId: 'apmep-2024-ce-j1-ex1-u1',
+            unitLabel: 'Question 1',
+            archetypeId: 'suites_rec_type3',
+            scorePoints: 0.9,
+            maxPoints: 2.5,
+            scorePercent: 36,
+            criteriaVerdicts: [
+              { criterionId: 'c1', label: 'Énoncé clair de P(n)', met: true, blocking: false, comment: 'Implicite mais compréhensible.' },
+              { criterionId: 'c2', label: 'Initialisation vérifiée au premier rang', met: false, blocking: true, comment: 'Initialisation absente.' },
+              { criterionId: 'c3', label: 'Hypothèse quantifiée à un rang k fixé', met: false, blocking: true, comment: 'Ne pas écrire « pour tout n ».' },
+              { criterionId: 'c4', label: 'Utilisation explicite du sens de variation de f', met: false, blocking: true, comment: 'Il faut citer que f est croissante sur [1 ; 3].' },
+              { criterionId: 'c5', label: 'Conclusion par principe de récurrence', met: false, blocking: false, comment: 'Conclusion absente.' },
+            ],
+            errorCodes: ['REC_NO_INIT', 'REC_QUANTIF_ALL_N', 'REC_MISSING_MONOTONY_F'],
+            feedback: 'Reprends la structure canonique de récurrence Type 3.',
+          },
+        ],
+      },
+      createdAt: oneDayAgo,
+      updatedAt: oneDayAgo,
+    },
+    {
+      id: 'att-demo-3',
+      studentId: 'stu-demo-2',
+      classId,
+      exerciseId: 'apmep-2024-metropole-j2-ex1',
+      unitId: 'apmep-2024-met-j2-ex1-u2',
+      mode: 'step_by_step',
+      modality: 'online',
+      onlineAnswer:
+        'f est strictement décroissante sur [0;+∞[, f(0)=1 et lim f = 0. Comme 0,5 ∈ ]0;1], il existe une unique solution α.',
+      photoUrls: [],
+      hintsUsedCount: 0,
+      scaffoldUsed: false,
+      durationSeconds: 290,
+      isLate: false,
+      status: 'graded',
+      unitSnapshots: [],
+      aiEvaluation: {
+        legibility: 'clear',
+        transcription: 'f est strictement décroissante... unique solution α.',
+        totalScorePoints: 1.0,
+        totalMaxPoints: 1.5,
+        scorePercent: 67,
+        overallFeedback:
+          'Bon raisonnement TVI mais l’hypothèse de continuité de f a été oubliée.',
+        modelUsed: 'demo-seed',
+        gradedAt: oneDayAgo,
+        unitEvaluations: [
+          {
+            unitId: 'apmep-2024-met-j2-ex1-u2',
+            unitLabel: 'Question 2',
+            archetypeId: 'analyse_tvi',
+            scorePoints: 1.0,
+            maxPoints: 1.5,
+            scorePercent: 67,
+            criteriaVerdicts: [
+              { criterionId: 'c1', label: 'Continuité de f justifiée', met: false, blocking: true, comment: 'Oubli de citer la continuité.' },
+              { criterionId: 'c2', label: 'Stricte monotonie précisée', met: true, blocking: true, comment: 'Correct.' },
+              { criterionId: 'c3', label: 'Cible 0,5 dans l’intervalle image', met: true, blocking: true, comment: 'Correct.' },
+              { criterionId: 'c4', label: 'Conclusion existence + unicité', met: true, blocking: false, comment: 'Correct.' },
+            ],
+            errorCodes: ['TVI_NO_CONTINUITY'],
+            feedback: 'Pense systématiquement aux 3 mots-clés : continue, strictement monotone, valeur intermédiaire.',
+          },
+        ],
+      },
+      createdAt: oneDayAgo,
+      updatedAt: oneDayAgo,
+    },
+  ];
+
+  const remediationItems: RemediationItem[] = [
+    {
+      id: 'rem-demo-1',
+      studentId: 'stu-demo-1',
+      archetypeId: 'suites_rec_type3',
+      exerciseId: 'apmep-2023-polynesie-j1-ex2',
+      unitId: 'apmep-2023-poly-j1-ex2-u1',
+      reason: 'blocking_criterion',
+      reviewStage: 0,
+      dueAt: oneDayAgo,
+      createdAt: oneDayAgo,
+    },
+  ];
+
+  const assignments: Assignment[] = [
+    {
+      id: 'asg-demo-1',
+      teacherId,
+      classId,
+      title: 'Série Bac Suites : Récurrence Type 3 & Suite géométrique',
+      targetType: 'archetypes',
+      mode: 'step_by_step',
+      archetypeIds: ['suites_rec_type3', 'suites_aux_geom'],
+      targetUnitIds: [
+        'apmep-2024-ce-j1-ex1-u1',
+        'apmep-2024-an-j1-ex3-u2',
+      ],
+      studentIds: [],
+      dueAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
+      blockAfterDueDate: false,
+      createdAt: twoDaysAgo,
+    },
+  ];
+
+  return {
+    teachers: [
+      {
+        id: teacherId,
+        email: 'prof@lycee.fr',
+        name: 'Prof. Mathématiques (Terminale Spé)',
+        passwordHash: hashPassword('demo1234'),
+        createdAt: now,
+      },
+    ],
+    classes: [
+      {
+        id: classId,
+        teacherId,
+        name: 'Terminale Spé G1',
+        code: 'TERM-G1',
+        hourlyQuotaPerStudent: 20,
+        createdAt: twoDaysAgo,
+      },
+    ],
+    students,
+    archetypes: [...DEFAULT_ARCHETYPES],
+    exercises: [...SEED_EXERCISES],
+    attempts,
+    gradingJobs: [],
+    remediationItems,
+    assignments,
+    qrTokens: [],
+  };
+}
+
+export class LocalJsonDataStore implements DataStore {
+  private readonly storePath: string;
+  private readonly uploadsDir: string;
+  private writeLock: Promise<void> = Promise.resolve();
+
+  constructor(dataDir?: string) {
+    const baseDir = dataDir ?? path.join(process.cwd(), '.local-data');
+    this.storePath = path.join(baseDir, 'store.json');
+    this.uploadsDir = path.join(baseDir, 'uploads');
+    fs.mkdirSync(this.uploadsDir, { recursive: true });
+    if (!fs.existsSync(this.storePath)) {
+      const initial = createInitialDemoState();
+      fs.writeFileSync(this.storePath, JSON.stringify(initial, null, 2), 'utf8');
+    }
+  }
+
+  private readState(): LocalDatabaseState {
+    const raw = fs.readFileSync(this.storePath, 'utf8');
+    return JSON.parse(raw) as LocalDatabaseState;
+  }
+
+  private writeState(state: LocalDatabaseState): void {
+    const tmp = `${this.storePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
+    fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8');
+    fs.renameSync(tmp, this.storePath);
+  }
+
+  private async mutate<T>(fn: (state: LocalDatabaseState) => T): Promise<T> {
+    let result!: T;
+    const next = this.writeLock.then(() => {
+      const state = this.readState();
+      result = fn(state);
+      this.writeState(state);
+    });
+    this.writeLock = next.catch(() => undefined);
+    await next;
+    return result;
+  }
+
+  async authenticateTeacher(email: string, password: string): Promise<Teacher | null> {
+    const state = this.readState();
+    const normalized = email.trim().toLowerCase();
+    const expectedHash = hashPassword(password);
+    return (
+      state.teachers.find(
+        (t) => t.email.toLowerCase() === normalized && t.passwordHash === expectedHash,
+      ) ?? null
+    );
+  }
+
+  async getTeacherById(id: string): Promise<Teacher | null> {
+    return this.readState().teachers.find((t) => t.id === id) ?? null;
+  }
+
+  async listClassesByTeacher(teacherId: string): Promise<Classroom[]> {
+    return this.readState().classes.filter((c) => c.teacherId === teacherId);
+  }
+
+  async getClassById(classId: string): Promise<Classroom | null> {
+    return this.readState().classes.find((c) => c.id === classId) ?? null;
+  }
+
+  async getClassByCode(code: string): Promise<Classroom | null> {
+    const target = code.trim().toUpperCase();
+    return this.readState().classes.find((c) => c.code.toUpperCase() === target) ?? null;
+  }
+
+  async createClass(
+    teacherId: string,
+    name: string,
+    hourlyQuotaPerStudent = 20,
+  ): Promise<Classroom> {
+    return this.mutate((state) => {
+      let code = generateClassCode(name);
+      while (state.classes.some((c) => c.code === code)) {
+        code = generateClassCode(name);
+      }
+      const cls: Classroom = {
+        id: `cls-${crypto.randomUUID()}`,
+        teacherId,
+        name: name.trim(),
+        code,
+        hourlyQuotaPerStudent,
+        createdAt: new Date().toISOString(),
+      };
+      state.classes.push(cls);
+      return cls;
+    });
+  }
+
+  async purgeClass(classId: string, teacherId: string): Promise<boolean> {
+    return this.mutate((state) => {
+      const idx = state.classes.findIndex(
+        (c) => c.id === classId && c.teacherId === teacherId,
+      );
+      if (idx === -1) return false;
+      state.classes.splice(idx, 1);
+      const removedStudentIds = new Set(
+        state.students.filter((s) => s.classId === classId).map((s) => s.id),
+      );
+      state.students = state.students.filter((s) => s.classId !== classId);
+      state.attempts = state.attempts.filter((a) => a.classId !== classId);
+      state.assignments = state.assignments.filter((a) => a.classId !== classId);
+      state.remediationItems = state.remediationItems.filter(
+        (r) => !removedStudentIds.has(r.studentId),
+      );
+      state.gradingJobs = state.gradingJobs.filter(
+        (j) => !removedStudentIds.has(j.studentId),
+      );
+      state.qrTokens = state.qrTokens.filter((q) => q.classId !== classId);
+      return true;
+    });
+  }
+
+  async listStudentsByClass(classId: string): Promise<Student[]> {
+    return this.readState().students.filter((s) => s.classId === classId);
+  }
+
+  async getStudentById(studentId: string): Promise<Student | null> {
+    return this.readState().students.find((s) => s.id === studentId) ?? null;
+  }
+
+  async bulkCreateStudents(
+    classId: string,
+    names: readonly string[],
+  ): Promise<Student[]> {
+    return this.mutate((state) => {
+      const existingIds = new Set(
+        state.students
+          .filter((s) => s.classId === classId)
+          .map((s) => s.identifier.toLowerCase()),
+      );
+      const created: Student[] = [];
+      for (const rawName of names) {
+        const displayName = rawName.trim();
+        if (!displayName) continue;
+        const base = normalizeIdentifier(displayName) || 'eleve';
+        let identifier = base;
+        let suffix = 2;
+        while (existingIds.has(identifier)) {
+          identifier = `${base}${suffix}`;
+          suffix += 1;
+        }
+        existingIds.add(identifier);
+        const student: Student = {
+          id: `stu-${crypto.randomUUID()}`,
+          classId,
+          identifier,
+          displayName,
+          pin: generatePin(),
+          createdAt: new Date().toISOString(),
+        };
+        state.students.push(student);
+        created.push(student);
+      }
+      return created;
+    });
+  }
+
+  async resetStudentPin(studentId: string): Promise<Student | null> {
+    return this.mutate((state) => {
+      const idx = state.students.findIndex((s) => s.id === studentId);
+      if (idx === -1) return null;
+      const updated: Student = { ...state.students[idx], pin: generatePin() };
+      state.students[idx] = updated;
+      return updated;
+    });
+  }
+
+  async authenticateStudent(
+    classCode: string,
+    identifier: string,
+    pin: string,
+  ): Promise<Student | null> {
+    const state = this.readState();
+    const targetCode = classCode.trim().toUpperCase();
+    const cls = state.classes.find((c) => c.code.toUpperCase() === targetCode);
+    if (!cls) return null;
+    const normInput = normalizeIdentifier(identifier);
+    const trimmedInput = identifier.trim().toLowerCase();
+    return (
+      state.students.find(
+        (s) =>
+          s.classId === cls.id &&
+          s.pin === pin.trim() &&
+          (s.identifier.toLowerCase() === normInput ||
+            s.identifier.toLowerCase() === trimmedInput ||
+            s.displayName.toLowerCase() === trimmedInput),
+      ) ?? null
+    );
+  }
+
+  async listArchetypes(): Promise<Archetype[]> {
+    return this.readState().archetypes;
+  }
+
+  async getArchetypeById(id: string): Promise<Archetype | null> {
+    return this.readState().archetypes.find((a) => a.id === id) ?? null;
+  }
+
+  async updateArchetype(archetype: Archetype): Promise<Archetype> {
+    return this.mutate((state) => {
+      const idx = state.archetypes.findIndex((a) => a.id === archetype.id);
+      if (idx === -1) {
+        state.archetypes.push(archetype);
+      } else {
+        state.archetypes[idx] = archetype;
+      }
+      return archetype;
+    });
+  }
+
+  async listExercises(): Promise<Exercise[]> {
+    return this.readState().exercises;
+  }
+
+  async getExerciseById(id: string): Promise<Exercise | null> {
+    return this.readState().exercises.find((e) => e.id === id) ?? null;
+  }
+
+  async upsertExercise(exercise: Exercise): Promise<Exercise> {
+    return this.mutate((state) => {
+      const now = new Date().toISOString();
+      const updated: Exercise = { ...exercise, updatedAt: now };
+      const idx = state.exercises.findIndex((e) => e.id === exercise.id);
+      if (idx === -1) {
+        state.exercises.unshift(updated);
+      } else {
+        state.exercises[idx] = updated;
+      }
+      return updated;
+    });
+  }
+
+  async createAttempt(input: NewAttemptInput): Promise<Attempt> {
+    return this.mutate((state) => {
+      const now = new Date().toISOString();
+      const attempt: Attempt = {
+        ...input,
+        id: `att-${crypto.randomUUID()}`,
+        createdAt: now,
+        updatedAt: now,
+      };
+      state.attempts.unshift(attempt);
+      return attempt;
+    });
+  }
+
+  async getAttemptById(id: string): Promise<Attempt | null> {
+    return this.readState().attempts.find((a) => a.id === id) ?? null;
+  }
+
+  async listAttemptsByStudent(studentId: string): Promise<Attempt[]> {
+    return this.readState().attempts.filter((a) => a.studentId === studentId);
+  }
+
+  async listAttemptsByClass(classId: string): Promise<Attempt[]> {
+    return this.readState().attempts.filter((a) => a.classId === classId);
+  }
+
+  async updateAttemptGrading(
+    attemptId: string,
+    patch: {
+      status: GradingStatus;
+      aiEvaluation?: AiEvaluation;
+      errorMessage?: string;
+    },
+  ): Promise<Attempt | null> {
+    return this.mutate((state) => {
+      const idx = state.attempts.findIndex((a) => a.id === attemptId);
+      if (idx === -1) return null;
+      const updated: Attempt = {
+        ...state.attempts[idx],
+        status: patch.status,
+        aiEvaluation: patch.aiEvaluation ?? state.attempts[idx].aiEvaluation,
+        errorMessage: patch.errorMessage,
+        updatedAt: new Date().toISOString(),
+      };
+      state.attempts[idx] = updated;
+      return updated;
+    });
+  }
+
+  async applyTeacherOverride(
+    attemptId: string,
+    override: TeacherOverride,
+  ): Promise<Attempt | null> {
+    return this.mutate((state) => {
+      const idx = state.attempts.findIndex((a) => a.id === attemptId);
+      if (idx === -1) return null;
+      const updated: Attempt = {
+        ...state.attempts[idx],
+        status: 'graded',
+        teacherOverride: override,
+        updatedAt: new Date().toISOString(),
+      };
+      state.attempts[idx] = updated;
+      return updated;
+    });
+  }
+
+  async createGradingJob(attemptId: string, studentId: string): Promise<GradingJob> {
+    return this.mutate((state) => {
+      const now = new Date().toISOString();
+      const job: GradingJob = {
+        id: `job-${crypto.randomUUID()}`,
+        attemptId,
+        studentId,
+        status: 'pending',
+        attemptsCount: 0,
+        createdAt: now,
+        updatedAt: now,
+      };
+      state.gradingJobs.unshift(job);
+      return job;
+    });
+  }
+
+  async getGradingJobById(jobId: string): Promise<GradingJob | null> {
+    return this.readState().gradingJobs.find((j) => j.id === jobId) ?? null;
+  }
+
+  async updateGradingJob(
+    jobId: string,
+    patch: Partial<Pick<GradingJob, 'status' | 'attemptsCount' | 'lastError'>>,
+  ): Promise<GradingJob | null> {
+    return this.mutate((state) => {
+      const idx = state.gradingJobs.findIndex((j) => j.id === jobId);
+      if (idx === -1) return null;
+      const updated: GradingJob = {
+        ...state.gradingJobs[idx],
+        ...patch,
+        updatedAt: new Date().toISOString(),
+      };
+      state.gradingJobs[idx] = updated;
+      return updated;
+    });
+  }
+
+  async countRecentJobsForStudent(
+    studentId: string,
+    sinceIso: string,
+  ): Promise<number> {
+    const since = new Date(sinceIso).getTime();
+    return this.readState().gradingJobs.filter(
+      (j) => j.studentId === studentId && new Date(j.createdAt).getTime() >= since,
+    ).length;
+  }
+
+  async listRemediationByStudent(studentId: string): Promise<RemediationItem[]> {
+    return this.readState().remediationItems.filter(
+      (r) => r.studentId === studentId,
+    );
+  }
+
+  async addRemediationItems(
+    items: readonly NewRemediationInput[],
+  ): Promise<RemediationItem[]> {
+    if (items.length === 0) return [];
+    return this.mutate((state) => {
+      const added: RemediationItem[] = items.map((item) => ({
+        ...item,
+        id: `rem-${crypto.randomUUID()}`,
+      }));
+      state.remediationItems.push(...added);
+      return added;
+    });
+  }
+
+  async completeRemediationItems(
+    ids: readonly string[],
+    completedAt: string,
+  ): Promise<void> {
+    if (ids.length === 0) return;
+    const set = new Set(ids);
+    await this.mutate((state) => {
+      state.remediationItems = state.remediationItems.map((item) =>
+        set.has(item.id) ? { ...item, completedAt } : item,
+      );
+    });
+  }
+
+  async listAssignmentsByClass(classId: string): Promise<Assignment[]> {
+    return this.readState().assignments.filter((a) => a.classId === classId);
+  }
+
+  async getAssignmentById(id: string): Promise<Assignment | null> {
+    return this.readState().assignments.find((a) => a.id === id) ?? null;
+  }
+
+  async createAssignment(input: NewAssignmentInput): Promise<Assignment> {
+    return this.mutate((state) => {
+      const assignment: Assignment = {
+        ...input,
+        id: `asg-${crypto.randomUUID()}`,
+        createdAt: new Date().toISOString(),
+      };
+      state.assignments.unshift(assignment);
+      return assignment;
+    });
+  }
+
+  async saveCopyPhoto(params: {
+    studentId: string;
+    buffer: Buffer;
+    mimeType: string;
+  }): Promise<string> {
+    const ext = params.mimeType.includes('png')
+      ? 'png'
+      : params.mimeType.includes('webp')
+        ? 'webp'
+        : 'jpg';
+    const safeStudent = params.studentId.replace(/[^a-zA-Z0-9_-]/g, '');
+    const fileName = `${safeStudent}_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    const fullPath = path.join(this.uploadsDir, fileName);
+    fs.writeFileSync(fullPath, params.buffer);
+    return `/api/uploads/${fileName}`;
+  }
+
+  async readCopyPhoto(
+    photoUrl: string,
+  ): Promise<{ buffer: Buffer; mimeType: string } | null> {
+    const fileName = path.basename(photoUrl);
+    if (!fileName || fileName.includes('..')) return null;
+    const fullPath = path.join(this.uploadsDir, fileName);
+    if (!fs.existsSync(fullPath)) return null;
+    const ext = path.extname(fileName).toLowerCase();
+    const mimeType =
+      ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+    return { buffer: fs.readFileSync(fullPath), mimeType };
+  }
+
+  async createQrToken(token: QrUploadToken): Promise<QrUploadToken> {
+    return this.mutate((state) => {
+      state.qrTokens.push(token);
+      return token;
+    });
+  }
+
+  async getQrToken(token: string): Promise<QrUploadToken | null> {
+    return this.readState().qrTokens.find((q) => q.token === token) ?? null;
+  }
+
+  async updateQrToken(
+    token: string,
+    patch: Partial<Pick<QrUploadToken, 'uploadedPhotoUrls' | 'consumed'>>,
+  ): Promise<QrUploadToken | null> {
+    return this.mutate((state) => {
+      const idx = state.qrTokens.findIndex((q) => q.token === token);
+      if (idx === -1) return null;
+      const updated: QrUploadToken = { ...state.qrTokens[idx], ...patch };
+      state.qrTokens[idx] = updated;
+      return updated;
+    });
+  }
+}
