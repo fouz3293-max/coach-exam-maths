@@ -1,0 +1,307 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Plus } from 'lucide-react';
+import type {
+  Archetype,
+  Assignment,
+  Classroom,
+  Exercise,
+  ExerciseMode,
+  Student,
+} from '@/domain/types';
+
+interface AssignmentProgress {
+  studentId: string;
+  displayName: string;
+  status: 'completed' | 'in_progress' | 'not_started';
+  scorePercent: number | null;
+  isLate: boolean;
+}
+
+export default function TeacherAssignmentsPage() {
+  const router = useRouter();
+  const [classes, setClasses] = useState<Classroom[]>([]);
+  const [selectedClassId, setSelectedClassId] = useState('');
+  const [students, setStudents] = useState<Student[]>([]);
+  const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [archetypes, setArchetypes] = useState<Archetype[]>([]);
+  const [assignments, setAssignments] = useState<
+    Array<Assignment & { progress: AssignmentProgress[] }>
+  >([]);
+
+  const [title, setTitle] = useState('');
+  const [targetType, setTargetType] = useState<'archetypes' | 'exercise'>('archetypes');
+  const [exerciseId, setExerciseId] = useState('');
+  const [mode, setMode] = useState<ExerciseMode>('step_by_step');
+  const [selectedArchetypes, setSelectedArchetypes] = useState<string[]>([
+    'suites_rec_type3',
+  ]);
+  const [dueDate, setDueDate] = useState(
+    new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  );
+  const [blockAfterDueDate, setBlockAfterDueDate] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+
+  const loadData = async (clsId?: string) => {
+    const query = clsId ? `?classId=${encodeURIComponent(clsId)}` : '';
+    const [asgRes, exRes] = await Promise.all([
+      fetch(`/api/teacher/assignments${query}`),
+      fetch('/api/exercises'),
+    ]);
+    if (asgRes.status === 401 || asgRes.status === 403) {
+      router.push('/prof/connexion');
+      return;
+    }
+    const asgJson = await asgRes.json();
+    const exJson = await exRes.json();
+    setClasses(asgJson.classes ?? []);
+    if (asgJson.selectedClass?.id) {
+      setSelectedClassId(asgJson.selectedClass.id);
+    }
+    setStudents(asgJson.students ?? []);
+    setAssignments(asgJson.assignments ?? []);
+    setExercises(exJson.exercises ?? []);
+    setArchetypes(exJson.archetypes ?? []);
+    if (!exerciseId && exJson.exercises?.[0]) {
+      setExerciseId(exJson.exercises[0].id);
+    }
+  };
+
+  useEffect(() => {
+    void loadData();
+  }, []);
+
+  const toggleArch = (id: string) => {
+    setSelectedArchetypes((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
+
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!selectedClassId || !title.trim()) return;
+    const res = await fetch('/api/teacher/assignments', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        classId: selectedClassId,
+        title,
+        targetType,
+        exerciseId: targetType === 'exercise' ? exerciseId : undefined,
+        mode,
+        archetypeIds: targetType === 'archetypes' ? selectedArchetypes : [],
+        dueAt: new Date(`${dueDate}T23:59:00.000Z`).toISOString(),
+        blockAfterDueDate,
+      }),
+    });
+    if (res.ok) {
+      setTitle('');
+      setMessage('Devoir assigné à la classe !');
+      await loadData(selectedClassId);
+    }
+  };
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Devoirs & Missions ciblées
+          </h1>
+          <p className="text-sm text-slate-600">
+            Assigner une série d’archétypes précis ou un exercice complet APMEP (Pas à pas ou Bac blanc).
+          </p>
+        </div>
+
+        {classes.length > 0 && (
+          <select
+            value={selectedClassId}
+            onChange={(e) => void loadData(e.target.value)}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
+          >
+            {classes.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} ({c.code})
+              </option>
+            ))}
+          </select>
+        )}
+      </div>
+
+      {message && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm text-emerald-900">
+          {message}
+        </div>
+      )}
+
+      {/* Creation Form */}
+      <form
+        onSubmit={handleCreate}
+        className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+      >
+        <h2 className="text-base font-bold text-slate-900">
+          Créer un nouveau devoir ({students.length} élève(s))
+        </h2>
+
+        <div className="grid gap-4 md:grid-cols-3">
+          <div className="md:col-span-2">
+            <label className="block text-xs font-semibold text-slate-600">
+              Titre du devoir
+            </label>
+            <input
+              type="text"
+              required
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="ex. DM n°4 — Récurrence Type 3 & Suite géométrique"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600">
+              Date limite
+            </label>
+            <input
+              type="date"
+              required
+              value={dueDate}
+              onChange={(e) => setDueDate(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
+          <label className="inline-flex items-center gap-1.5">
+            <input
+              type="radio"
+              checked={targetType === 'archetypes'}
+              onChange={() => setTargetType('archetypes')}
+            />
+            Par archétypes ciblés
+          </label>
+          <label className="inline-flex items-center gap-1.5">
+            <input
+              type="radio"
+              checked={targetType === 'exercise'}
+              onChange={() => setTargetType('exercise')}
+            />
+            Exercice complet APMEP
+          </label>
+
+          <select
+            value={mode}
+            onChange={(e) => setMode(e.target.value as ExerciseMode)}
+            className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5"
+          >
+            <option value="step_by_step">Mode Pas à pas</option>
+            <option value="bac_blanc">Mode Bac blanc (copie entière)</option>
+          </select>
+
+          <label className="inline-flex items-center gap-1.5 text-slate-700">
+            <input
+              type="checkbox"
+              checked={blockAfterDueDate}
+              onChange={(e) => setBlockAfterDueDate(e.target.checked)}
+            />
+            Bloquer les envois après l’échéance (sinon badge « En retard »)
+          </label>
+        </div>
+
+        {targetType === 'exercise' ? (
+          <select
+            value={exerciseId}
+            onChange={(e) => setExerciseId(e.target.value)}
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+          >
+            {exercises.map((ex) => (
+              <option key={ex.id} value={ex.id}>
+                {ex.title} ({ex.totalPoints} pts)
+              </option>
+            ))}
+          </select>
+        ) : (
+          <div className="flex flex-wrap gap-1.5">
+            {archetypes.map((arch) => (
+              <button
+                key={arch.id}
+                type="button"
+                onClick={() => toggleArch(arch.id)}
+                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
+                  selectedArchetypes.includes(arch.id)
+                    ? 'bg-indigo-600 text-white'
+                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
+                }`}
+              >
+                {arch.shortTitle}
+              </button>
+            ))}
+          </div>
+        )}
+
+        <button
+          type="submit"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+        >
+          <Plus className="h-4 w-4" />
+          Assigner ce devoir
+        </button>
+      </form>
+
+      {/* Active Assignments & Completion Tracking */}
+      <section className="space-y-4">
+        {assignments.map((asg) => (
+          <div
+            key={asg.id}
+            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base font-bold text-slate-900">{asg.title}</h3>
+                <div className="text-xs text-slate-500">
+                  Échéance : {new Date(asg.dueAt).toLocaleDateString('fr-FR')} ·{' '}
+                  {asg.mode === 'bac_blanc' ? 'Bac blanc' : 'Pas à pas'} ·{' '}
+                  {asg.blockAfterDueDate
+                    ? 'Bloqué après échéance'
+                    : 'Retards acceptés avec badge'}
+                </div>
+              </div>
+              <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-700">
+                {asg.progress.filter((p) => p.status === 'completed').length} /{' '}
+                {asg.progress.length} terminé(s)
+              </span>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-2">
+              {asg.progress.map((p) => (
+                <div
+                  key={p.studentId}
+                  className={`rounded-lg border px-2.5 py-1.5 text-xs ${
+                    p.status === 'completed'
+                      ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
+                      : p.status === 'in_progress'
+                        ? 'border-amber-200 bg-amber-50 text-amber-900'
+                        : 'border-slate-200 bg-slate-50 text-slate-500'
+                  }`}
+                >
+                  <span className="font-semibold">{p.displayName}</span>
+                  {p.scorePercent !== null && (
+                    <span className="ml-1.5 font-bold">{p.scorePercent}%</span>
+                  )}
+                  {p.isLate && (
+                    <span className="ml-1 rounded bg-amber-200 px-1 text-[10px] font-bold">
+                      Retard
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </section>
+    </main>
+  );
+}
