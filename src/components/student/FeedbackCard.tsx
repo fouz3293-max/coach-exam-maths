@@ -1,0 +1,206 @@
+'use client';
+
+import React, { useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  XCircle,
+  BookOpen,
+  UserCheck,
+} from 'lucide-react';
+import type { Attempt } from '@/domain/types';
+import { MathText } from '@/components/math/MathText';
+
+interface FeedbackCardProps {
+  readonly attempt: Attempt;
+  readonly officialSolution?: string;
+  readonly onRetryUnreadable?: () => void;
+}
+
+export function FeedbackCard({
+  attempt,
+  officialSolution,
+  onRetryUnreadable,
+}: FeedbackCardProps) {
+  const [showSolution, setShowSolution] = useState(false);
+
+  if (attempt.status === 'pending' || attempt.status === 'processing') {
+    return (
+      <div className="rounded-xl border border-indigo-200 bg-indigo-50 p-5 text-sm text-indigo-900">
+        <div className="flex items-center gap-3">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
+          <span className="font-semibold">
+            Correction en cours par l’IA selon la grille Bac et le corrigé officiel APMEP…
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  if (attempt.status === 'unreadable') {
+    return (
+      <div className="rounded-xl border border-amber-300 bg-amber-50 p-5">
+        <div className="flex items-start gap-3">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" />
+          <div className="space-y-2 text-sm text-amber-950">
+            <p className="font-semibold">
+              Photo illisible — ta maîtrise n’est pas pénalisée
+            </p>
+            <p>
+              {attempt.aiEvaluation?.overallFeedback ||
+                'L’écriture ou le cadrage n’ont pas permis une lecture fiable. Reprends une photo bien éclairée et nette.'}
+            </p>
+            {onRetryUnreadable && (
+              <button
+                type="button"
+                onClick={onRetryUnreadable}
+                className="rounded-lg bg-amber-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-800"
+              >
+                Reprendre une photo
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (attempt.status === 'error') {
+    return (
+      <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-900">
+        <p className="font-semibold">Erreur technique lors de la correction</p>
+        <p className="mt-1">{attempt.errorMessage || 'Réessaie dans un instant.'}</p>
+      </div>
+    );
+  }
+
+  const effective = attempt.teacherOverride ?? attempt.aiEvaluation;
+  if (!effective) return null;
+
+  const isOverridden = Boolean(attempt.teacherOverride);
+  const unitEvals = effective.unitEvaluations;
+
+  return (
+    <div className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="text-base font-bold text-slate-900">
+              Bilan de correction
+            </h3>
+            {isOverridden && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2.5 py-0.5 text-xs font-semibold text-indigo-800">
+                <UserCheck className="h-3.5 w-3.5" />
+                Relu par ton professeur
+              </span>
+            )}
+            {attempt.isLate && (
+              <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                En retard
+              </span>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-slate-600">
+            {attempt.teacherOverride?.comment || attempt.aiEvaluation?.overallFeedback}
+          </p>
+        </div>
+
+        <div className="rounded-xl bg-slate-900 px-4 py-2 text-right text-white">
+          <div className="text-lg font-bold">
+            {effective.totalScorePoints} / {effective.totalMaxPoints} pts
+          </div>
+          <div className="text-xs text-slate-300">{effective.scorePercent} %</div>
+        </div>
+      </div>
+
+      {attempt.aiEvaluation?.transcription && (
+        <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-700">
+          <div className="mb-1 font-semibold uppercase tracking-wide text-slate-500">
+            Transcription lue sur ta copie
+          </div>
+          <MathText content={attempt.aiEvaluation.transcription} />
+        </div>
+      )}
+
+      <div className="space-y-4">
+        {unitEvals.map((ue) => (
+          <div
+            key={ue.unitId}
+            className="rounded-lg border border-slate-200 p-4"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-semibold text-slate-900">{ue.unitLabel}</div>
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                  ue.scorePercent >= 80
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : ue.scorePercent >= 50
+                      ? 'bg-amber-100 text-amber-800'
+                      : 'bg-rose-100 text-rose-800'
+                }`}
+              >
+                {ue.scorePoints} / {ue.maxPoints} pts ({ue.scorePercent} %)
+              </span>
+            </div>
+            <p className="mt-1 text-sm text-slate-700">{ue.feedback}</p>
+
+            {ue.criteriaVerdicts.length > 0 && (
+              <ul className="mt-3 space-y-1.5">
+                {ue.criteriaVerdicts.map((cv) => (
+                  <li
+                    key={cv.criterionId}
+                    className="flex items-start gap-2 text-xs text-slate-700"
+                  >
+                    {cv.met ? (
+                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    ) : (
+                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
+                    )}
+                    <div>
+                      <span className="font-medium text-slate-900">
+                        {cv.label}
+                      </span>
+                      {cv.blocking && !cv.met && (
+                        <span className="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-rose-800">
+                          Critère bloquant
+                        </span>
+                      )}
+                      {cv.comment && (
+                        <span className="ml-1 text-slate-500">
+                          — {cv.comment}
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {officialSolution && (
+        <div className="pt-2">
+          <button
+            type="button"
+            onClick={() => setShowSolution((v) => !v)}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+          >
+            <BookOpen className="h-4 w-4 text-indigo-600" />
+            {showSolution
+              ? 'Masquer le corrigé officiel APMEP'
+              : 'Voir le corrigé officiel APMEP'}
+          </button>
+          {showSolution && (
+            <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 text-sm text-slate-900">
+              <div className="mb-1 text-xs font-bold uppercase tracking-wide text-emerald-800">
+                Corrigé officiel APMEP
+              </div>
+              <MathText content={officialSolution} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

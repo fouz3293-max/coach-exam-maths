@@ -1,0 +1,414 @@
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import {
+  AlertCircle,
+  BookOpen,
+  CalendarClock,
+  Flame,
+  LogOut,
+  Target,
+} from 'lucide-react';
+import {
+  THEME_LABELS,
+  type Archetype,
+  type Assignment,
+  type Exercise,
+  type RemediationItem,
+  type StudentStats,
+  type ThemeId,
+} from '@/domain/types';
+import { MasteryMap } from '@/components/student/MasteryMap';
+
+interface DashboardPayload {
+  student: {
+    id: string;
+    displayName: string;
+    identifier: string;
+    className: string;
+    classCode: string;
+  } | null;
+  stats: StudentStats;
+  archetypes: Archetype[];
+  exercises: Exercise[];
+  remediationQueue: Array<RemediationItem & { isDueNow: boolean }>;
+  assignments: Array<Assignment & { completed: boolean }>;
+}
+
+export default function StudentDashboardPage() {
+  const router = useRouter();
+  const [data, setData] = useState<DashboardPayload | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [catalogMode, setCatalogMode] = useState<'exercises' | 'archetypes'>(
+    'exercises',
+  );
+  const [themeFilter, setThemeFilter] = useState<ThemeId | 'all'>('all');
+
+  useEffect(() => {
+    fetch('/api/student/dashboard')
+      .then(async (res) => {
+        if (res.status === 401 || res.status === 403) {
+          router.push('/eleve/connexion');
+          return;
+        }
+        const json = (await res.json()) as DashboardPayload;
+        setData(json);
+      })
+      .finally(() => setLoading(false));
+  }, [router]);
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' });
+    router.push('/');
+  };
+
+  if (loading || !data) {
+    return (
+      <main className="mx-auto max-w-6xl px-4 py-12 text-sm text-slate-600">
+        Chargement de ton tableau de bord…
+      </main>
+    );
+  }
+
+  const archById = new Map(data.archetypes.map((a) => [a.id, a]));
+  const unitById = new Map(
+    data.exercises.flatMap((ex) => ex.units.map((u) => [u.id, { ex, u }])),
+  );
+
+  const filteredExercises = data.exercises.filter(
+    (ex) => themeFilter === 'all' || ex.theme === themeFilter,
+  );
+
+  return (
+    <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
+      {/* Top bar */}
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-2xs">
+        <div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
+            {data.student?.className} ({data.student?.classCode})
+          </div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Bonjour, {data.student?.displayName}
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={() => void handleLogout()}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Déconnexion
+        </button>
+      </header>
+
+      {/* KPI Strip */}
+      <section className="grid gap-4 sm:grid-cols-3">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span>Note Bac estimée</span>
+            <Target className="h-4 w-4 text-indigo-600" />
+          </div>
+          <div className="mt-2 text-3xl font-extrabold text-slate-900">
+            {data.stats.estimatedBacScore !== null
+              ? `${data.stats.estimatedBacScore} / 20`
+              : '— / 20'}
+          </div>
+          <div className="mt-1 text-xs text-slate-500">
+            {data.stats.coveredArchetypesCount} / {data.stats.totalArchetypesCount} archétypes évalués
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span>Régularité (7 jours)</span>
+            <Flame className="h-4 w-4 text-amber-500" />
+          </div>
+          <div className="mt-2 text-3xl font-extrabold text-slate-900">
+            {data.stats.weeklySessions} jour(s)
+          </div>
+          <div className="mt-1 text-xs text-slate-500">
+            {data.stats.totalGradedAttempts} copie(s) corrigée(s) au total
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <span>À retravailler en priorité</span>
+            <CalendarClock className="h-4 w-4 text-rose-500" />
+          </div>
+          <div className="mt-2 text-3xl font-extrabold text-slate-900">
+            {data.remediationQueue.filter((r) => r.isDueNow).length +
+              data.assignments.filter((a) => !a.completed).length}
+          </div>
+          <div className="mt-1 text-xs text-slate-500">
+            Devoirs prof + remédiations automatiques
+          </div>
+        </div>
+      </section>
+
+      {/* Priority Queue & Top Recurring Errors */}
+      <section className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-2">
+          <h2 className="text-base font-bold text-slate-900">
+            File prioritaire « À retravailler »
+          </h2>
+
+          {data.assignments.filter((a) => !a.completed).length === 0 &&
+          data.remediationQueue.length === 0 ? (
+            <p className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
+              Rien en attente ! Choisis un exercice d’annale APMEP ou un archétype ci-dessous pour progresser.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {data.assignments
+                .filter((a) => !a.completed)
+                .map((asg) => {
+                  const href =
+                    asg.targetType === 'exercise' && asg.exerciseId
+                      ? `/eleve/exercice/${encodeURIComponent(asg.exerciseId)}?mode=${asg.mode}&assignmentId=${encodeURIComponent(asg.id)}`
+                      : asg.targetUnitIds[0]
+                        ? `/eleve/entrainement/${encodeURIComponent(asg.targetUnitIds[0])}?assignmentId=${encodeURIComponent(asg.id)}`
+                        : '#catalogue';
+                  return (
+                    <div
+                      key={asg.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3.5"
+                    >
+                      <div>
+                        <span className="rounded bg-indigo-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                          Devoir prof
+                        </span>
+                        <div className="mt-1 text-sm font-semibold text-slate-900">
+                          {asg.title}
+                        </div>
+                        <div className="text-xs text-slate-600">
+                          Échéance : {new Date(asg.dueAt).toLocaleDateString('fr-FR')}
+                        </div>
+                      </div>
+                      <Link
+                        href={href}
+                        className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                      >
+                        Démarrer
+                      </Link>
+                    </div>
+                  );
+                })}
+
+              {data.remediationQueue.map((item) => {
+                const arch = archById.get(item.archetypeId);
+                const pair = unitById.get(item.unitId);
+                return (
+                  <div
+                    key={item.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50/50 p-3.5"
+                  >
+                    <div>
+                      <span className="rounded bg-rose-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                        {item.reason === 'spaced_review'
+                          ? `Révision espacée (J+${item.reviewStage === 1 ? 5 : 14})`
+                          : 'Remédiation ciblée'}
+                      </span>
+                      <div className="mt-1 text-sm font-semibold text-slate-900">
+                        {arch?.title ?? item.archetypeId}
+                      </div>
+                      <div className="text-xs text-slate-600">
+                        {pair
+                          ? `${pair.ex.center} ${pair.ex.year} — ${pair.u.label}`
+                          : item.unitId}
+                      </div>
+                    </div>
+                    <Link
+                      href={`/eleve/entrainement/${encodeURIComponent(item.unitId)}`}
+                      className="rounded-lg bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+                    >
+                      {item.isDueNow
+                        ? 'Retravailler'
+                        : `Prévu le ${new Date(item.dueAt).toLocaleDateString('fr-FR')}`}
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 text-amber-600" />
+            <h2 className="text-base font-bold text-slate-900">
+              Mes points de vigilance
+            </h2>
+          </div>
+
+          {data.stats.recurringErrors.length === 0 ? (
+            <p className="text-xs text-slate-500">
+              Aucune erreur rédactionnelle récurrente détectée sur les 30 derniers jours.
+            </p>
+          ) : (
+            <ul className="space-y-3">
+              {data.stats.recurringErrors.slice(0, 3).map((err) => (
+                <li
+                  key={`${err.archetypeId}-${err.code}`}
+                  className="rounded-xl border border-amber-200 bg-amber-50/50 p-3 text-xs"
+                >
+                  <div className="flex items-center justify-between font-semibold text-amber-950">
+                    <span>{err.label}</span>
+                    <span className="rounded-full bg-amber-200 px-2 py-0.5 text-[10px]">
+                      {err.count}×
+                    </span>
+                  </div>
+                  <p className="mt-1 text-amber-900">{err.reminder}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {/* 28-Archetype Mastery Map */}
+      <section className="space-y-3">
+        <h2 className="text-lg font-bold text-slate-900">
+          Ma carte de maîtrise des 28 archétypes du Bac
+        </h2>
+        <MasteryMap
+          archetypes={data.archetypes}
+          masteryByArchetype={data.stats.masteryByArchetype}
+          themeAverages={data.stats.themeAverages}
+          exercises={data.exercises}
+        />
+      </section>
+
+      {/* Catalog: Full APMEP Exercises vs Archetype filter */}
+      <section id="catalogue" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <BookOpen className="h-5 w-5 text-indigo-600" />
+            <h2 className="text-lg font-bold text-slate-900">
+              Banque d’annales APMEP
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={themeFilter}
+              onChange={(e) => setThemeFilter(e.target.value as ThemeId | 'all')}
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
+            >
+              <option value="all">Tous les thèmes</option>
+              {(['suites', 'analyse', 'probabilites', 'espace'] as const).map((t) => (
+                <option key={t} value={t}>
+                  {THEME_LABELS[t]}
+                </option>
+              ))}
+            </select>
+
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setCatalogMode('exercises')}
+                className={`rounded-md px-2.5 py-1 ${
+                  catalogMode === 'exercises'
+                    ? 'bg-white text-indigo-700 shadow-2xs'
+                    : 'text-slate-600'
+                }`}
+              >
+                Exercices complets
+              </button>
+              <button
+                type="button"
+                onClick={() => setCatalogMode('archetypes')}
+                className={`rounded-md px-2.5 py-1 ${
+                  catalogMode === 'archetypes'
+                    ? 'bg-white text-indigo-700 shadow-2xs'
+                    : 'text-slate-600'
+                }`}
+              >
+                Questions par archétype
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {catalogMode === 'exercises' ? (
+          <div className="grid gap-4 md:grid-cols-2">
+            {filteredExercises.map((ex) => (
+              <div
+                key={ex.id}
+                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-xs font-semibold text-indigo-600">
+                    <span>
+                      {THEME_LABELS[ex.theme]} · {ex.center} {ex.year}
+                    </span>
+                    <span className="text-slate-500">
+                      {ex.units.length} étapes · {ex.totalPoints} pts
+                    </span>
+                  </div>
+                  <h3 className="mt-1.5 text-base font-bold text-slate-900">
+                    {ex.title}
+                  </h3>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {ex.units.map((u) => (
+                      <span
+                        key={u.id}
+                        className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700"
+                      >
+                        {archById.get(u.primaryArchetypeId)?.shortTitle ??
+                          u.primaryArchetypeId}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <Link
+                    href={`/eleve/exercice/${encodeURIComponent(ex.id)}?mode=step_by_step`}
+                    className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                  >
+                    Entraînement pas à pas
+                  </Link>
+                  <Link
+                    href={`/eleve/exercice/${encodeURIComponent(ex.id)}?mode=bac_blanc`}
+                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                  >
+                    Mode Bac blanc ({ex.recommendedMinutes} min)
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {filteredExercises.flatMap((ex) =>
+              ex.units.map((u) => (
+                <div
+                  key={u.id}
+                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"
+                >
+                  <div>
+                    <div className="text-xs font-semibold text-indigo-600">
+                      {archById.get(u.primaryArchetypeId)?.title ?? u.primaryArchetypeId}
+                    </div>
+                    <div className="mt-0.5 text-sm font-medium text-slate-900">
+                      {ex.center} {ex.year} — {u.label}
+                    </div>
+                  </div>
+                  <Link
+                    href={`/eleve/entrainement/${encodeURIComponent(u.id)}`}
+                    className="shrink-0 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                  >
+                    Travailler
+                  </Link>
+                </div>
+              )),
+            )}
+          </div>
+        )}
+      </section>
+    </main>
+  );
+}

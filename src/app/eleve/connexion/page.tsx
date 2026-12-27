@@ -1,0 +1,110 @@
+'use client';
+
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+
+export default function StudentLoginPage() {
+  const router = useRouter();
+  const [classCode, setClassCode] = useState('TERM-G1');
+  const [identifier, setIdentifier] = useState('lucas');
+  const [pin, setPin] = useState('1234');
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/auth/student', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ classCode, identifier, pin }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Connexion impossible.');
+      router.push('/eleve');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erreur de connexion.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
+      <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs">
+        <Link href="/" className="text-xs font-semibold text-indigo-600 hover:underline">
+          ← Retour à l’accueil
+        </Link>
+        <h1 className="mt-3 text-2xl font-bold text-slate-900">
+          Connexion Élève
+        </h1>
+        <p className="mt-1 text-sm text-slate-600">
+          Utilise la carte d’accès fournie par ton professeur (aucun email demandé).
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Code classe
+            </label>
+            <input
+              type="text"
+              required
+              value={classCode}
+              onChange={(e) => setClassCode(e.target.value)}
+              placeholder="ex. TERM-G1"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Prénom / Identifiant
+            </label>
+            <input
+              type="text"
+              required
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="ex. lucas"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+              Code PIN (4 chiffres)
+            </label>
+            <input
+              type="password"
+              inputMode="numeric"
+              maxLength={4}
+              required
+              value={pin}
+              onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
+              placeholder="••••"
+              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tracking-widest focus:border-indigo-500 focus:outline-none"
+            />
+          </div>
+
+          {error && (
+            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+              {error}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
+          >
+            {loading ? 'Connexion...' : 'Entrer dans mon espace'}
+          </button>
+        </form>
+      </div>
+    </main>
+  );
+}

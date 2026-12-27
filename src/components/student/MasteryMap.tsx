@@ -1,0 +1,154 @@
+'use client';
+
+import React, { useState } from 'react';
+import Link from 'next/link';
+import { ChevronDown, ChevronRight } from 'lucide-react';
+import {
+  THEME_LABELS,
+  type Archetype,
+  type ArchetypeMastery,
+  type Exercise,
+  type ThemeId,
+} from '@/domain/types';
+
+interface MasteryMapProps {
+  readonly archetypes: readonly Archetype[];
+  readonly masteryByArchetype: Record<string, ArchetypeMastery>;
+  readonly themeAverages: Record<ThemeId, number | null>;
+  readonly exercises: readonly Exercise[];
+}
+
+const STATUS_BADGE: Record<
+  ArchetypeMastery['status'],
+  { label: string; cls: string }
+> = {
+  mastered: { label: 'Maîtrisé', cls: 'bg-emerald-100 text-emerald-800' },
+  in_progress: { label: 'En cours', cls: 'bg-amber-100 text-amber-800' },
+  to_review: { label: 'À reprendre', cls: 'bg-rose-100 text-rose-800' },
+  not_started: { label: 'Non abordé', cls: 'bg-slate-100 text-slate-600' },
+};
+
+const THEMES: readonly ThemeId[] = ['suites', 'analyse', 'probabilites', 'espace'];
+
+export function MasteryMap({
+  archetypes,
+  masteryByArchetype,
+  themeAverages,
+  exercises,
+}: MasteryMapProps) {
+  const [openThemes, setOpenThemes] = useState<Record<ThemeId, boolean>>({
+    suites: true,
+    analyse: false,
+    probabilites: false,
+    espace: false,
+  });
+
+  const firstUnitByArchetype = new Map<string, string>();
+  for (const ex of exercises) {
+    for (const u of ex.units) {
+      if (!firstUnitByArchetype.has(u.primaryArchetypeId)) {
+        firstUnitByArchetype.set(u.primaryArchetypeId, u.id);
+      }
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      {THEMES.map((theme) => {
+        const list = archetypes.filter((a) => a.theme === theme);
+        const avg = themeAverages[theme];
+        const isOpen = openThemes[theme];
+
+        return (
+          <div
+            key={theme}
+            className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs"
+          >
+            <button
+              type="button"
+              onClick={() =>
+                setOpenThemes((prev) => ({ ...prev, [theme]: !prev[theme] }))
+              }
+              className="flex w-full items-center justify-between px-4 py-3 text-left transition hover:bg-slate-50"
+            >
+              <div className="flex items-center gap-2">
+                {isOpen ? (
+                  <ChevronDown className="h-4 w-4 text-slate-500" />
+                ) : (
+                  <ChevronRight className="h-4 w-4 text-slate-500" />
+                )}
+                <span className="font-semibold text-slate-900">
+                  {THEME_LABELS[theme]}
+                </span>
+                <span className="text-xs text-slate-500">
+                  ({list.length} archétypes)
+                </span>
+              </div>
+              <div className="flex items-center gap-3">
+                <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100">
+                  <div
+                    className="h-full rounded-full bg-indigo-600 transition-all"
+                    style={{ width: `${avg ?? 0}%` }}
+                  />
+                </div>
+                <span className="w-12 text-right text-sm font-semibold text-slate-700">
+                  {avg !== null ? `${avg} %` : '—'}
+                </span>
+              </div>
+            </button>
+
+            {isOpen && (
+              <div className="divide-y divide-slate-100 border-t border-slate-100">
+                {list.map((arch) => {
+                  const m = masteryByArchetype[arch.id] ?? {
+                    archetypeId: arch.id,
+                    scorePercent: 0,
+                    status: 'not_started' as const,
+                    attemptsCount: 0,
+                    distinctUnitsCount: 0,
+                    autonomousPassCount: 0,
+                  };
+                  const badge = STATUS_BADGE[m.status];
+                  const targetUnitId = firstUnitByArchetype.get(arch.id);
+
+                  return (
+                    <div
+                      key={arch.id}
+                      className="flex flex-col justify-between gap-2 px-4 py-3 sm:flex-row sm:items-center"
+                    >
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-slate-900">
+                          {arch.title}
+                        </div>
+                        <div className="mt-0.5 text-xs text-slate-500">
+                          {m.attemptsCount > 0
+                            ? `${m.scorePercent} % · ${m.distinctUnitsCount} annale(s) distincte(s) · ${m.attemptsCount} tentative(s)`
+                            : 'Pas encore travaillé'}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <span
+                          className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.cls}`}
+                        >
+                          {badge.label}
+                        </span>
+                        {targetUnitId && (
+                          <Link
+                            href={`/eleve/entrainement/${encodeURIComponent(targetUnitId)}`}
+                            className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                          >
+                            S’entraîner
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
