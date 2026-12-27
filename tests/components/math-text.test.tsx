@@ -14,6 +14,22 @@ describe('MathText & MathEditor UI Components', () => {
     expect(container.querySelectorAll('.katex').length).toBeGreaterThanOrEqual(2);
   });
 
+  it('auto-renders bare LaTeX subscripts and superscripts like v_{n+1}, u_n, v_0, 0,8^n into KaTeX without raw braces', () => {
+    const { container } = render(
+      <MathText
+        inline
+        content="Calcul rigoureux de v_{n+1} en fonction de v_n, v_0 = -4 et 0,8^n."
+      />,
+    );
+    expect(container.querySelector('span.katex')).not.toBeNull();
+    expect(container.querySelectorAll('.katex').length).toBe(4);
+    // Remove hidden MathML annotations to assert strictly on visible rendered text
+    const clone = container.cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('.katex-mathml').forEach((el) => el.remove());
+    expect(clone.textContent).not.toContain('v_{n+1}');
+    expect(clone.textContent).not.toContain('0,8^n');
+  });
+
   it('MathEditor inserts symbol snippet when clicking a quick-math button and updates live preview', () => {
     const handleChange = vi.fn();
     render(

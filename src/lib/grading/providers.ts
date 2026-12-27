@@ -258,11 +258,25 @@ export class MockDeterministicGradingProvider implements GradingProvider {
           }
         } else if (unit.primaryArchetypeId === 'suites_aux_geom') {
           if (criterion.id === 'c1') {
-            met = /v_?\{?n\+1\}?|geometrique/.test(effectiveText);
+            met =
+              /v_?\{?n\+1\}?/.test(effectiveText) &&
+              (/\(u_?n\s*-/.test(effectiveText) || /geometrique/.test(effectiveText));
             if (!met) errorCodes.push('GEO_NUMERIC_ONLY');
           } else if (criterion.id === 'c2') {
-            met = /v_?0|premier\s+terme|raison/.test(effectiveText);
+            met = /v_?0/.test(effectiveText) && /raison/.test(effectiveText);
             if (!met) errorCodes.push('GEO_MISSING_V0');
+          } else if (criterion.id === 'c3') {
+            const hasExplicitVn = /v_?n\s*=\s*[^.\n]*\^n/.test(effectiveText);
+            const hasExplicitUn = /u_?n\s*=\s*[^.\n]*\^n/.test(effectiveText);
+            met = hasExplicitVn && hasExplicitUn;
+          } else if (criterion.id === 'c4') {
+            const hasBound = /-1\s*<|0\s*<\s*q\s*<\s*1|\|q\|\s*<\s*1/.test(effectiveText);
+            const hasPowerLimit =
+              /(?:0[.,]8|q|1\/2|\(1\/2\))\^n\s*(?:->|=|tend).*0|lim[^.\n]*\^n[^.\n]*=\s*0/.test(
+                effectiveText,
+              );
+            met = hasBound && hasPowerLimit;
+            if (!met) errorCodes.push('LIM_Q_UNJUSTIFIED');
           }
         } else {
           met = effectiveText.length >= 20 + idx * 10;

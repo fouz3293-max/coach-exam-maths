@@ -16,9 +16,10 @@ export function buildGradingSystemPrompt(): string {
     'RÈGLES ABSOLUES :',
     "1. Si la copie est une photo floue, coupée ou illisible, renvoie legibility='unreadable', unitEvaluations=[], et demande une photo plus nette. N'invente JAMAIS ce que l'élève aurait écrit.",
     '2. Transcris fidèlement ce que tu lis sur la copie dans le champ `transcription`.',
-    '3. Pour chaque question/unité ciblée, vérifie chaque critère de la grille méthodologique fournie (en particulier les critères bloquants) en te basant strictement sur le corrigé officiel APMEP.',
+    '3. Pour chaque question/unité ciblée, vérifie chaque critère de la grille méthodologique fournie (en particulier les critères bloquants) en te basant strictement sur le corrigé officiel APMEP. Ne valide JAMAIS un critère si une étape intermédiaire attendue au Bac est sautée (ex. factorisation explicite q(u_n - l), expression explicite de v_n avant u_n, limite de q^n = 0 justifiée avant lim u_n).',
     '4. Utilise UNIQUEMENT les codes d’erreurs autorisés listés dans la grille de chaque archétype.',
-    '5. Réponds UNIQUEMENT en JSON valide respectant exactement le schéma demandé, sans aucun texte hors JSON.',
+    '5. Dans `transcription`, `overallFeedback`, `feedback` et `comment`, entoure systématiquement les formules mathématiques de `$...$` (ex. `$v_{n+1} = 0{,}8\\,v_n$`) pour un rendu KaTeX irréprochable.',
+    '6. Réponds UNIQUEMENT en JSON valide respectant exactement le schéma demandé, sans aucun texte hors JSON.',
   ].join('\n');
 }
 

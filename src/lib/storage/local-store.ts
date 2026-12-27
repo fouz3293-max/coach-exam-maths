@@ -120,7 +120,7 @@ function createInitialDemoState(): LocalDatabaseState {
       mode: 'step_by_step',
       modality: 'online',
       onlineAnswer:
-        'Pour tout n ∈ ℕ, v_{n+1} = u_{n+1} - 6 = 0,8 u_n - 4,8 = 0,8 v_n. Donc (v_n) est géométrique de raison 0,8 et v_0 = -4. Donc u_n = 6 - 4 × 0,8^n et lim u_n = 6 car -1 < 0,8 < 1.',
+        "1.a) Pour tout $n \\in \\mathbb{N}$, $v_{n+1} = u_{n+1} - 6 = 0{,}8\\,u_n + 1{,}2 - 6 = 0{,}8\\,u_n - 4{,}8 = 0{,}8(u_n - 6) = 0{,}8\\,v_n$.\nAinsi, la suite $(v_n)$ est géométrique de raison $q = 0{,}8$ et de premier terme $v_0 = u_0 - 6 = 2 - 6 = -4$.\n\n1.b) Pour tout $n \\in \\mathbb{N}$, $v_n = v_0 \\times q^n = -4 \\times 0{,}8^n$.\nOr $v_n = u_n - 6$, donc $u_n = v_n + 6 = 6 - 4 \\times 0{,}8^n$.\n\n1.c) Comme $-1 < 0{,}8 < 1$, on a $\\lim_{n \\to +\\infty} 0{,}8^n = 0$, d'où $\\lim_{n \\to +\\infty} u_n = 6$ (soit $6\\,000$ abonnés à long terme).",
       photoUrls: [],
       hintsUsedCount: 0,
       scaffoldUsed: false,
@@ -131,12 +131,12 @@ function createInitialDemoState(): LocalDatabaseState {
       aiEvaluation: {
         legibility: 'clear',
         transcription:
-          'Pour tout n ∈ ℕ, v_{n+1} = 0,8 v_n ; v_0 = -4 ; u_n = 6 - 4 × 0,8^n ; lim u_n = 6.',
-        totalScorePoints: 2.35,
+          "1.a) Pour tout $n \\in \\mathbb{N}$, $v_{n+1} = 0{,}8(u_n - 6) = 0{,}8\\,v_n$ ; $q = 0{,}8$ et $v_0 = -4$.\n1.b) $v_n = -4 \\times 0{,}8^n$ puis $u_n = 6 - 4 \\times 0{,}8^n$.\n1.c) Comme $-1 < 0{,}8 < 1$, $\\lim_{n \\to +\\infty} 0{,}8^n = 0$, d'où $\\lim_{n \\to +\\infty} u_n = 6$.",
+        totalScorePoints: 2.5,
         totalMaxPoints: 2.5,
-        scorePercent: 94,
+        scorePercent: 100,
         overallFeedback:
-          'Très belle rédaction complète sur la suite auxiliaire géométrique et sa limite.',
+          'Rédaction rigoureuse et complète conforme aux attendus du Bac : factorisation explicite, expression de $v_n$ avant $u_n$, justification de $\\lim_{n \\to +\\infty} 0{,}8^n = 0$ et interprétation.',
         modelUsed: 'demo-seed',
         gradedAt: twoDaysAgo,
         unitEvaluations: [
@@ -144,14 +144,14 @@ function createInitialDemoState(): LocalDatabaseState {
             unitId: 'apmep-2024-metropole-j1-ex2-u1',
             unitLabel: 'Questions 1a–1c',
             archetypeId: 'suites_aux_geom',
-            scorePoints: 2.35,
+            scorePoints: 2.5,
             maxPoints: 2.5,
-            scorePercent: 94,
+            scorePercent: 100,
             criteriaVerdicts: [
-              { criterionId: 'c1', label: 'Calcul rigoureux de v_{n+1} en fonction de v_n', met: true, blocking: true, comment: 'Parfait.' },
-              { criterionId: 'c2', label: 'Raison q et premier terme v_0 identifiés', met: true, blocking: true, comment: 'q = 0,8 et v_0 = -4 bien précisés.' },
-              { criterionId: 'c3', label: 'Expression de v_n puis u_n', met: true, blocking: true, comment: 'Exact.' },
-              { criterionId: 'c4', label: 'Justification de la limite', met: true, blocking: false, comment: 'Encadrement -1 < 0,8 < 1 cité.' },
+              { criterionId: 'c1', label: 'Calcul rigoureux de $v_{n+1}$ en fonction de $v_n$ pour tout $n$', met: true, blocking: true, comment: 'Factorisation $0{,}8(u_n - 6)$ explicite.' },
+              { criterionId: 'c2', label: 'Raison $q$ et premier terme $v_0$ identifiés', met: true, blocking: true, comment: '$q = 0{,}8$ et $v_0 = -4$ bien calculés.' },
+              { criterionId: 'c3', label: 'Expression de $v_n$ puis $u_n$ en fonction de $n$', met: true, blocking: true, comment: '$v_n = -4 \\times 0{,}8^n$ écrit avant $u_n$.' },
+              { criterionId: 'c4', label: 'Justification de la limite de $q^n$ puis de $u_n$', met: true, blocking: false, comment: '$-1 < 0{,}8 < 1 \\Rightarrow \\lim_{n\\to+\\infty} 0{,}8^n = 0$.' },
             ],
             errorCodes: [],
             feedback: 'Méthode Bac parfaitement maîtrisée.',

@@ -100,9 +100,15 @@ export function FeedbackCard({
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-slate-600">
-            {attempt.teacherOverride?.comment || attempt.aiEvaluation?.overallFeedback}
-          </p>
+          <div className="mt-1 text-sm text-slate-600">
+            <MathText
+              content={
+                attempt.teacherOverride?.comment ||
+                attempt.aiEvaluation?.overallFeedback ||
+                ''
+              }
+            />
+          </div>
         </div>
 
         <div className="rounded-xl bg-slate-900 px-4 py-2 text-right text-white">
@@ -158,7 +164,7 @@ export function FeedbackCard({
                     )}
                     <div>
                       <span className="font-medium text-slate-900">
-                        {cv.label}
+                        <MathText inline content={cv.label} />
                       </span>
                       {cv.blocking && !cv.met && (
                         <span className="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-rose-800">
@@ -167,7 +173,7 @@ export function FeedbackCard({
                       )}
                       {cv.comment && (
                         <span className="ml-1 text-slate-500">
-                          — {cv.comment}
+                          — <MathText inline content={cv.comment} />
                         </span>
                       )}
                     </div>

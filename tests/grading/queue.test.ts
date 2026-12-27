@@ -228,4 +228,33 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
     expect(queue[0].archetypeId).toBe('suites_rec_type3');
     expect(queue[0].unitId).not.toBe('apmep-2024-ce-j1-ex1-u1');
   });
+
+  it('penalizes an elliptic suites_aux_geom copy that skips v_n = v_0 * q^n or lim(q^n) = 0', async () => {
+    const store = createTempStore();
+    const provider = new MockDeterministicGradingProvider();
+
+    const { jobId } = await enqueueSubmissionForGrading(
+      store,
+      {
+        studentId: 'stu-demo-3',
+        classId: 'cls-demo-1',
+        exerciseId: 'apmep-2024-metropole-j1-ex2',
+        unitId: 'apmep-2024-metropole-j1-ex2-u1',
+        mode: 'step_by_step',
+        modality: 'online',
+        onlineAnswer:
+          'Pour tout n ∈ ℕ, v_{n+1} = u_{n+1} - 6 = 0,8 u_n - 4,8 = 0,8 v_n. Donc (v_n) est géométrique de raison 0,8 et v_0 = -4. Donc u_n = 6 - 4 × 0,8^n et lim u_n = 6 car -1 < 0,8 < 1.',
+        photoUrls: [],
+        hintsUsedCount: 0,
+        scaffoldUsed: false,
+        isLate: false,
+      },
+      { autoProcess: false },
+    );
+
+    const graded = await processGradingJob(store, provider, jobId);
+    expect(graded.status).toBe('graded');
+    // Must flag missing intermediate v_n = ... expression and missing lim(0,8^n) = 0
+    expect(graded.aiEvaluation?.scorePercent).toBeLessThan(80);
+  });
 });

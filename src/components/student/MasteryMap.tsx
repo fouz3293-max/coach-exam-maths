@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronRight } from 'lucide-react';
+import { MathText } from '@/components/math/MathText';
 import {
   THEME_LABELS,
   type Archetype,
@@ -118,7 +119,7 @@ export function MasteryMap({
                     >
                       <div className="min-w-0">
                         <div className="text-sm font-medium text-slate-900">
-                          {arch.title}
+                          <MathText inline content={arch.title} />
                         </div>
                         <div className="mt-0.5 text-xs text-slate-500">
                           {m.attemptsCount > 0

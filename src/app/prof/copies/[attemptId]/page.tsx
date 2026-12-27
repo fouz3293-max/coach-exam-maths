@@ -185,7 +185,7 @@ export default function TeacherCopyReviewPage() {
                 {attempt.aiEvaluation.totalMaxPoints} pts (
                 {attempt.aiEvaluation.scorePercent} %)
               </div>
-              <p>{attempt.aiEvaluation.overallFeedback}</p>
+              <MathText content={attempt.aiEvaluation.overallFeedback} />
               {attempt.aiEvaluation.transcription && (
                 <div className="mt-2 border-t border-indigo-100 pt-2">
                   <strong>Transcription IA :</strong>{' '}
@@ -243,7 +243,7 @@ export default function TeacherCopyReviewPage() {
                       className="mt-0.5 h-4 w-4 rounded border-slate-300 text-indigo-600"
                     />
                     <span>
-                      {c.label}
+                      <MathText inline content={c.label} />
                       {c.blocking && (
                         <span className="ml-1 rounded bg-rose-100 px-1 py-0.5 text-[10px] font-bold text-rose-800">
                           Bloquant
