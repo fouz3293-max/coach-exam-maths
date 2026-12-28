@@ -391,6 +391,16 @@ export class MockDeterministicGradingProvider implements GradingProvider {
 }
 
 export function getGradingProvider(): GradingProvider {
+  // If explicitly requested mock or in local test/demo with non-cloud placeholder keys
+  if (
+    process.env.AI_PROVIDER === 'mock' ||
+    process.env.GEMINI_API_KEY === 'agy-byom-local' ||
+    process.env.GEMINI_API_KEY === 'mock-key' ||
+    process.env.GEMINI_API_KEY === 'demo'
+  ) {
+    return new MockDeterministicGradingProvider();
+  }
+
   if (process.env.GEMINI_API_KEY) {
     return new GeminiGradingProvider(
       process.env.GEMINI_API_KEY,
