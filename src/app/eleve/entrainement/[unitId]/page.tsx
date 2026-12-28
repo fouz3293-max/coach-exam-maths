@@ -12,6 +12,7 @@ function TargetedArchetypeDrillContent() {
   const router = useRouter();
 
   const [exercise, setExercise] = useState<Exercise | null>(null);
+  const [allExercises, setAllExercises] = useState<Exercise[]>([]);
   const [archetypes, setArchetypes] = useState<Archetype[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -29,6 +30,7 @@ function TargetedArchetypeDrillContent() {
           archetypes: Archetype[];
         };
         setArchetypes(json.archetypes);
+        setAllExercises(json.exercises);
         const owner =
           json.exercises.find((ex) =>
             ex.units.some((u) => u.id === params.unitId),
@@ -61,6 +63,7 @@ function TargetedArchetypeDrillContent() {
       ) : (
         <ExerciseRunner
           exercise={exercise}
+          allExercises={allExercises}
           archetypes={archetypes}
           initialMode="step_by_step"
           lockedUnitId={params.unitId}

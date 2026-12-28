@@ -7,19 +7,30 @@ import {
   XCircle,
   BookOpen,
   UserCheck,
+  ArrowRight,
 } from 'lucide-react';
+import Link from 'next/link';
 import type { Attempt } from '@/domain/types';
 import { MathText } from '@/components/math/MathText';
 
 interface FeedbackCardProps {
   readonly attempt: Attempt;
   readonly officialSolution?: string;
+  readonly nextArchetypeUnit?: {
+    readonly ex: { center: string; year: number };
+    readonly u: { id: string; label: string };
+  } | null;
+  readonly currentArchetypePos?: number;
+  readonly archetypeTotalCount?: number;
   readonly onRetryUnreadable?: () => void;
 }
 
 export function FeedbackCard({
   attempt,
   officialSolution,
+  nextArchetypeUnit,
+  currentArchetypePos,
+  archetypeTotalCount,
   onRetryUnreadable,
 }: FeedbackCardProps) {
   const [showSolution, setShowSolution] = useState(false);
@@ -205,6 +216,31 @@ export function FeedbackCard({
               <MathText content={officialSolution} />
             </div>
           )}
+        </div>
+      )}
+
+      {nextArchetypeUnit && (
+        <div className="rounded-xl border border-indigo-200 bg-gradient-to-r from-indigo-50 to-purple-50 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div className="text-xs font-bold uppercase tracking-wide text-indigo-700">
+                Continue sur cet archétype
+                {archetypeTotalCount && typeof currentArchetypePos === 'number'
+                  ? ` (${currentArchetypePos + 1}/${archetypeTotalCount})`
+                  : ''}
+              </div>
+              <div className="mt-0.5 text-sm font-semibold text-slate-900">
+                Question suivante : {nextArchetypeUnit.ex.center} {nextArchetypeUnit.ex.year} — {nextArchetypeUnit.u.label}
+              </div>
+            </div>
+            <Link
+              href={`/eleve/entrainement/${encodeURIComponent(nextArchetypeUnit.u.id)}`}
+              className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
+            >
+              Enchaîner immédiatement
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
       )}
     </div>

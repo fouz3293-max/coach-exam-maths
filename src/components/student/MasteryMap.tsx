@@ -45,11 +45,16 @@ export function MasteryMap({
   });
 
   const firstUnitByArchetype = new Map<string, string>();
+  const totalUnitsByArchetype = new Map<string, number>();
   for (const ex of exercises) {
     for (const u of ex.units) {
       if (!firstUnitByArchetype.has(u.primaryArchetypeId)) {
         firstUnitByArchetype.set(u.primaryArchetypeId, u.id);
       }
+      totalUnitsByArchetype.set(
+        u.primaryArchetypeId,
+        (totalUnitsByArchetype.get(u.primaryArchetypeId) ?? 0) + 1,
+      );
     }
   }
 
@@ -111,6 +116,7 @@ export function MasteryMap({
                   };
                   const badge = STATUS_BADGE[m.status];
                   const targetUnitId = firstUnitByArchetype.get(arch.id);
+                  const totalExercisesInBank = totalUnitsByArchetype.get(arch.id) ?? 0;
 
                   return (
                     <div
@@ -118,13 +124,18 @@ export function MasteryMap({
                       className="flex flex-col justify-between gap-2 px-4 py-3 sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-slate-900">
-                          <MathText inline content={arch.title} />
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium text-slate-900">
+                            <MathText inline content={arch.title} />
+                          </span>
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                            {totalExercisesInBank} annale(s) disponible(s)
+                          </span>
                         </div>
                         <div className="mt-0.5 text-xs text-slate-500">
                           {m.attemptsCount > 0
-                            ? `${m.scorePercent} % · ${m.distinctUnitsCount} annale(s) distincte(s) · ${m.attemptsCount} tentative(s)`
-                            : 'Pas encore travaillé'}
+                            ? `${m.scorePercent} % · ${m.distinctUnitsCount} / ${totalExercisesInBank} traitée(s) · ${m.attemptsCount} tentative(s)`
+                            : `0 / ${totalExercisesInBank} traitée(s) · Pas encore travaillé`}
                         </div>
                       </div>
                       <div className="flex shrink-0 items-center gap-2">
@@ -138,7 +149,7 @@ export function MasteryMap({
                             href={`/eleve/entrainement/${encodeURIComponent(targetUnitId)}`}
                             className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
                           >
-                            S’entraîner
+                            S’entraîner ({totalExercisesInBank})
                           </Link>
                         )}
                       </div>

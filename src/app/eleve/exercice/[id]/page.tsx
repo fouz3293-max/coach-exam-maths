@@ -12,6 +12,7 @@ function StudentExerciseContent() {
   const router = useRouter();
 
   const [exercise, setExercise] = useState<Exercise | null>(null);
+  const [allExercises, setAllExercises] = useState<Exercise[]>([]);
   const [archetypes, setArchetypes] = useState<Archetype[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -31,6 +32,7 @@ function StudentExerciseContent() {
           archetypes: Archetype[];
         };
         setArchetypes(json.archetypes);
+        setAllExercises(json.exercises);
         const found = json.exercises.find((e) => e.id === params.id) ?? null;
         setExercise(found);
       })
@@ -57,6 +59,7 @@ function StudentExerciseContent() {
       ) : (
         <ExerciseRunner
           exercise={exercise}
+          allExercises={allExercises}
           archetypes={archetypes}
           initialMode={initialMode}
           assignmentId={assignmentId}
