@@ -104,7 +104,7 @@ export class GeminiGradingProvider implements GradingProvider {
     archetypes: readonly Archetype[];
   }): Promise<unknown> {
     return this.callGenerate(
-      'Tu es un expert LaTeX APMEP et du programme de Terminale Spécialité Mathématiques.',
+      'Tu es un expert LaTeX Annales et du programme de Terminale Spécialité Mathématiques.',
       buildSegmentationPrompt(params),
     );
   }
@@ -184,7 +184,7 @@ export class MistralGradingProvider implements GradingProvider {
     archetypes: readonly Archetype[];
   }): Promise<unknown> {
     return this.callChat(
-      'Tu es un expert LaTeX APMEP et du programme de Terminale Spécialité Mathématiques.',
+      'Tu es un expert LaTeX Annales et du programme de Terminale Spécialité Mathématiques.',
       buildSegmentationPrompt(params),
     );
   }
@@ -307,7 +307,7 @@ export class MockDeterministicGradingProvider implements GradingProvider {
           ? 'Très bonne maîtrise de la méthode attendue au Bac.'
           : scorePercent >= 50
             ? 'Démarche engagée, mais certaines justifications clés attendues au Bac manquent.'
-            : 'Plusieurs étapes bloquantes de la méthode manquent : retravaille cet archétype avec le corrigé APMEP.';
+            : 'Plusieurs étapes bloquantes de la méthode manquent : retravaille cet archétype avec le corrigé Annales.';
 
       return {
         unitId: unit.id,
@@ -382,9 +382,9 @@ export class MockDeterministicGradingProvider implements GradingProvider {
           idx === 0 ? context : `On admet les résultats des questions précédentes. ${context}`,
         primaryArchetypeId: defaultArch,
         maxPoints: ptsPerUnit,
-        hints: ['Relis attentivement les hypothèses données dans le contexte de l’exercice APMEP.'],
+        hints: ['Relis attentivement les hypothèses données dans le contexte de l’exercice Annales.'],
         officialSolution:
-          params.cleanSolution || 'Voir le corrigé officiel APMEP associé à cet exercice.',
+          params.cleanSolution || 'Voir le corrigé officiel Annales associé à cet exercice.',
       })),
     };
   }

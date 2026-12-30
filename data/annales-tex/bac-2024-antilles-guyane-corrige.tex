@@ -1,0 +1,36 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[french]{babel}
+
+\begin{document}
+
+\textbf{\textsc{Exercice 2}} \quad \textbf{Corrigé officiel}
+
+\textbf{Partie A}
+1. Données : $P(D) = 0{,}05$, d'où $P(\overline{D}) = 0{,}95$.
+$P_D(T) = 0{,}98$ et $P_D(\overline{T}) = 0{,}02$.
+$P_{\overline{D}}(\overline{T}) = 0{,}97$ et $P_{\overline{D}}(T) = 0{,}03$.
+
+2. Les événements $D$ et $\overline{D}$ forment une partition de l'univers.
+D'après la formule des probabilités totales :
+$P(T) = P(D \cap T) + P(\overline{D} \cap T) = P(D) \times P_D(T) + P(\overline{D}) \times P_{\overline{D}}(T)$
+$P(T) = 0{,}05 \times 0{,}98 + 0{,}95 \times 0{,}03 = 0{,}049 + 0{,}0285 = 0{,}0775$.
+
+3. On cherche $P_T(D) = \frac{P(D \cap T)}{P(T)} = \frac{0{,}049}{0{,}0775} = \frac{490}{775} \approx 0{,}632$.
+
+\textbf{Partie B}
+1. Le prélèvement s'apparente à un tirage avec remise (indépendance). On répète $n = 20$ épreuves de Bernoulli identiques et indépendantes à deux issues : succès ($D$) avec $p = 0{,}05$ et échec ($\overline{D}$).
+Donc $X$ suit la loi binomiale $\mathcal{B}(n, 0{,}05)$.
+
+2. Pour $n = 20$, $P(X \ge 1) = 1 - P(X = 0) = 1 - (1 - 0{,}05)^{20} = 1 - 0{,}95^{20} \approx 1 - 0{,}3585 = 0{,}642$.
+
+3. On résout $P(X \ge 1) \ge 0{,}99 \iff 1 - 0{,}95^n \ge 0{,}99 \iff 0{,}95^n \le 0{,}01$.
+En appliquant la fonction $\ln$ (strictement croissante sur $]0 ; +\infty[$) :
+$n \ln(0{,}95) \le \ln(0{,}01)$.
+Comme $0 < 0{,}95 < 1$, on a $\ln(0{,}95) < 0$. En divisant par $\ln(0{,}95)$ :
+$n \ge \frac{\ln(0{,}01)}{\ln(0{,}95)} \approx \frac{-4{,}605}{-0{,}0513} \approx 89{,}8$.
+Le plus petit entier naturel est donc $n = 90$.
+
+\end{document}

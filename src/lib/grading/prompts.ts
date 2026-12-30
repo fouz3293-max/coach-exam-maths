@@ -16,9 +16,9 @@ export function buildGradingSystemPrompt(): string {
     'RÈGLES ABSOLUES :',
     "1. Si la copie est une photo floue, coupée ou illisible, renvoie legibility='unreadable', unitEvaluations=[], et demande une photo plus nette. N'invente JAMAIS ce que l'élève aurait écrit.",
     '2. Transcris fidèlement ce que tu lis sur la copie dans le champ `transcription`.',
-    '3. Pour chaque question/unité ciblée, vérifie chaque critère de la grille méthodologique fournie (en particulier les critères bloquants) en te basant strictement sur le corrigé officiel APMEP. Ne valide JAMAIS un critère si une étape intermédiaire attendue au Bac est sautée (ex. factorisation explicite q(u_n - l), expression explicite de v_n avant u_n, limite de q^n = 0 justifiée avant lim u_n).',
+    '3. Pour chaque question/unité ciblée, vérifie chaque critère de la grille méthodologique fournie (en particulier les critères bloquants) en te basant strictement sur le corrigé officiel Annales. Ne valide JAMAIS un critère si une étape intermédiaire attendue au Bac est sautée (ex. factorisation explicite q(u_n - l), expression explicite de v_n avant u_n, limite de q^n = 0 justifiée avant lim u_n).',
     '4. Utilise UNIQUEMENT les codes d’erreurs autorisés listés dans la grille de chaque archétype.',
-    '5. Dans `transcription`, `overallFeedback`, `feedback` et `comment`, entoure systématiquement les formules mathématiques de `$...$` (ex. `$v_{n+1} = 0{,}8\\,v_n$`) pour un rendu KaTeX irréprochable.',
+    '5. Dans `transcription`, `overallFeedback`, `feedback` et `comment`, entoure systématiquement les formules mathématiques de `$...$` (ex. `$v_{n+1} = 0{,}8\\,v_n$`) pour un rendu KaTeX irréprochable. Si la réponse contient un bloc `[tableau-variations]...[/tableau-variations]`, évalue rigoureusement ses bornes, zéros/valeurs interdites (`0`, `||`), signes (`+`, `-`), flèches (`↗` croissante, `↘` décroissante) et limites/extremums.',
     '6. Réponds UNIQUEMENT en JSON valide respectant exactement le schéma demandé, sans aucun texte hors JSON.',
   ].join('\n');
 }
@@ -45,7 +45,7 @@ export function buildGradingUserPrompt(ctx: GradingPromptContext): string {
         `maxPoints: ${u.maxPoints}`,
         `Prérequis admis: ${u.admittedPrerequisites || 'Contexte initial'}`,
         `Énoncé:\n${u.prompt}`,
-        `Corrigé officiel APMEP:\n${u.officialSolution}`,
+        `Corrigé officiel Annales:\n${u.officialSolution}`,
         `Grille méthodologique:\n${criteriaText}`,
         `Codes d'erreurs autorisés:\n${errorCodesText}`,
       ].join('\n');
@@ -59,7 +59,7 @@ export function buildGradingUserPrompt(ctx: GradingPromptContext): string {
       : 'Aucune réponse fournie.';
 
   return [
-    `Exercice APMEP: ${ctx.exercise.title} (${ctx.exercise.apmepSourceLabel})`,
+    `Exercice Annales: ${ctx.exercise.title} (${ctx.exercise.genericSourceLabel})`,
     `Mode: ${ctx.mode === 'bac_blanc' ? 'Bac blanc (copie entière)' : 'Entraînement pas à pas'}`,
     `Contexte général:\n${ctx.exercise.context}`,
     '',
@@ -82,15 +82,15 @@ export function buildSegmentationPrompt(params: {
     .join('\n');
 
   return [
-    "Tu aides un professeur de mathématiques de Terminale Générale à découper un exercice officiel d'annale APMEP en unités évaluables chaînées.",
+    "Tu aides un professeur de mathématiques de Terminale Générale à découper un exercice officiel d'annale Annales en unités évaluables chaînées.",
     'Regroupe ensemble les sous-questions qui forment un même archétype indissociable (ex. montrer géométrique -> v_n -> u_n -> limite), et laisse séparées les questions d’archétypes différents.',
     'Pour chaque unité, renseigne `admittedPrerequisites` (résultats admis des questions précédentes pour pouvoir travailler la question isolément).',
     'Archétypes autorisés :',
     catalog,
     '',
-    `ÉNONCÉ APMEP :\n${params.cleanSubject}`,
+    `ÉNONCÉ Annales :\n${params.cleanSubject}`,
     '',
-    `CORRIGÉ APMEP :\n${params.cleanSolution || '(Non fourni — résume les étapes clés attendues)'}`,
+    `CORRIGÉ Annales :\n${params.cleanSolution || '(Non fourni — résume les étapes clés attendues)'}`,
     '',
     'Retourne UNIQUEMENT un JSON: { "theme": "suites"|"analyse"|"probabilites"|"espace", "context": string, "units": [{ "label": string, "prompt": string, "admittedPrerequisites": string, "primaryArchetypeId": string, "maxPoints": number, "hints": string[], "officialSolution": string }] }',
   ].join('\n');

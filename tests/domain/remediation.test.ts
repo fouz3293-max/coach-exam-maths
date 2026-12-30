@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { evaluateRemediationUpdate } from '@/domain/remediation';
-import { SEED_EXERCISES } from '@/lib/apmep/seed-bank';
+import { SEED_EXERCISES } from '@/lib/generic/seed-bank';
 import type { Attempt, RemediationItem } from '@/domain/types';
 
 function makeUnitAttempt(params: {
@@ -66,10 +66,10 @@ function makeUnitAttempt(params: {
 }
 
 describe('Adaptive Remediation & Spaced Review Engine', () => {
-  it('triggers remediation with up to 2 distinct unmastered APMEP units when score < 60% or blocking criterion fails', () => {
+  it('triggers remediation with up to 2 distinct unmastered Annales units when score < 60% or blocking criterion fails', () => {
     const failed = makeUnitAttempt({
-      exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
-      unitId: 'apmep-2024-ce-j1-ex1-u1',
+      exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
+      unitId: 'generic-2024-ce-j1-ex1-u1',
       archetypeId: 'suites_rec_type3',
       scorePercent: 70,
       blockingFailed: true,
@@ -86,7 +86,7 @@ describe('Adaptive Remediation & Spaced Review Engine', () => {
     expect(result.toAdd.length).toBeGreaterThanOrEqual(1);
     expect(result.toAdd.length).toBeLessThanOrEqual(2);
     expect(result.toAdd[0].archetypeId).toBe('suites_rec_type3');
-    expect(result.toAdd[0].unitId).not.toBe('apmep-2024-ce-j1-ex1-u1');
+    expect(result.toAdd[0].unitId).not.toBe('generic-2024-ce-j1-ex1-u1');
     expect(result.toAdd[0].reason).toBe('blocking_criterion');
   });
 
@@ -96,8 +96,8 @@ describe('Adaptive Remediation & Spaced Review Engine', () => {
       id: 'rem-1',
       studentId: 'stu-1',
       archetypeId: 'suites_rec_type3',
-      exerciseId: 'apmep-2023-polynesie-j1-ex2',
-      unitId: 'apmep-2023-poly-j1-ex2-u1',
+      exerciseId: 'generic-2023-polynesie-j1-ex2',
+      unitId: 'generic-2023-poly-j1-ex2-u1',
       reason: 'failed_score',
       reviewStage: 0,
       dueAt: '2026-12-27T10:00:00.000Z',
@@ -105,8 +105,8 @@ describe('Adaptive Remediation & Spaced Review Engine', () => {
     };
 
     const passed = makeUnitAttempt({
-      exerciseId: 'apmep-2023-polynesie-j1-ex2',
-      unitId: 'apmep-2023-poly-j1-ex2-u1',
+      exerciseId: 'generic-2023-polynesie-j1-ex2',
+      unitId: 'generic-2023-poly-j1-ex2-u1',
       archetypeId: 'suites_rec_type3',
       scorePercent: 85,
       hintsUsedCount: 0,
@@ -152,8 +152,8 @@ describe('Adaptive Remediation & Spaced Review Engine', () => {
 
   it('does not enqueue remediation on unreadable photo attempts', () => {
     const unreadable = makeUnitAttempt({
-      exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
-      unitId: 'apmep-2024-ce-j1-ex1-u1',
+      exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
+      unitId: 'generic-2024-ce-j1-ex1-u1',
       archetypeId: 'suites_rec_type3',
       scorePercent: 0,
       status: 'unreadable',

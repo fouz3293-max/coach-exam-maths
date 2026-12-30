@@ -1,0 +1,48 @@
+{
+  "slug": "cours-suite-aux-geom",
+  "totalDurationSec": 251.5,
+  "chapters": [
+    {
+      "sceneId": "s01_intro",
+      "stepBadge": "1",
+      "title": "1. Présentation de l'exercice",
+      "startSec": 0.0,
+      "durationSec": 36.83
+    },
+    {
+      "sceneId": "s03_premiers_termes",
+      "stepBadge": "2",
+      "title": "2. Ni arithmétique, ni géométrique",
+      "startSec": 36.83,
+      "durationSec": 44.77
+    },
+    {
+      "sceneId": "s05_vn_geom_depart",
+      "stepBadge": "3",
+      "title": "3. Démontrer que (vₙ) est géométrique",
+      "startSec": 81.6,
+      "durationSec": 54.97
+    },
+    {
+      "sceneId": "s08_vn_explicite",
+      "stepBadge": "4",
+      "title": "4. Formules explicites de vₙ puis uₙ",
+      "startSec": 136.57,
+      "durationSec": 61.27
+    },
+    {
+      "sceneId": "s10_limite",
+      "stepBadge": "5",
+      "title": "5. Limite et convergence",
+      "startSec": 197.84,
+      "durationSec": 35.07
+    },
+    {
+      "sceneId": "s12_outro",
+      "stepBadge": "6",
+      "title": "6. Réflexes à retenir",
+      "startSec": 232.91,
+      "durationSec": 18.59
+    }
+  ]
+}

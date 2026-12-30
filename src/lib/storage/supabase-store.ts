@@ -15,12 +15,14 @@ import type {
   Student,
   Teacher,
   TeacherOverride,
+  JepEntry,
 } from '@/domain/types';
 import type {
   DataStore,
   NewAssignmentInput,
   NewAttemptInput,
   NewRemediationInput,
+  NewJepEntryInput,
 } from './types';
 
 function generatePin(): string {
@@ -394,8 +396,8 @@ export class SupabaseDataStore implements DataStore {
       theme: row.theme as Exercise['theme'],
       totalPoints: Number(row.total_points),
       recommendedMinutes: Number(row.recommended_minutes),
-      apmepSourceLabel: row.apmep_source_label as string,
-      apmepUrl: row.apmep_url as string,
+      genericSourceLabel: row.generic_source_label as string,
+      genericUrl: row.generic_url as string,
       context: row.context as string,
       figureUrls: (row.figure_urls as string[]) ?? [],
       units: mappedUnits,
@@ -445,8 +447,8 @@ export class SupabaseDataStore implements DataStore {
       theme: exercise.theme,
       total_points: exercise.totalPoints,
       recommended_minutes: exercise.recommendedMinutes,
-      apmep_source_label: exercise.apmepSourceLabel,
-      apmep_url: exercise.apmepUrl,
+      generic_source_label: exercise.genericSourceLabel,
+      generic_url: exercise.genericUrl,
       context: exercise.context,
       figure_urls: exercise.figureUrls ?? [],
       updated_at: now,
@@ -1015,5 +1017,112 @@ export class SupabaseDataStore implements DataStore {
       }
     }
     return { ok: false, code: 'used' };
+  }
+
+  async listJepEntriesByStudent(studentId: string): Promise<JepEntry[]> {
+    const { data, error } = await this.admin
+      .from('jep_entries')
+      .select('*')
+      .eq('student_id', studentId)
+      .order('created_at', { ascending: false });
+    if (error) {
+      // Return empty array gracefully if table not yet migrated
+      return [];
+    }
+    return (data ?? []).map((row) => ({
+      id: row.id,
+      studentId: row.student_id,
+      date: row.date,
+      exerciseId: row.exercise_id,
+      unitId: row.unit_id,
+      unitLabel: row.unit_label,
+      archetypeId: row.archetype_id,
+      category: row.category,
+      errorDescription: row.error_description,
+      actionPlan: row.action_plan,
+      resolved: Boolean(row.resolved),
+      resolvedAt: row.resolved_at,
+      createdAt: row.created_at,
+    }));
+  }
+
+  async createJepEntry(input: NewJepEntryInput): Promise<JepEntry> {
+    const row = {
+      id: `jep-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      student_id: input.studentId,
+      date: input.date,
+      exercise_id: input.exerciseId ?? null,
+      unit_id: input.unitId ?? null,
+      unit_label: input.unitLabel ?? null,
+      archetype_id: input.archetypeId ?? null,
+      category: input.category,
+      error_description: input.errorDescription,
+      action_plan: input.actionPlan,
+      resolved: input.resolved ?? false,
+      resolved_at: input.resolvedAt ?? null,
+      created_at: new Date().toISOString(),
+    };
+    const { data, error } = await this.admin.from('jep_entries').insert(row).select().single();
+    if (error) throw new Error(error.message);
+    return {
+      id: data.id,
+      studentId: data.student_id,
+      date: data.date,
+      exerciseId: data.exercise_id,
+      unitId: data.unit_id,
+      unitLabel: data.unit_label,
+      archetypeId: data.archetype_id,
+      category: data.category,
+      errorDescription: data.error_description,
+      actionPlan: data.action_plan,
+      resolved: Boolean(data.resolved),
+      resolvedAt: data.resolved_at,
+      createdAt: data.created_at,
+    };
+  }
+
+  async updateJepEntry(
+    id: string,
+    patch: Partial<Pick<JepEntry, 'resolved' | 'resolvedAt' | 'errorDescription' | 'actionPlan' | 'category'>>,
+  ): Promise<JepEntry | null> {
+    const updatePayload: Record<string, unknown> = {};
+    if (patch.resolved !== undefined) updatePayload.resolved = patch.resolved;
+    if (patch.resolvedAt !== undefined) updatePayload.resolved_at = patch.resolvedAt;
+    if (patch.errorDescription !== undefined) updatePayload.error_description = patch.errorDescription;
+    if (patch.actionPlan !== undefined) updatePayload.action_plan = patch.actionPlan;
+    if (patch.category !== undefined) updatePayload.category = patch.category;
+
+    const { data, error } = await this.admin
+      .from('jep_entries')
+      .update(updatePayload)
+      .eq('id', id)
+      .select()
+      .maybeSingle();
+    if (error || !data) return null;
+    return {
+      id: data.id,
+      studentId: data.student_id,
+      date: data.date,
+      exerciseId: data.exercise_id,
+      unitId: data.unit_id,
+      unitLabel: data.unit_label,
+      archetypeId: data.archetype_id,
+      category: data.category,
+      errorDescription: data.error_description,
+      actionPlan: data.action_plan,
+      resolved: Boolean(data.resolved),
+      resolvedAt: data.resolved_at,
+      createdAt: data.created_at,
+    };
+  }
+
+  async deleteJepEntry(id: string, studentId: string): Promise<boolean> {
+    const { error, count } = await this.admin
+      .from('jep_entries')
+      .delete({ count: 'exact' })
+      .eq('id', id)
+      .eq('student_id', studentId);
+    if (error) return false;
+    return (count ?? 0) > 0;
   }
 }

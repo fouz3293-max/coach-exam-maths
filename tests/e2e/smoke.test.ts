@@ -47,7 +47,7 @@ describe('End-to-End Vertical Slice Smoke Test', () => {
     setDataStoreForTests(null);
   });
 
-  it('completes full classroom lifecycle: teacher setup -> student online + QR Bac blanc -> remediation -> teacher analytics/override -> APMEP .tex import', async () => {
+  it('completes full classroom lifecycle: teacher setup -> student online + QR Bac blanc -> remediation -> teacher analytics/override -> Annales .tex import', async () => {
     // 1. Teacher login, create class, bulk import 2 students, assign Recurrence Type 3
     const tLoginRes = await teacherLogin(
       req('http://localhost/api/auth/teacher', {
@@ -122,8 +122,8 @@ describe('End-to-End Vertical Slice Smoke Test', () => {
         method: 'POST',
         cookie: studentCookie,
         body: {
-          exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
-          unitId: 'apmep-2024-ce-j1-ex1-u1',
+          exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
+          unitId: 'generic-2024-ce-j1-ex1-u1',
           mode: 'step_by_step',
           modality: 'online',
           onlineAnswer: 'Pour tout n, 1 <= u_n <= 3 donc vrai.',
@@ -145,7 +145,7 @@ describe('End-to-End Vertical Slice Smoke Test', () => {
         method: 'POST',
         cookie: studentCookie,
         body: {
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
           mode: 'bac_blanc',
           maxPages: 4,
         },
@@ -182,7 +182,7 @@ describe('End-to-End Vertical Slice Smoke Test', () => {
         method: 'POST',
         cookie: studentCookie,
         body: {
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
           mode: 'bac_blanc',
           modality: 'paper_photo',
           photoUrls: uploadedPhotoUrls,
@@ -223,7 +223,7 @@ describe('End-to-End Vertical Slice Smoke Test', () => {
           comment: 'Rédaction vérifiée en classe.',
           unitEvaluations: [
             {
-              unitId: 'apmep-2024-ce-j1-ex1-u1',
+              unitId: 'generic-2024-ce-j1-ex1-u1',
               unitLabel: 'Question 1',
               archetypeId: 'suites_rec_type3',
               scorePoints: 2.0,
@@ -240,7 +240,7 @@ describe('End-to-End Vertical Slice Smoke Test', () => {
     );
     expect(ovRes.status).toBe(200);
 
-    // 6. Teacher imports & publishes a new APMEP .tex exam
+    // 6. Teacher imports & publishes a new Annales .tex exam
     const pubRes = await importTex(
       req('http://localhost/api/teacher/import-tex', {
         method: 'POST',
@@ -256,8 +256,8 @@ describe('End-to-End Vertical Slice Smoke Test', () => {
             theme: 'suites',
             totalPoints: 5,
             recommendedMinutes: 45,
-            apmepSourceLabel: 'Source : APMEP — La Réunion 2025',
-            apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+            genericSourceLabel: 'Source : Annales — La Réunion 2025',
+            genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
             context: 'On considère la suite $(u_n)$ définie par $u_0 = 3$.',
             units: [
               {

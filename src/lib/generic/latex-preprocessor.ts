@@ -87,13 +87,13 @@ export function preprocessApmepLatex(rawTex: string): PreprocessedLatex {
 
   text = text.replace(/\\begin\{center\}/g, '\n').replace(/\\end\{center\}/g, '\n');
 
-  // Convert APMEP number macros \np{...} and \num{...} context-aware (prose vs math)
+  // Convert Annales number macros \np{...} and \num{...} context-aware (prose vs math)
   text = replaceNumberMacrosContextAware(text);
 
-  // Convert APMEP vector macro \vect{...}
+  // Convert Annales vector macro \vect{...}
   text = text.replace(/\\vect\{([^{}]+)\}/g, '\\overrightarrow{$1}');
 
-  // Convert APMEP math shorthand macros
+  // Convert Annales math shorthand macros
   text = text
     .replace(/\\ds(?![a-zA-Z])/g, '\\displaystyle')
     .replace(/\\e(?![a-zA-Z])/g, '\\text{e}')

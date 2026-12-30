@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { preprocessApmepLatex } from '@/lib/apmep/latex-preprocessor';
-import { splitApmepExamTex } from '@/lib/apmep/tex-splitter';
+import { preprocessApmepLatex } from '@/lib/generic/latex-preprocessor';
+import { splitApmepExamTex } from '@/lib/generic/tex-splitter';
 
-describe('APMEP LaTeX Preprocessor (Review Focus #1)', () => {
-  it('converts APMEP macros (\\np, \\vect, \\e, \\R, \\N, \\ds, \\og...\\fg) to KaTeX-safe LaTeX', () => {
+describe('Annales LaTeX Preprocessor (Review Focus #1)', () => {
+  it('converts Annales macros (\\np, \\vect, \\e, \\R, \\N, \\ds, \\og...\\fg) to KaTeX-safe LaTeX', () => {
     const raw =
       "On considère \\np{12500} bactéries, $N = \\np{12500}$, le vecteur $\\vect{AB}$ dans $\\R^3$, $n \\in \\N$, et $\\ds f(x) = \\e^{-x}$ avec \\og bonjour \\fg.";
     const { content, figurePlaceholders } = preprocessApmepLatex(raw);
@@ -42,7 +42,7 @@ En déduire que $0 \\leqslant u_n \\leqslant 3$.
     expect(content).not.toContain('\\begin{tikzpicture}');
   });
 
-  it('splits a full 4-exercise APMEP .tex exam and matches each exercise with its solution section', () => {
+  it('splits a full 4-exercise Annales .tex exam and matches each exercise with its solution section', () => {
     const subjectTex = `
 \\begin{document}
 \\textbf{\\textsc{Exercice 1} \\hfill 5 points}

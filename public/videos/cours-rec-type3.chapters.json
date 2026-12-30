@@ -1,0 +1,41 @@
+{
+  "slug": "cours-rec-type3",
+  "totalDurationSec": 161.36,
+  "chapters": [
+    {
+      "sceneId": "s01_intro",
+      "stepBadge": "1",
+      "title": "1. Le réflexe fonction auxiliaire",
+      "startSec": 0.0,
+      "durationSec": 11.8
+    },
+    {
+      "sceneId": "s02_variations_f",
+      "stepBadge": "2",
+      "title": "2. Variations de la fonction f",
+      "startSec": 11.8,
+      "durationSec": 20.84
+    },
+    {
+      "sceneId": "s03_enonce_pn",
+      "stepBadge": "3",
+      "title": "3. Propriété P(n) et Initialisation",
+      "startSec": 32.64,
+      "durationSec": 42.55
+    },
+    {
+      "sceneId": "s05_hr",
+      "stepBadge": "4",
+      "title": "4. Hérédité en un coup grâce à f",
+      "startSec": 75.19,
+      "durationSec": 67.08
+    },
+    {
+      "sceneId": "s08_conclusion",
+      "stepBadge": "5",
+      "title": "5. Conclusion & réflexe Bac",
+      "startSec": 142.27,
+      "durationSec": 19.09
+    }
+  ]
+}

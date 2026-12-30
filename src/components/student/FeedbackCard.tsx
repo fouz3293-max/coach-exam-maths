@@ -8,10 +8,13 @@ import {
   BookOpen,
   UserCheck,
   ArrowRight,
+  BookMarked,
 } from 'lucide-react';
 import Link from 'next/link';
 import type { Attempt } from '@/domain/types';
 import { MathText } from '@/components/math/MathText';
+import { formatCenterName, extractQuestionTag } from './ExerciseRunner';
+import { JepModal } from './JepModal';
 
 interface FeedbackCardProps {
   readonly attempt: Attempt;
@@ -34,6 +37,14 @@ export function FeedbackCard({
   onRetryUnreadable,
 }: FeedbackCardProps) {
   const [showSolution, setShowSolution] = useState(false);
+  const [jepOpen, setJepOpen] = useState(false);
+  const [jepUnitData, setJepUnitData] = useState<{
+    unitId?: string;
+    unitLabel?: string;
+    archetypeId?: string;
+    detectedErrors?: readonly string[];
+    feedbackSummary?: string;
+  } | undefined>(undefined);
 
   if (attempt.status === 'pending' || attempt.status === 'processing') {
     return (
@@ -41,7 +52,7 @@ export function FeedbackCard({
         <div className="flex items-center gap-3">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-indigo-600 border-t-transparent" />
           <span className="font-semibold">
-            Correction en cours par l’IA selon la grille Bac et le corrigé officiel APMEP…
+            Correction en cours par l’IA selon la grille Bac et le corrigé officiel Annales…
           </span>
         </div>
       </div>
@@ -140,60 +151,86 @@ export function FeedbackCard({
       )}
 
       <div className="space-y-4">
-        {unitEvals.map((ue) => (
-          <div
-            key={ue.unitId}
-            className="rounded-lg border border-slate-200 p-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="font-semibold text-slate-900">{ue.unitLabel}</div>
-              <span
-                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                  ue.scorePercent >= 80
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : ue.scorePercent >= 50
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-rose-100 text-rose-800'
-                }`}
-              >
-                {ue.scorePoints} / {ue.maxPoints} pts ({ue.scorePercent} %)
-              </span>
-            </div>
-            <p className="mt-1 text-sm text-slate-700">{ue.feedback}</p>
-
-            {ue.criteriaVerdicts.length > 0 && (
-              <ul className="mt-3 space-y-1.5">
-                {ue.criteriaVerdicts.map((cv) => (
-                  <li
-                    key={cv.criterionId}
-                    className="flex items-start gap-2 text-xs text-slate-700"
+        {unitEvals.map((ue) => {
+          const hasErrors = ue.scorePercent < 100 || ue.criteriaVerdicts.some((c) => !c.met);
+          return (
+            <div
+              key={ue.unitId}
+              className="rounded-lg border border-slate-200 p-4"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-semibold text-slate-900">{ue.unitLabel}</div>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                      ue.scorePercent >= 80
+                        ? 'bg-emerald-100 text-emerald-800'
+                        : ue.scorePercent >= 50
+                          ? 'bg-amber-100 text-amber-800'
+                          : 'bg-rose-100 text-rose-800'
+                    }`}
                   >
-                    {cv.met ? (
-                      <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-                    ) : (
-                      <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
-                    )}
-                    <div>
-                      <span className="font-medium text-slate-900">
-                        <MathText inline content={cv.label} />
-                      </span>
-                      {cv.blocking && !cv.met && (
-                        <span className="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-rose-800">
-                          Critère bloquant
-                        </span>
+                    {ue.scorePoints} / {ue.maxPoints} pts ({ue.scorePercent} %)
+                  </span>
+
+                  {hasErrors && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setJepUnitData({
+                          unitId: ue.unitId,
+                          unitLabel: ue.unitLabel,
+                          archetypeId: ue.archetypeId,
+                          detectedErrors: ue.errorCodes,
+                          feedbackSummary: ue.feedback,
+                        });
+                        setJepOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                      title="Ajouter cette erreur à mon Journal d'Erreurs et de Progrès"
+                    >
+                      <BookMarked className="h-3.5 w-3.5" />
+                      Consigner dans mon JEP
+                    </button>
+                  )}
+                </div>
+              </div>
+              <p className="mt-1 text-sm text-slate-700">{ue.feedback}</p>
+
+              {ue.criteriaVerdicts.length > 0 && (
+                <ul className="mt-3 space-y-1.5">
+                  {ue.criteriaVerdicts.map((cv) => (
+                    <li
+                      key={cv.criterionId}
+                      className="flex items-start gap-2 text-xs text-slate-700"
+                    >
+                      {cv.met ? (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                      ) : (
+                        <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-600" />
                       )}
-                      {cv.comment && (
-                        <span className="ml-1 text-slate-500">
-                          — <MathText inline content={cv.comment} />
+                      <div>
+                        <span className="font-medium text-slate-900">
+                          <MathText inline content={cv.label} />
                         </span>
-                      )}
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        ))}
+                        {cv.blocking && !cv.met && (
+                          <span className="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-rose-800">
+                            Critère bloquant
+                          </span>
+                        )}
+                        {cv.comment && (
+                          <span className="ml-1 text-slate-500">
+                            — <MathText inline content={cv.comment} />
+                          </span>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {officialSolution && (
@@ -205,13 +242,13 @@ export function FeedbackCard({
           >
             <BookOpen className="h-4 w-4 text-indigo-600" />
             {showSolution
-              ? 'Masquer le corrigé officiel APMEP'
-              : 'Voir le corrigé officiel APMEP'}
+              ? 'Masquer le corrigé officiel Annales'
+              : 'Voir le corrigé officiel Annales'}
           </button>
           {showSolution && (
             <div className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50/50 p-4 text-sm text-slate-900">
               <div className="mb-1 text-xs font-bold uppercase tracking-wide text-emerald-800">
-                Corrigé officiel APMEP
+                Corrigé officiel Annales
               </div>
               <MathText content={officialSolution} />
             </div>
@@ -224,25 +261,39 @@ export function FeedbackCard({
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <div className="text-xs font-bold uppercase tracking-wide text-indigo-700">
-                Continue sur cet archétype
+                Archétype récurrent dans les annales
                 {archetypeTotalCount && typeof currentArchetypePos === 'number'
-                  ? ` (${currentArchetypePos + 1}/${archetypeTotalCount})`
+                  ? ` · Sujet ${currentArchetypePos + 1} sur ${archetypeTotalCount}`
                   : ''}
               </div>
               <div className="mt-0.5 text-sm font-semibold text-slate-900">
-                Question suivante : {nextArchetypeUnit.ex.center} {nextArchetypeUnit.ex.year} — {nextArchetypeUnit.u.label}
+                Sujet suivant : {formatCenterName(nextArchetypeUnit.ex.center)} {nextArchetypeUnit.ex.year} — {nextArchetypeUnit.u.label}
               </div>
             </div>
             <Link
               href={`/eleve/entrainement/${encodeURIComponent(nextArchetypeUnit.u.id)}`}
               className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-indigo-700"
             >
-              Enchaîner immédiatement
+              Traiter ce sujet ({extractQuestionTag(nextArchetypeUnit.u.label)})
               <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>
       )}
+
+      {/* JEP Modal */}
+      <JepModal
+        isOpen={jepOpen}
+        onClose={() => setJepOpen(false)}
+        initialData={{
+          exerciseId: attempt.exerciseId,
+          unitId: jepUnitData?.unitId,
+          unitLabel: jepUnitData?.unitLabel,
+          archetypeId: jepUnitData?.archetypeId,
+          detectedErrors: jepUnitData?.detectedErrors,
+          feedbackSummary: jepUnitData?.feedbackSummary,
+        }}
+      />
     </div>
   );
 }

@@ -1,8 +1,8 @@
-# Conception — Coach Bac Maths Terminale Générale (Annales APMEP)
+# Conception — Coach Bac Maths Terminale Générale (Annales Annales)
 
 **Date :** 2026-12-27
 **Statut :** Prêt pour validation enseignant (relecture technique effectuée)
-**Projet :** Application web adaptative d'entraînement, de correction (en ligne + photo papier) et de suivi statistique personnalisé basée exclusivement sur les annales du Bac Terminale Générale (APMEP).
+**Projet :** Application web adaptative d'entraînement, de correction (en ligne + photo papier) et de suivi statistique personnalisé basée exclusivement sur les annales du Bac Terminale Générale (Annales).
 
 ---
 
@@ -10,11 +10,11 @@
 
 Les sujets du Baccalauréat de Spécialité Mathématiques en Terminale Générale reposent sur un socle fini et très récurrent d'archétypes méthodologiques (par exemple : montrer qu'une suite auxiliaire est géométrique puis en déduire l'expression en fonction de `n` et la limite ; ou les trois grands classiques de la récurrence : égalité directe, inégalité depuis la relation de récurrence, inégalité/monotonie en passant par la fonction `f` associée).
 
-Les annales officielles et leurs corrigés sont disponibles gratuitement sur le site de l'APMEP (`https://www.apmep.fr/Annales-Terminale-Generale`) aux formats PDF et LaTeX (`.tex`), mais classés uniquement par session et par centre d'examen.
+Les annales officielles et leurs corrigés sont disponibles gratuitement sur le site de l'Annales (`https://www.generic.fr/Annales-Terminale-Generale`) aux formats PDF et LaTeX (`.tex`), mais classés uniquement par session et par centre d'examen.
 
 L'objectif de cette application est de transformer ces annales officielles en un **coach d'entraînement adaptatif pour une classe de Terminale Générale** :
 - Les élèves s'entraînent exclusivement sur de **vrais exercices du Bac** (en mode guidé pas à pas ou en mode Bac blanc copie entière).
-- Ils peuvent répondre **en ligne** ou **sur papier** (en photographiant leur copie), et reçoivent une **correction immédiate calée sur le corrigé APMEP et les attendus rédactionnels du Bac**.
+- Ils peuvent répondre **en ligne** ou **sur papier** (en photographiant leur copie), et reçoivent une **correction immédiate calée sur le corrigé Annales et les attendus rédactionnels du Bac**.
 - Chaque réponse met à jour une **carte de maîtrise fine par archétype** et un **diagnostic des erreurs récurrentes**, déclenchant automatiquement des exercices de remédiation ciblés.
 - L'enseignant dispose d'un **suivi personnalisé précis** de chaque élève et de sa classe, peut assigner des séries ciblées et retoucher toute correction de l'IA.
 
@@ -23,7 +23,7 @@ L'objectif de cette application est de transformer ces annales officielles en un
 ## 2. Objectifs, hors-périmètre et anti-objectifs
 
 ### Objectifs
-1. **100 % Annales APMEP :** Tous les exercices et questions proviennent exclusivement des annales officielles de Terminale Générale (APMEP), avec conservation de la source exacte (*Année, Centre, Jour, Exercice, lien APMEP*).
+1. **100 % Annales Annales :** Tous les exercices et questions proviennent exclusivement des annales officielles de Terminale Générale (Annales), avec conservation de la source exacte (*Année, Centre, Jour, Exercice, lien Annales*).
 2. **Double organisation (Sujets complets + Archétypes) :** Gérer les exercices complets chaînés (questions 1 à 5 dépendantes) tout en indexant chaque question ou bloc de sous-questions sur une taxonomie précise d'archétypes du programme de Terminale Spé.
 3. **Double mode d'entraînement :**
    - *Mode Pas à pas* : question/bloc par question/bloc, indices graduels optionnels, gabarits de rédaction optionnels, correction immédiate avant de passer à la suite (avec résultats admis si besoin, comme au Bac).
@@ -32,15 +32,15 @@ L'objectif de cette application est de transformer ces annales officielles en un
    - *En ligne* : éditeur mathématique accessible à un lycéen (barre de symboles rapides + aperçu mathématique KaTeX en direct, sans exiger de connaître LaTeX).
    - *Sur papier* : prise de photo directe sur téléphone, import d'image, et **pont QR code PC → téléphone** pour envoyer instantanément une photo prise au smartphone dans une session ouverte sur ordinateur.
 5. **Correction IA immédiate + droit de retouche prof :** L'élève reçoit son bilan détaillé dès le traitement terminé ; l'enseignant accède à toutes les copies (texte et photos), peut ajuster la note, corriger un critère ou ajouter un commentaire visible par l'élève.
-6. **Remédiation adaptative & révision espacée :** Tout archétype échoué dans un exercice alimente automatiquement la file « À retravailler » de l'élève avec d'autres questions APMEP distinctes du même archétype, puis planifie un rappel espacé après réussite.
+6. **Remédiation adaptative & révision espacée :** Tout archétype échoué dans un exercice alimente automatiquement la file « À retravailler » de l'élève avec d'autres questions Annales distinctes du même archétype, puis planifie un rappel espacé après réussite.
 7. **Suivi personnalisé & statistiques précises :** Profil individuel complet (score Bac estimé /20, maîtrise par thème et par archétype, erreurs rédactionnelles récurrentes, régularité, courbe de progression) et tableau de bord classe (matrice *Élèves × Archétypes*, top erreurs classe, suivi des devoirs assignés).
-8. **Studio d'import APMEP `.tex` (Prof) :** Permettre à l'enseignant d'importer des sujets complets + corrigés `.tex` APMEP (contenant les 4 exercices du sujet), sélectionner les exercices à intégrer, les découper/pré-étiqueter par archétypes avec assistance IA et les valider avant publication.
+8. **Studio d'import Annales `.tex` (Prof) :** Permettre à l'enseignant d'importer des sujets complets + corrigés `.tex` Annales (contenant les 4 exercices du sujet), sélectionner les exercices à intégrer, les découper/pré-étiqueter par archétypes avec assistance IA et les valider avant publication.
 
 ### Hors-périmètre (Non-goals pour la V1)
-- **Aucun exercice synthétique inventé par l'IA** : la banque est strictement composée d'annales APMEP.
+- **Aucun exercice synthétique inventé par l'IA** : la banque est strictement composée d'annales Annales.
 - **Autres niveaux scolaires** (Seconde, Première, Maths Expertes, Maths Complémentaires) : hors V1.
 - **Plateforme SaaS ouverte / commerciale / paiements** : déploiement dédié à un enseignant ou son équipe fermée (sur invitation), usage strictement pédagogique et non commercial.
-- **Import direct de sujets complets `.pdf` par OCR** : reporté en V2 (la V1 traite les sources `.tex` officielles APMEP + import manuel d'image si une figure TikZ/PSTricks est complexe).
+- **Import direct de sujets complets `.pdf` par OCR** : reporté en V2 (la V1 traite les sources `.tex` officielles Annales + import manuel d'image si une figure TikZ/PSTricks est complexe).
 - **Mode « devoir bloqué en attente de validation prof avant publication »** : écarté au profit de la correction immédiate + retouche prof.
 - **Connecteurs ENT / Pronote / GAR** : hors V1 (export CSV des statistiques et notes suffisant).
 
@@ -50,13 +50,13 @@ L'objectif de cette application est de transformer ces annales officielles en un
 - Un parcours photo malcommode depuis un ordinateur (sans pont QR code mobile) ou incapable de traiter une copie manuscrite multi-pages en mode Bac blanc.
 - Des comptes élèves demandant une adresse email personnelle et un mot de passe complexe.
 - Une saturation/erreur lors d'un envoi simultané par une classe entière de 30–35 élèves.
-- Des formules mathématiques cassées à l'affichage suite à des macros LaTeX spécifiques de l'APMEP non converties (`\np{}`, `\vect{}`, `\e`, `tabular`, etc.).
+- Des formules mathématiques cassées à l'affichage suite à des macros LaTeX spécifiques de l'Annales non converties (`\np{}`, `\vect{}`, `\e`, `tabular`, etc.).
 
 ---
 
 ## 3. Contraintes
 
-- **Respect des conditions APMEP :** Usage pédagogique non commercial uniquement ; intégrité des énoncés ; attribution visible (*« Source : APMEP — Annales Terminale Générale »* + lien vers le sujet/portail APMEP) sur chaque exercice.
+- **Respect des conditions Annales :** Usage pédagogique non commercial uniquement ; intégrité des énoncés ; attribution visible (*« Source : Annales — Annales Terminale Générale »* + lien vers le sujet/portail Annales) sur chaque exercice.
 - **RGPD & données élèves (lycée) :**
   - Aucune collecte d'adresse email personnelle ni de données sensibles pour les élèves (`Code classe + Identifiant/Prénom + PIN à 4 chiffres` générés par l'enseignant).
   - Base de données et stockage hébergés en **Union Européenne** (Supabase région EU).
@@ -67,7 +67,7 @@ L'objectif de cette application est de transformer ces annales officielles en un
   - Pipeline de correction **asynchrone avec file d'attente** (`pending → processing → graded | unreadable | error`) et suivi temps réel/polling côté interface, afin de supporter sans timeout ni perte de copie un pic de 30–35 élèves soumettant en simultané en salle de classe.
   - Garde-fous anti-abus (limite de soumissions par heure/élève configurable par le prof) et compression/redimensionnement raisonnable des photos côté client avant upload.
 - **Fiabilité & honnêteté de l'OCR / correction IA :**
-  - Le modèle IA reçoit systématiquement : (1) l'énoncé et les résultats admis des questions antérieures, (2) le corrigé officiel APMEP, (3) la grille de critères et codes d'erreurs de l'archétype.
+  - Le modèle IA reçoit systématiquement : (1) l'énoncé et les résultats admis des questions antérieures, (2) le corrigé officiel Annales, (3) la grille de critères et codes d'erreurs de l'archétype.
   - Sortie JSON strictement typée incluant la **transcription lue de la copie manuscrite** (affichée à l'élève pour transparence) et un indice de lisibilité. Si une photo est illisible, l'état passe à `unreadable` et l'appli demande une photo plus nette sans pénaliser la maîtrise ni bloquer une tentative unique de devoir.
 
 ---
@@ -94,7 +94,7 @@ Trois approches produit ont été comparées :
 - **Modes d'exercice :** Double mode — *Entraînement pas à pas* et *Mode Bac blanc* (copie entière).
 - **Modalités de réponse :** Double saisie — *En ligne* et *Sur papier par photo* (multi-pages en Bac blanc + pont QR code PC → téléphone).
 - **Politique de correction :** *Correction IA immédiate + droit de retouche prof* (sans mise en attente préalable).
-- **Source exclusive :** Annales Terminale Générale APMEP, organisées par archétypes récurrents du Bac.
+- **Source exclusive :** Annales Terminale Générale Annales, organisées par archétypes récurrents du Bac.
 
 ---
 
@@ -105,7 +105,7 @@ Trois approches produit ont été comparées :
 ### 6.1 Modèle d'exercices chaînés et de blocs méthodologiques **[Arbitrage proposé]**
 
 Pour concilier les **exercices complets chaînés du Bac** et l'**entraînement ciblé / la remédiation par archétype** :
-- Chaque exercice APMEP comporte un **contexte général** (`exercise_context` : énoncé introductif, définitions de suites/fonctions, figures associées) et une séquence ordonnée d'**unités évaluables** (`exercise_units`).
+- Chaque exercice Annales comporte un **contexte général** (`exercise_context` : énoncé introductif, définitions de suites/fonctions, figures associées) et une séquence ordonnée d'**unités évaluables** (`exercise_units`).
 - **Blocs multi-sous-questions :** une unité évaluable peut correspondre soit à une question atomique (ex. `2.b` — Récurrence Type 3), soit regrouper **2 à 4 sous-questions consécutives indissociables** d'un même archétype (ex. `3.a + 3.b + 3.c` : montrer que `(vₙ)` est géométrique → exprimer `vₙ` en fonction de `n` → en déduire `uₙ` → limite), tout en affichant chaque sous-question clairement numérotée.
 - **Autonomie en mode ciblé (`admitted_prerequisites`) :** chaque unité porte un bloc explicite *« Contexte et résultats admis des questions précédentes »* renseigné lors de l'import. Ainsi, lorsqu'un élève travaille un archétype en mode ciblé, en remédiation automatique ou dans un devoir par archétype, il résout **uniquement l'unité ciblée** avec tous les résultats admis affichés proprement au-dessus (sans devoir refaire les questions 1 à 2a de l'exercice parent).
 - **Immutabilité pour l'historique :** si un enseignant modifie une question sur laquelle des élèves ont déjà des tentatives, le système conserve un snapshot des énoncés/barèmes sur les tentatives passées (ou versionne l'unité) afin de ne jamais corrompre les statistiques historiques.
@@ -132,9 +132,9 @@ Chaque archétype possède : un titre élève clair, un thème parent, un poids 
    - File prioritaire **« À retravailler »** (devoirs assignés par le prof + remédiations automatiques + révisions espacées arrivées à échéance).
    - **Carte de maîtrise** des 4 thèmes → dépliable par archétype (jauge %, statut).
    - **Mes points de vigilance :** top 3 des erreurs rédactionnelles récurrentes récentes avec mini-rappel de méthode.
-   - **Catalogue :** entrée par **Archétype précis** (unités ciblées) ou par **Exercice complet APMEP** (par thème ou session).
+   - **Catalogue :** entrée par **Archétype précis** (unités ciblées) ou par **Exercice complet Annales** (par thème ou session).
 3. **Écran d'exercice (Double mode) :**
-   - **Mode Pas à pas :** contexte + unité courante + aides progressives optionnelles (*Indice méthode* → *Structure attendue*). Saisie en ligne (barre de symboles + KaTeX temps réel) ou photo (caméra mobile / import / **QR code PC → téléphone** valable 10 min à usage unique). Retour immédiat après passage en file IA : transcription lue, validation critère par critère, score, erreurs détectées, conseil, accès au corrigé officiel APMEP.
+   - **Mode Pas à pas :** contexte + unité courante + aides progressives optionnelles (*Indice méthode* → *Structure attendue*). Saisie en ligne (barre de symboles + KaTeX temps réel) ou photo (caméra mobile / import / **QR code PC → téléphone** valable 10 min à usage unique). Retour immédiat après passage en file IA : transcription lue, validation critère par critère, score, erreurs détectées, conseil, accès au corrigé officiel Annales.
    - **Mode Bac blanc :** exercice complet, barème total (ex. 5 pts), **chronomètre informatif** **[Arbitrage proposé]** (indique le temps écoulé vs temps conseillé sans verrouiller la soumission), aucune aide, envoi texte structuré ou **1 à 4 photos de pages manuscrites** (y compris via pont QR code). Bilan global type Bac ventilé question par question + mise à jour des archétypes + ajout automatique en remédiation.
    - **Règles des devoirs assignés (DM) :** **[Arbitrage proposé]** 1 soumission officielle par élève par défaut (ré-envoi libre si une photo est marquée `unreadable`, ou réouverture par le prof) ; échéance souple par défaut (**envois tardifs acceptés avec badge « En retard »**, option « Bloquer après échéance » configurable par devoir). En entraînement libre et Bac blanc libre : tentatives illimitées.
 
@@ -143,16 +143,16 @@ Chaque archétype possède : un titre élève clair, un thème parent, un poids 
 - **Score de maîtrise par archétype (0 à 100) :**
   - Moyenne pondérée exponentiellement récente sur les tentatives de l'élève.
   - Pondération qualitative : *Bac blanc* (×1,2), *Pas à pas sans indice* (×1,0), *Pas à pas avec indice* (score de la tentative plafonné à 75 %).
-  - **Règle d'unicité pour « Maîtrisé » :** exige un score ≥ 80 % sur au moins **2 unités APMEP distinctes** (`distinct exercise_unit_id`) de cet archétype, dont au moins 1 sans indice. Refaire la même question après avoir vu le corrigé APMEP améliore l'entraînement mais ne suffit pas à valider la maîtrise.
+  - **Règle d'unicité pour « Maîtrisé » :** exige un score ≥ 80 % sur au moins **2 unités Annales distinctes** (`distinct exercise_unit_id`) de cet archétype, dont au moins 1 sans indice. Refaire la même question après avoir vu le corrigé Annales améliore l'entraînement mais ne suffit pas à valider la maîtrise.
   - Statuts : *Non abordé* (0 tentative) · *À reprendre* (< 50 %) · *En cours* (50–79 %, ou ≥ 80 % sur 1 seule unité distincte) · *Maîtrisé* (≥ 80 % sur ≥ 2 unités distinctes dont ≥ 1 sans indice).
 - **Remédiation adaptative & révision espacée :**
-  - Déclenchée dès qu'une tentative obtient < 60 % ou échoue un critère bloquant : sélectionne jusqu'à **2 autres unités APMEP non encore réussies** du même archétype dans la file « À retravailler ».
+  - Déclenchée dès qu'une tentative obtient < 60 % ou échoue un critère bloquant : sélectionne jusqu'à **2 autres unités Annales non encore réussies** du même archétype dans la file « À retravailler ».
   - Après réussite en autonomie (≥ 75 % sans indice), planifie un rappel espacé à **J+5**, puis **J+14**.
 - **Note Bac estimée (/20) :** moyenne pondérée par les poids des 4 thèmes (25 / 35 / 20 / 20), toujours affichée avec le **taux de couverture** (ex. *« 14,2 / 20 — 18 / 28 archétypes évalués »*).
 
 ### 6.5 Espace Enseignant (Déploiement dédié / équipe fermée) **[Arbitrage proposé]**
 
-1. **Modèle d'accès prof :** déploiement dédié à un enseignant ou son équipe de maths (comptes prof créés par l'admin/sur invitation, pas d'inscription publique ouverte). Banque APMEP commune à l'équipe.
+1. **Modèle d'accès prof :** déploiement dédié à un enseignant ou son équipe de maths (comptes prof créés par l'admin/sur invitation, pas d'inscription publique ouverte). Banque Annales commune à l'équipe.
 2. **Gestion de classes & élèves :** création de classes (code unique), import d'élèves en lot (coller une liste de prénoms/initiales → PIN 4 chiffres générés + planche de cartes d'accès imprimables), réinitialisation PIN, export/purge de fin d'année.
 3. **Tableau de bord analytique classe :**
    - **Matrice thermique *Élèves × Archétypes*** filtrable par thème.
@@ -163,15 +163,15 @@ Chaque archétype possède : un titre élève clair, un thème parent, un poids 
    - **Revue & retouche :** copie (photos zoomables + transcription IA ou saisie en ligne) face à l'évaluation IA ; modification du score, des critères et ajout d'un commentaire prof (`teacher_override`) avec recalcul instantané des statistiques et conservation de l'évaluation IA initiale.
 5. **Devoirs / Missions ciblés :** assignation à toute la classe ou à un groupe de besoin (archétypes ciblés ou exercice complet en Pas à pas / Bac blanc), date limite et suivi temps réel.
 6. **Éditeur de grilles d'archétypes :** interface simple permettant au prof de modifier les critères, poids, critères bloquants et codes d'erreurs des 28 archétypes sans toucher au code.
-7. **Studio d'import APMEP `.tex` (V1) :**
-   - Upload d'un fichier complet **Sujet `.tex` APMEP + Corrigé `.tex` APMEP** (contenant les 4 exercices) + métadonnées (Année, Centre, Jour, Lien APMEP).
+7. **Studio d'import Annales `.tex` (V1) :**
+   - Upload d'un fichier complet **Sujet `.tex` Annales + Corrigé `.tex` Annales** (contenant les 4 exercices) + métadonnées (Année, Centre, Jour, Lien Annales).
    - Découpage déterministe par exercice → le prof coche les exercices à importer.
-   - Nettoyage des macros APMEP (`\np`, `\e`, `\vect`, `\R`, etc.) + découpage assisté par IA en unités évaluables, génération des `admitted_prerequisites` et pré-étiquetage des archétypes/barèmes.
+   - Nettoyage des macros Annales (`\np`, `\e`, `\vect`, `\R`, etc.) + découpage assisté par IA en unités évaluables, génération des `admitted_prerequisites` et pré-étiquetage des archétypes/barèmes.
    - Écran de relecture prof : aperçu KaTeX énoncé + corrigé, regroupement/scission de sous-questions, upload d'image pour les figures TikZ/PSTricks complexes, puis **Publier dans la banque**.
 
 ### 6.6 Banque initiale pré-chargée (V1) **[Arbitrage proposé]**
 
-Pour une utilisation immédiate dès le premier jour, le constructeur source et vérifie **8 à 12 vrais exercices APMEP récents (sessions 2023–2025)** à partir des fichiers `.tex` publics de l'APMEP (Métropole, Centres étrangers, Amérique du Nord, Polynésie), couvrant les 4 thèmes et incluant au moins **2 exercices par type de récurrence** et **2+ exercices de suite auxiliaire géométrique** afin que la remédiation automatique soit immédiatement opérationnelle.
+Pour une utilisation immédiate dès le premier jour, le constructeur source et vérifie **8 à 12 vrais exercices Annales récents (sessions 2023–2025)** à partir des fichiers `.tex` publics de l'Annales (Métropole, Centres étrangers, Amérique du Nord, Polynésie), couvrant les 4 thèmes et incluant au moins **2 exercices par type de récurrence** et **2+ exercices de suite auxiliaire géométrique** afin que la remédiation automatique soit immédiatement opérationnelle.
 
 ### 6.7 Architecture technique **[Arbitrage proposé]**
 
@@ -179,7 +179,7 @@ Pour une utilisation immédiate dès le premier jour, le constructeur source et 
 - **Rendu mathématique :** KaTeX.
 - **Données, Auth & Stockage :** Supabase hébergé en **UE** (PostgreSQL + RLS, Supabase Auth pour les profs sur invitation, sessions élèves signées HttpOnly sans email, Supabase Storage privé pour les copies photo, canal Realtime / polling pour le pont QR code PC → téléphone et le statut des jobs IA).
 - **Correction IA asynchrone :** file de jobs en base (`grading_jobs`) traitée côté serveur avec abstraction du provider IA (par défaut Gemini API payante sans entraînement ou Vertex AI EU / Mistral EU via variables d'environnement) et validation stricte des sorties JSON (Zod).
-- **Déploiement & local :** déployable sur Vercel + Supabase EU ; lançable en local avec données de démonstration et banque APMEP pré-chargée.
+- **Déploiement & local :** déployable sur Vercel + Supabase EU ; lançable en local avec données de démonstration et banque Annales pré-chargée.
 
 ---
 
@@ -189,4 +189,4 @@ Pour une utilisation immédiate dès le premier jour, le constructeur source et 
 - Choix précis des bibliothèques UI (ex. MathLive vs éditeur à boutons custom + KaTeX ; Recharts vs SVG dédiés pour les courbes et matrices).
 - Rédaction fine des prompts IA (pas à pas, Bac blanc multi-pages, découpage `.tex`), gestion des retries/backoff de la file asynchrone et compression d'images côté client.
 - Identité visuelle détaillée (palette, typographie, ergonomie mobile/desktop).
-- Plan de tests (unitaires sur le moteur de maîtrise, l'unicité, la remédiation, le préprocesseur LaTeX APMEP et la validation JSON ; tests d'intégration et E2E des flux critiques).
+- Plan de tests (unitaires sur le moteur de maîtrise, l'unicité, la remédiation, le préprocesseur LaTeX Annales et la validation JSON ; tests d'intégration et E2E des flux critiques).

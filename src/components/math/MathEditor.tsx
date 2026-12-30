@@ -1,7 +1,11 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
+import { Keyboard, ChevronDown, ChevronUp, Table2 } from 'lucide-react';
+import { findFirstVariationTableInText } from '@/lib/math/variation-table';
 import { MathText } from './MathText';
+import { VirtualMathKeyboard } from './VirtualMathKeyboard';
+import { VariationTableBuilder } from './VariationTableBuilder';
 
 interface MathEditorProps {
   readonly value: string;
@@ -16,6 +20,7 @@ const MATH_BUTTONS: ReadonlyArray<{ label: string; snippet: string; title: strin
   { label: 'uₙ', snippet: '$u_n$', title: 'Terme u_n' },
   { label: 'uₙ₊₁', snippet: '$u_{n+1}$', title: 'Terme u_{n+1}' },
   { label: 'vₙ', snippet: '$v_n$', title: 'Suite auxiliaire v_n' },
+  { label: 'qⁿ', snippet: '$q^n$', title: 'Puissance q^n' },
   { label: '≤', snippet: '$\\leqslant$', title: 'Inférieur ou égal' },
   { label: '≥', snippet: '$\\geqslant$', title: 'Supérieur ou égal' },
   { label: '∈ ℕ', snippet: '$\\in \\mathbb{N}$', title: 'Appartient à N' },
@@ -24,10 +29,14 @@ const MATH_BUTTONS: ReadonlyArray<{ label: string; snippet: string; title: strin
   { label: '√', snippet: '$\\sqrt{x}$', title: 'Racine carrée' },
   { label: 'eˣ', snippet: '$\\text{e}^{x}$', title: 'Exponentielle' },
   { label: 'ln', snippet: '$\\ln(x)$', title: 'Logarithme népérien' },
-  { label: 'lim', snippet: '$\\lim_{n \\to +\\infty} u_n = $', title: 'Limite' },
+  { label: 'lim', snippet: '$\\lim_{n \\to +\\infty} u_n = $', title: 'Limite en l\'infini' },
   { label: '∑', snippet: '$\\sum_{k=0}^{n} $', title: 'Somme' },
   { label: '∫', snippet: '$\\int_{a}^{b} f(x)\\,\\text{d}x$', title: 'Intégrale' },
+  { label: 'P(A∩B)', snippet: '$P(A \\cap B)$', title: 'Probabilité intersection' },
+  { label: 'P(A∪B)', snippet: '$P(A \\cup B)$', title: 'Probabilité réunion' },
+  { label: '(n k)', snippet: '$\\binom{n}{k}$', title: 'Coefficient binomial' },
   { label: 'vec', snippet: '$\\overrightarrow{AB}$', title: 'Vecteur' },
+  { label: 'u · v', snippet: '$\\vec{u} \\cdot \\vec{v}$', title: 'Produit scalaire u.v' },
   { label: '⇒', snippet: '$\\Rightarrow$', title: 'Implique' },
   { label: '⇔', snippet: '$\\iff$', title: 'Équivaut à' },
 ];
@@ -40,7 +49,14 @@ export function MathEditor({
   onScaffoldInserted,
   disabled = false,
 }: MathEditorProps) {
+  const [showFullKeyboard, setShowFullKeyboard] = useState(false);
+  const [showVariationBuilder, setShowVariationBuilder] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const existingTableSpec = useMemo(
+    () => findFirstVariationTableInText(value),
+    [value],
+  );
 
   const insertSnippet = (snippet: string) => {
     const el = textareaRef.current;
@@ -64,6 +80,18 @@ export function MathEditor({
     const prefix = value.trim() ? `${value.trim()}\n\n` : '';
     onChange(`${prefix}${scaffoldTemplate}`);
     onScaffoldInserted?.();
+  };
+
+  const handleInsertVariationTable = (serializedBlock: string) => {
+    const existingRegex =
+      /\[tableau-variations\][\s\S]*?\[\/tableau-variations\]/;
+    if (existingRegex.test(value)) {
+      onChange(value.replace(existingRegex, serializedBlock));
+    } else {
+      const prefix = value.trim() ? `${value.trim()}\n\n` : '';
+      onChange(`${prefix}${serializedBlock}\n`);
+    }
+    setShowVariationBuilder(false);
   };
 
   return (
@@ -92,7 +120,43 @@ export function MathEditor({
             Insérer la structure type (aide)
           </button>
         )}
+
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => setShowVariationBuilder((v) => !v)}
+          className="rounded border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 shadow-2xs inline-flex items-center gap-1 disabled:opacity-50"
+          title="Construire ou modifier un tableau de signes et de variations"
+        >
+          <Table2 className="h-3.5 w-3.5" />
+          <span>{existingTableSpec ? 'Modifier le tableau' : 'Tableau de variations'}</span>
+          {showVariationBuilder ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowFullKeyboard((v) => !v)}
+          className="rounded border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-700 transition hover:bg-indigo-100 shadow-2xs inline-flex items-center gap-1"
+        >
+          <Keyboard className="h-3.5 w-3.5" />
+          <span>Clavier complet</span>
+          {showFullKeyboard ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+        </button>
       </div>
+
+      {showVariationBuilder && (
+        <VariationTableBuilder
+          initialSpec={existingTableSpec}
+          isUpdatingExisting={Boolean(existingTableSpec)}
+          onInsertTable={handleInsertVariationTable}
+          onClose={() => setShowVariationBuilder(false)}
+          disabled={disabled}
+        />
+      )}
+
+      {showFullKeyboard && (
+        <VirtualMathKeyboard onInsert={insertSnippet} disabled={disabled} />
+      )}
 
       <textarea
         ref={textareaRef}

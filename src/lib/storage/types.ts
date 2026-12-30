@@ -12,11 +12,13 @@ import type {
   Student,
   Teacher,
   TeacherOverride,
+  JepEntry,
 } from '@/domain/types';
 
 export type NewAttemptInput = Omit<Attempt, 'id' | 'createdAt' | 'updatedAt'>;
 export type NewAssignmentInput = Omit<Assignment, 'id' | 'createdAt'>;
 export type NewRemediationInput = Omit<RemediationItem, 'id'>;
+export type NewJepEntryInput = Omit<JepEntry, 'id' | 'createdAt'>;
 
 export interface DataStore {
   // Teachers
@@ -41,7 +43,7 @@ export interface DataStore {
   getArchetypeById(id: string): Promise<Archetype | null>;
   updateArchetype(archetype: Archetype): Promise<Archetype>;
 
-  // Exercises (APMEP bank)
+  // Exercises (Annales bank)
   listExercises(): Promise<Exercise[]>;
   getExerciseById(id: string): Promise<Exercise | null>;
   upsertExercise(exercise: Exercise): Promise<Exercise>;
@@ -104,4 +106,13 @@ export interface DataStore {
     | { ok: true; uploadedPhotoUrls: readonly string[]; consumed: boolean }
     | { ok: false; code: 'not_found' | 'expired' | 'used' | 'max_pages' }
   >;
+
+  // JEP (Journal d'Erreurs et de Progrès)
+  listJepEntriesByStudent(studentId: string): Promise<JepEntry[]>;
+  createJepEntry(input: NewJepEntryInput): Promise<JepEntry>;
+  updateJepEntry(
+    id: string,
+    patch: Partial<Pick<JepEntry, 'resolved' | 'resolvedAt' | 'errorDescription' | 'actionPlan' | 'category'>>,
+  ): Promise<JepEntry | null>;
+  deleteJepEntry(id: string, studentId: string): Promise<boolean>;
 }

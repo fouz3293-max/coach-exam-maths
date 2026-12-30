@@ -1,0 +1,41 @@
+{
+  "slug": "cours-rec-type2",
+  "totalDurationSec": 159.25,
+  "chapters": [
+    {
+      "sceneId": "s01_intro",
+      "stepBadge": "1",
+      "title": "1. Énoncé & Propriété P(n)",
+      "startSec": 0.0,
+      "durationSec": 22.33
+    },
+    {
+      "sceneId": "s02_init",
+      "stepBadge": "2",
+      "title": "2. Étape 1 : Initialisation",
+      "startSec": 22.33,
+      "durationSec": 29.44
+    },
+    {
+      "sceneId": "s03_hr_cible",
+      "stepBadge": "3",
+      "title": "3. Étape 2 : Hérédité (HR & cible)",
+      "startSec": 51.77,
+      "durationSec": 21.1
+    },
+    {
+      "sceneId": "s04_mult",
+      "stepBadge": "3",
+      "title": "3. Étape 2 : Hérédité (calcul)",
+      "startSec": 72.87,
+      "durationSec": 55.01
+    },
+    {
+      "sceneId": "s07_conclusion",
+      "stepBadge": "4",
+      "title": "4. Conclusion & bonus Bac",
+      "startSec": 127.88,
+      "durationSec": 31.37
+    }
+  ]
+}

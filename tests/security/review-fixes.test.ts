@@ -7,13 +7,13 @@ import { LocalJsonDataStore } from '@/lib/storage/local-store';
 import { setDataStoreForTests } from '@/lib/storage';
 import { createSessionToken, SESSION_COOKIE_NAME } from '@/lib/auth/session';
 import { issueQrUploadToken, validateAndAttachQrPhoto } from '@/lib/auth/qr-tokens';
-import { preprocessApmepLatex } from '@/lib/apmep/latex-preprocessor';
-import { splitApmepExamTex } from '@/lib/apmep/tex-splitter';
+import { preprocessApmepLatex } from '@/lib/generic/latex-preprocessor';
+import { splitApmepExamTex } from '@/lib/generic/tex-splitter';
 import { AiGradingOutputSchema } from '@/lib/grading/schema';
 import { enqueueSubmissionForGrading, processGradingJob } from '@/lib/grading/queue';
 import type { GradingProvider } from '@/lib/grading/providers';
 import { evaluateRemediationUpdate } from '@/domain/remediation';
-import { SEED_EXERCISES } from '@/lib/apmep/seed-bank';
+import { SEED_EXERCISES } from '@/lib/generic/seed-bank';
 
 import { POST as studentLogin } from '@/app/api/auth/student/route';
 import { POST as submitAttempt } from '@/app/api/submissions/route';
@@ -81,8 +81,8 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
         method: 'POST',
         cookie: student2Cookie,
         body: {
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
-          unitId: 'apmep-2024-metropole-j1-ex2-u1',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
+          unitId: 'generic-2024-metropole-j1-ex2-u1',
           mode: 'step_by_step',
           modality: 'paper_photo',
           photoUrls: ['/api/uploads/stu-demo-1_1700000000000_deadbeef.jpg'],
@@ -175,7 +175,7 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
           overallFeedback: 'Parfait',
           unitEvaluations: [
             {
-              unitId: 'apmep-2024-metropole-j1-ex2-u1',
+              unitId: 'generic-2024-metropole-j1-ex2-u1',
               unitLabel: 'Q1',
               archetypeId: 'suites_aux_geom',
               scorePoints: 2.5,
@@ -198,8 +198,8 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
       {
         studentId: 'stu-demo-2',
         classId: 'cls-demo-1',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
-        unitId: 'apmep-2024-metropole-j1-ex2-u1',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
+        unitId: 'generic-2024-metropole-j1-ex2-u1',
         mode: 'step_by_step',
         modality: 'online',
         onlineAnswer: 'v_{n+1} = 0,8 v_n',
@@ -232,8 +232,8 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
       {
         studentId: 'stu-demo-2',
         classId: 'cls-demo-1',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
-        unitId: 'apmep-2024-metropole-j1-ex2-u1',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
+        unitId: 'generic-2024-metropole-j1-ex2-u1',
         mode: 'step_by_step',
         modality: 'paper_photo',
         photoUrls: ['/api/uploads/stu-demo-2_1700000000000_00000000.jpg'],
@@ -253,8 +253,8 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
       {
         studentId: 'stu-demo-2',
         classId: 'cls-demo-1',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
-        unitId: 'apmep-2024-metropole-j1-ex2-u1',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
+        unitId: 'generic-2024-metropole-j1-ex2-u1',
         mode: 'step_by_step',
         modality: 'online',
         onlineAnswer: 'test',
@@ -274,7 +274,7 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
     const issued = await issueQrUploadToken(store, {
       studentId: 'stu-demo-1',
       classId: 'cls-demo-1',
-      exerciseId: 'apmep-2024-metropole-j1-ex2',
+      exerciseId: 'generic-2024-metropole-j1-ex2',
       mode: 'bac_blanc',
       maxPages: 4,
     });
@@ -312,7 +312,7 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
           classId: 'cls-demo-1',
           title: 'Bad Date DM',
           targetType: 'exercise',
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
           mode: 'step_by_step',
           dueAt: 'not-a-valid-date',
           blockAfterDueDate: true,
@@ -329,7 +329,7 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
       targetType: 'archetypes',
       mode: 'step_by_step',
       archetypeIds: ['suites_rec_type3', 'suites_aux_geom'],
-      targetUnitIds: ['apmep-2024-ce-j1-ex1-u1', 'apmep-2024-an-j1-ex3-u2'],
+      targetUnitIds: ['generic-2024-ce-j1-ex1-u1', 'generic-2024-an-j1-ex3-u2'],
       studentIds: [],
       dueAt: new Date(Date.now() + 86400000).toISOString(),
       blockAfterDueDate: false,
@@ -341,8 +341,8 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
         method: 'POST',
         cookie: student2Cookie,
         body: {
-          exerciseId: 'apmep-2024-metropole-j1-ex4',
-          unitId: 'apmep-2024-met-j1-ex4-u2',
+          exerciseId: 'generic-2024-metropole-j1-ex4',
+          unitId: 'generic-2024-met-j1-ex4-u2',
           assignmentId: asg.id,
           mode: 'step_by_step',
           modality: 'online',
@@ -360,8 +360,8 @@ describe('Final Review Critical & Important Fixes (TDD Regression Suite)', () =>
         method: 'POST',
         cookie: student2Cookie,
         body: {
-          exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
-          unitId: 'apmep-2024-ce-j1-ex1-u1',
+          exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
+          unitId: 'generic-2024-ce-j1-ex1-u1',
           assignmentId: asg.id,
           mode: 'step_by_step',
           modality: 'online',
@@ -440,7 +440,7 @@ Soit $f(x) = \\e^x$.
           comment: 'Validé',
           unitEvaluations: [
             {
-              unitId: 'apmep-2024-ce-j1-ex1-u1',
+              unitId: 'generic-2024-ce-j1-ex1-u1',
               unitLabel: 'Question 1',
               archetypeId: 'suites_rec_type3',
               scorePoints: 99,
@@ -484,7 +484,7 @@ Soit $f(x) = \\e^x$.
     expect(remUpdate.spacedReviewsToSchedule[0].reviewStage).toBe(1);
   });
 
-  it('I13: rejects non-APMEP or javascript: URLs in /api/teacher/import-tex', async () => {
+  it('I13: rejects non-Annales or javascript: URLs in /api/teacher/import-tex', async () => {
     const res = await importTex(
       makeReq('http://localhost/api/teacher/import-tex', {
         method: 'POST',
@@ -500,8 +500,8 @@ Soit $f(x) = \\e^x$.
             theme: 'suites',
             totalPoints: 5,
             recommendedMinutes: 45,
-            apmepSourceLabel: 'Source : APMEP',
-            apmepUrl: 'javascript:alert(1)',
+            genericSourceLabel: 'Source : Annales',
+            genericUrl: 'javascript:alert(1)',
             context: 'Contexte valide',
             units: [
               {

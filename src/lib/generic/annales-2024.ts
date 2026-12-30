@@ -5,7 +5,7 @@ const CREATED = '2026-01-15T08:00:00.000Z';
 export const ANNALES_2024: readonly Exercise[] = [
   // 2024-1: Amérique du Nord J2 — Suites (Récurrence type 2 + Gendarmes)
   {
-    id: 'apmep-2024-amerique-nord-j2-ex2',
+    id: 'generic-2024-amerique-nord-j2-ex2',
     title: 'Amérique du Nord 2024 (Jour 2) — Exercice 2 : Suite récurrente, minoration et gendarmes',
     year: 2024,
     center: 'Amérique du Nord',
@@ -14,14 +14,14 @@ export const ANNALES_2024: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Amérique du Nord, mai 2024, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Amérique du Nord, mai 2024, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'On définit la suite $(u_n)$ par $u_0 = 3$ et $u_{n+1} = \\frac{2u_n + 1}{u_n + 2}$ pour tout $n \\in \\mathbb{N}$.',
     units: [
       {
-        id: 'apmep-2024-an-j2-ex2-u1',
-        exerciseId: 'apmep-2024-amerique-nord-j2-ex2',
+        id: 'generic-2024-an-j2-ex2-u1',
+        exerciseId: 'generic-2024-amerique-nord-j2-ex2',
         orderIndex: 0,
         label: 'Question 1 (Récurrence : minoration par 1)',
         prompt: 'Démontrer par récurrence que pour tout $n \\in \\mathbb{N}$, $u_n > 1$.',
@@ -33,8 +33,8 @@ export const ANNALES_2024: readonly Exercise[] = [
           'Initialisation : $u_0 = 3 > 1$. Hérédité : soit $k \\in \\mathbb{N}$ tel que $u_k > 1$. Alors $u_k - 1 > 0$ et $u_k + 2 > 0$, donc $u_{k+1} - 1 = \\frac{u_k - 1}{u_k + 2} > 0$, soit $u_{k+1} > 1$. Conclusion : $u_n > 1$ pour tout $n \\in \\mathbb{N}$.',
       },
       {
-        id: 'apmep-2024-an-j2-ex2-u2',
-        exerciseId: 'apmep-2024-amerique-nord-j2-ex2',
+        id: 'generic-2024-an-j2-ex2-u2',
+        exerciseId: 'generic-2024-amerique-nord-j2-ex2',
         orderIndex: 1,
         label: 'Question 2 (Encadrement et gendarmes)',
         prompt: 'On admet que $0 < u_n - 1 \\le 2\\left(\\frac{1}{3}\\right)^n$. En déduire $\\lim_{n\\to+\\infty} u_n$.',
@@ -52,7 +52,7 @@ export const ANNALES_2024: readonly Exercise[] = [
 
   // 2024-2: La Réunion J2 — Analyse (Tangente, Position, Lecture algo)
   {
-    id: 'apmep-2024-reunion-j2-ex1',
+    id: 'generic-2024-reunion-j2-ex1',
     title: 'La Réunion 2024 (Jour 2) — Exercice 1 : Tangente, position relative et algorithme de balayage',
     year: 2024,
     center: 'La Réunion',
@@ -61,14 +61,14 @@ export const ANNALES_2024: readonly Exercise[] = [
     theme: 'analyse',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (La Réunion, mai 2024, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (La Réunion, mai 2024, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'On considère $f(x) = \\ln(1 + x)$ sur $]-1\\,;\\,+\\infty[$.',
     units: [
       {
-        id: 'apmep-2024-reu-j2-ex1-u1',
-        exerciseId: 'apmep-2024-reunion-j2-ex1',
+        id: 'generic-2024-reu-j2-ex1-u1',
+        exerciseId: 'generic-2024-reunion-j2-ex1',
         orderIndex: 0,
         label: 'Question 1 (Tangente en 0 et inégalité $\\ln(1+x) \\le x$)',
         prompt:
@@ -81,8 +81,8 @@ export const ANNALES_2024: readonly Exercise[] = [
           '$f(0) = 0$ et $f\'(0) = 1$, donc $T : y = x$. De plus $f\'\'(x) = -\\frac{1}{(1+x)^2} < 0$ sur $]-1;+\\infty[$, donc $f$ est concave : $\\mathcal{C}_f$ est située en dessous de sa tangente $T$, soit $\\ln(1 + x) \\le x$.',
       },
       {
-        id: 'apmep-2024-reu-j2-ex1-u2',
-        exerciseId: 'apmep-2024-reunion-j2-ex1',
+        id: 'generic-2024-reu-j2-ex1-u2',
+        exerciseId: 'generic-2024-reunion-j2-ex1',
         orderIndex: 1,
         label: 'Question 2 (Algorithme de balayage)',
         prompt:
@@ -101,7 +101,7 @@ export const ANNALES_2024: readonly Exercise[] = [
 
   // 2024-3: Antilles-Guyane J2 — Probabilités (Binomiale, Seuil, Tchebychev, Dénombrement)
   {
-    id: 'apmep-2024-antilles-guyane-j2-ex3',
+    id: 'generic-2024-antilles-guyane-j2-ex3',
     title: 'Antilles-Guyane 2024 (Jour 2) — Exercice 3 : Loi binomiale, dénombrement et concentration',
     year: 2024,
     center: 'Antilles-Guyane',
@@ -110,14 +110,14 @@ export const ANNALES_2024: readonly Exercise[] = [
     theme: 'probabilites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Antilles-Guyane, juin 2024, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Antilles-Guyane, juin 2024, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'Un QCM comporte 15 questions indépendantes à 4 choix (une seule bonne réponse). Un élève répond au hasard.',
     units: [
       {
-        id: 'apmep-2024-ag-j2-ex3-u1',
-        exerciseId: 'apmep-2024-antilles-guyane-j2-ex3',
+        id: 'generic-2024-ag-j2-ex3-u1',
+        exerciseId: 'generic-2024-antilles-guyane-j2-ex3',
         orderIndex: 0,
         label: 'Question 1 (Loi binomiale et espérance)',
         prompt: 'Justifier la loi du nombre $X$ de bonnes réponses, calculer $E(X)$ et $P(X \\ge 5)$ à $10^{-3}$.',
@@ -129,8 +129,8 @@ export const ANNALES_2024: readonly Exercise[] = [
           'Répétition de 15 épreuves de Bernoulli indépendantes de paramètre $p = 0{,}25$ : $X \\sim \\mathcal{B}(15;0{,}25)$. $E(X) = 15 \\times 0{,}25 = 3{,}75$ et $P(X \\ge 5) = 1 - P(X \\le 4) \\approx 0{,}314$.',
       },
       {
-        id: 'apmep-2024-ag-j2-ex3-u2',
-        exerciseId: 'apmep-2024-antilles-guyane-j2-ex3',
+        id: 'generic-2024-ag-j2-ex3-u2',
+        exerciseId: 'generic-2024-antilles-guyane-j2-ex3',
         orderIndex: 1,
         label: 'Question 2 (Dénombrement de grilles)',
         prompt: 'Combien de grilles de réponses différentes peut-on remplir, et combien ont exactement 3 bonnes réponses ?',
@@ -148,7 +148,7 @@ export const ANNALES_2024: readonly Exercise[] = [
 
   // 2024-4: Amérique du Sud J2 — Espace (Plan, Droite, Projeté, Positions)
   {
-    id: 'apmep-2024-amerique-sud-j2-ex4',
+    id: 'generic-2024-amerique-sud-j2-ex4',
     title: 'Amérique du Sud 2024 (Jour 2) — Exercice 4 : Plan, projeté orthogonal et volume',
     year: 2024,
     center: 'Amérique du Sud',
@@ -157,14 +157,14 @@ export const ANNALES_2024: readonly Exercise[] = [
     theme: 'espace',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Amérique du Sud, nov. 2024, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Amérique du Sud, nov. 2024, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'On considère le plan $\\mathcal{P} : x - 2y + 2z - 3 = 0$ et le point $M(4\\,;\\,-1\\,;\\,5)$.',
     units: [
       {
-        id: 'apmep-2024-as-j2-ex4-u1',
-        exerciseId: 'apmep-2024-amerique-sud-j2-ex4',
+        id: 'generic-2024-as-j2-ex4-u1',
+        exerciseId: 'generic-2024-amerique-sud-j2-ex4',
         orderIndex: 0,
         label: 'Question 1 (Projeté orthogonal et distance)',
         prompt:
@@ -177,8 +177,8 @@ export const ANNALES_2024: readonly Exercise[] = [
           '$(MH) : \\begin{cases} x = 4 + t \\\\ y = -1 - 2t \\\\ z = 5 + 2t \\end{cases}$. Dans $\\mathcal{P}$ : $(4+t) - 2(-1-2t) + 2(5+2t) - 3 = 0 \\iff 9t + 13 = 0 \\iff t = -\\frac{13}{9}$. La distance vaut $MH = \\frac{|13|}{3} = \\frac{13}{3}$.',
       },
       {
-        id: 'apmep-2024-as-j2-ex4-u2',
-        exerciseId: 'apmep-2024-amerique-sud-j2-ex4',
+        id: 'generic-2024-as-j2-ex4-u2',
+        exerciseId: 'generic-2024-amerique-sud-j2-ex4',
         orderIndex: 1,
         label: 'Question 2 (Position relative de deux droites)',
         prompt:

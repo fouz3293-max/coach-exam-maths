@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { FileUp, Sparkles, CheckCircle2 } from 'lucide-react';
 import { THEME_LABELS, type Archetype, type ThemeId } from '@/domain/types';
 import { MathText } from '@/components/math/MathText';
+import { SAMPLE_ANNALES_TEX } from '@/lib/generic/sample-tex';
 
 interface ParsedSection {
   index: number;
@@ -33,8 +34,8 @@ export default function TeacherApmepImportPage() {
   const [year, setYear] = useState(2025);
   const [center, setCenter] = useState('Métropole');
   const [day, setDay] = useState('Jour 1');
-  const [apmepUrl, setApmepUrl] = useState(
-    'https://www.apmep.fr/Annales-Terminale-Generale',
+  const [genericUrl, setApmepUrl] = useState(
+    'https://www.generic.fr/Annales-Terminale-Generale',
   );
 
   const [parsedExercises, setParsedExercises] = useState<ParsedSection[]>([]);
@@ -135,8 +136,8 @@ export default function TeacherApmepImportPage() {
             theme: draftTheme,
             totalPoints,
             recommendedMinutes: 45,
-            apmepSourceLabel: `Source : APMEP — Annales Terminale Générale (${center} ${year}, ${day})`,
-            apmepUrl,
+            genericSourceLabel: `Source : Annales — Annales Terminale Générale (${center} ${year}, ${day})`,
+            genericUrl,
             context: draftContext,
             units: draftUnits,
           },
@@ -145,7 +146,7 @@ export default function TeacherApmepImportPage() {
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Publication refusée.');
       setPublishedMsg(
-        `Exercice « ${json.exercise.title} » publié dans la banque APMEP !`,
+        `Exercice « ${json.exercise.title} » publié dans la banque Annales !`,
       );
       setSelectedSection(null);
       setDraftUnits([]);
@@ -160,19 +161,19 @@ export default function TeacherApmepImportPage() {
     <main className="mx-auto max-w-6xl space-y-6 px-4 py-8">
       <div>
         <h1 className="text-2xl font-bold text-slate-900">
-          Studio d’import APMEP (`.tex`)
+          Studio d’import Annales (`.tex`)
         </h1>
         <p className="text-sm text-slate-600">
           Dépose un sujet complet + corrigé `.tex` téléchargés depuis{' '}
           <a
-            href="https://www.apmep.fr/Annales-Terminale-Generale"
+            href="https://www.generic.fr/Annales-Terminale-Generale"
             target="_blank"
             rel="noreferrer"
             className="text-indigo-600 underline"
           >
-            apmep.fr/Annales-Terminale-Generale
+            generic.fr/Annales-Terminale-Generale
           </a>
-          . Le préprocesseur nettoie les macros APMEP et prépare le classement par archétypes.
+          . Le préprocesseur nettoie les macros Annales et prépare le classement par archétypes.
         </p>
       </div>
 
@@ -188,11 +189,52 @@ export default function TeacherApmepImportPage() {
         </div>
       )}
 
-      {/* Step 1: Upload / paste APMEP .tex files */}
+      {/* Step 1: Upload / paste Annales .tex files */}
       <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-        <h2 className="text-base font-bold text-slate-900">
-          1. Fichiers `.tex` APMEP & métadonnées
-        </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-base font-bold text-slate-900">
+            1. Fichiers `.tex` Annales & métadonnées
+          </h2>
+          <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs text-slate-600">
+            Compatible formats Pstricks / TikZ / LaTeX
+          </span>
+        </div>
+
+        {/* GitHub / Open-source Annales repository presets */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-100 bg-indigo-50/60 p-3.5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-xs">
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <div>
+              <p className="text-xs font-bold text-slate-800">
+                Bibliothèque de sujets d’annales GitHub (`.tex`)
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Charge en 1 clic un sujet et son corrigé officiel issu des dépôts LaTeX
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {SAMPLE_ANNALES_TEX.map((sample) => (
+              <button
+                key={sample.id}
+                type="button"
+                onClick={() => {
+                  setSubjectTex(sample.subjectTex);
+                  setSolutionTex(sample.solutionTex);
+                  setYear(sample.year);
+                  setCenter(sample.center);
+                  setDay(sample.day);
+                }}
+                className="rounded-lg border border-indigo-200 bg-white px-2.5 py-1.5 text-xs font-medium text-indigo-700 shadow-2xs hover:bg-indigo-50 transition-colors"
+                title={sample.title}
+              >
+                + {sample.center} {sample.year}
+              </button>
+            ))}
+          </div>
+        </div>
 
         <div className="grid gap-3 sm:grid-cols-4">
           <input
@@ -218,9 +260,9 @@ export default function TeacherApmepImportPage() {
           />
           <input
             type="url"
-            value={apmepUrl}
+            value={genericUrl}
             onChange={(e) => setApmepUrl(e.target.value)}
-            placeholder="Lien source APMEP"
+            placeholder="Lien source Annales"
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
         </div>
@@ -228,7 +270,7 @@ export default function TeacherApmepImportPage() {
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-600">
-              <span>Sujet `.tex` APMEP</span>
+              <span>Sujet `.tex` Annales</span>
               <label className="cursor-pointer text-indigo-600 underline">
                 Charger fichier .tex
                 <input
@@ -243,14 +285,14 @@ export default function TeacherApmepImportPage() {
               rows={6}
               value={subjectTex}
               onChange={(e) => setSubjectTex(e.target.value)}
-              placeholder="Colle ou charge le contenu du sujet .tex APMEP..."
+              placeholder="Colle ou charge le contenu du sujet .tex Annales..."
               className="w-full rounded-lg border border-slate-300 p-2.5 font-mono text-xs"
             />
           </div>
 
           <div>
             <div className="mb-1 flex items-center justify-between text-xs font-semibold text-slate-600">
-              <span>Corrigé `.tex` APMEP (recommandé)</span>
+              <span>Corrigé `.tex` Annales (recommandé)</span>
               <label className="cursor-pointer text-indigo-600 underline">
                 Charger fichier .tex
                 <input
@@ -265,7 +307,7 @@ export default function TeacherApmepImportPage() {
               rows={6}
               value={solutionTex}
               onChange={(e) => setSolutionTex(e.target.value)}
-              placeholder="Colle ou charge le contenu du corrigé .tex APMEP..."
+              placeholder="Colle ou charge le contenu du corrigé .tex Annales..."
               className="w-full rounded-lg border border-slate-300 p-2.5 font-mono text-xs"
             />
           </div>
@@ -278,7 +320,7 @@ export default function TeacherApmepImportPage() {
           className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
         >
           <FileUp className="h-4 w-4" />
-          Découper le sujet APMEP par exercice
+          Découper le sujet Annales par exercice
         </button>
       </section>
 
@@ -463,7 +505,7 @@ export default function TeacherApmepImportPage() {
             onClick={() => void handlePublish()}
             className="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
           >
-            Publier dans la banque APMEP
+            Publier dans la banque Annales
           </button>
         </section>
       )}

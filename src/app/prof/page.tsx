@@ -168,11 +168,21 @@ export default function TeacherAnalyticsPage() {
       {/* Top Class Errors & Recent Copies */}
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
-          <div className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-rose-600" />
-            <h2 className="text-base font-bold text-slate-900">
-              Top erreurs rédactionnelles de la classe (30 jours)
-            </h2>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-4 w-4 text-rose-600" />
+              <h2 className="text-base font-bold text-slate-900">
+                Top erreurs rédactionnelles de la classe (30 jours)
+              </h2>
+            </div>
+            {data.topErrors.length > 0 && (
+              <Link
+                href={`/prof/devoirs?targetType=archetypes&archId=${encodeURIComponent(data.topErrors[0].archetypeId)}`}
+                className="rounded-lg bg-rose-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-rose-700"
+              >
+                Créer un devoir ciblé
+              </Link>
+            )}
           </div>
           {data.topErrors.length === 0 ? (
             <p className="mt-3 text-xs text-slate-500">

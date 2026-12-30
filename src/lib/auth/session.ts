@@ -31,7 +31,7 @@ function getSessionSecret(): string {
   if (process.env.NODE_ENV === 'production') {
     throw new Error('SESSION_SECRET must be set (>= 16 chars) in production.');
   }
-  return 'dev-only-bac-maths-apmep-session-secret-key';
+  return 'dev-only-bac-maths-generic-session-secret-key';
 }
 
 function sign(encodedPayload: string): string {

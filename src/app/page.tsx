@@ -9,7 +9,7 @@ export default function HomePage() {
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-6 py-14">
       <div className="space-y-4 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-semibold text-indigo-700">
-          Spécialité Mathématiques · Terminale Générale · 100 % Annales APMEP
+          Spécialité Mathématiques · Terminale Générale · 100 % Annales officielles
         </span>
         <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
           Coach Bac Maths
@@ -53,7 +53,7 @@ export default function HomePage() {
           </h2>
           <p className="mt-2 text-sm text-slate-600">
             Matrice thermique Élèves × Archétypes, top erreurs de la classe, revue et retouche des
-            copies photo/texte, devoirs ciblés, éditeur de grilles et Studio d’import `.tex` APMEP.
+            copies photo/texte, devoirs ciblés, éditeur de grilles et Studio d’import `.tex` Annales.
           </p>
           <div className="mt-5 text-sm font-semibold text-slate-900">
             Ouvrir le tableau de bord prof →
@@ -66,7 +66,7 @@ export default function HomePage() {
           <BookOpenCheck className="h-5 w-5 text-indigo-600" />
           <div className="mt-2 font-semibold text-slate-900">28 archétypes du Bac</div>
           <p className="mt-1 text-xs text-slate-600">
-            Chaque question APMEP est évaluée sur sa grille rédactionnelle exacte (critères bloquants inclus).
+            Chaque question Annales est évaluée sur sa grille rédactionnelle exacte (critères bloquants inclus).
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
@@ -78,9 +78,9 @@ export default function HomePage() {
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <ShieldCheck className="h-5 w-5 text-indigo-600" />
-          <div className="mt-2 font-semibold text-slate-900">RGPD Lycée & APMEP</div>
+          <div className="mt-2 font-semibold text-slate-900">RGPD Lycée & Annales</div>
           <p className="mt-1 text-xs text-slate-600">
-            Zéro email élève, usage pédagogique non commercial citant systématiquement l’APMEP.
+            Zéro email élève, usage pédagogique non commercial citant systématiquement les Annales.
           </p>
         </div>
       </div>

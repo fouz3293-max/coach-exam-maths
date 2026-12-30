@@ -64,8 +64,8 @@ export interface Exercise {
   readonly theme: ThemeId;
   readonly totalPoints: number;
   readonly recommendedMinutes: number;
-  readonly apmepSourceLabel: string;
-  readonly apmepUrl: string;
+  readonly genericSourceLabel: string;
+  readonly genericUrl: string;
   readonly context: string;
   readonly figureUrls?: readonly string[];
   readonly units: readonly ExerciseUnit[];
@@ -265,3 +265,79 @@ export interface StudentStats {
   readonly weeklySessions: number;
   readonly totalGradedAttempts: number;
 }
+
+export type JepCategory =
+  | 'cours_non_su'
+  | 'erreur_calcul'
+  | 'redaction_theoreme'
+  | 'lecture_enonce'
+  | 'methode_inadaptee'
+  | 'gestion_temps';
+
+export const JEP_CATEGORIES: Record<
+  JepCategory,
+  { label: string; defaultAction: string; icon: string }
+> = {
+  cours_non_su: {
+    label: 'Cours non su / Formule oubliée',
+    defaultAction: 'Apprendre et réciter la définition/propriété du cours par écrit avant de refaire.',
+    icon: 'BookOpen',
+  },
+  erreur_calcul: {
+    label: 'Erreur de calcul / signe',
+    defaultAction: 'Poser les étapes intermédiaires au brouillon et vérifier la cohérence des signes.',
+    icon: 'Calculator',
+  },
+  redaction_theoreme: {
+    label: 'Rédaction du théorème incomplète (hypothèses manquantes)',
+    defaultAction: 'Écrire la checklist obligatoire du théorème (ex: continue, strictement monotone...).',
+    icon: 'CheckSquare',
+  },
+  lecture_enonce: {
+    label: 'Mauvaise lecture de l’énoncé',
+    defaultAction: 'Surligner les données clés (valeurs, intervalles, sens de variation) dès la 1ère lecture.',
+    icon: 'Eye',
+  },
+  methode_inadaptee: {
+    label: 'Méthode inadaptée ou hésitation',
+    defaultAction: 'Mémoriser le schéma de résolution propre à cet archétype du Bac.',
+    icon: 'Compass',
+  },
+  gestion_temps: {
+    label: 'Gestion du temps / Rendu incomplet',
+    defaultAction: 'Chronométrer à 12-15 minutes par exercice et passer si je bloque plus de 4 minutes.',
+    icon: 'Clock',
+  },
+};
+
+export interface JepEntry {
+  readonly id: string;
+  readonly studentId: string;
+  readonly date: string;
+  readonly exerciseId?: string;
+  readonly unitId?: string;
+  readonly unitLabel?: string;
+  readonly archetypeId?: string;
+  readonly category: JepCategory;
+  readonly errorDescription: string;
+  readonly actionPlan: string;
+  readonly resolved: boolean;
+  readonly resolvedAt?: string;
+  readonly createdAt: string;
+}
+
+export interface BadgeDefinition {
+  readonly id: string;
+  readonly title: string;
+  readonly description: string;
+  readonly icon: string;
+  readonly category: 'rigueur' | 'progression' | 'vitesse' | 'perseverance';
+  readonly requirement: string;
+}
+
+export interface StudentBadge {
+  readonly badgeId: string;
+  readonly unlockedAt: string;
+  readonly progressPercent: number;
+}
+

@@ -2,6 +2,11 @@
 
 import React, { useMemo } from 'react';
 import katex from 'katex';
+import {
+  VARIATION_TABLE_START,
+  extractVariationTableBlocks,
+} from '@/lib/math/variation-table';
+import { VariationTableView } from './VariationTableView';
 
 interface MathTextProps {
   readonly content: string;
@@ -92,7 +97,7 @@ function renderStyledProse(text: string): React.ReactNode {
   });
 }
 
-export function MathText({ content, className, inline = false }: MathTextProps) {
+function MathProseTokens({ content }: { readonly content: string }) {
   const renderedParts = useMemo(() => {
     const tokens = tokenizeMath(content);
     return tokens.map((token, idx) => {
@@ -112,35 +117,66 @@ export function MathText({ content, className, inline = false }: MathTextProps) 
     });
   }, [content]);
 
-  const inner = renderedParts.map((part) => {
-    if (part.type === 'text') {
-      return (
-        <React.Fragment key={part.key}>
-          {renderStyledProse(part.value)}
-        </React.Fragment>
-      );
+  return (
+    <>
+      {renderedParts.map((part) => {
+        if (part.type === 'text') {
+          return (
+            <React.Fragment key={part.key}>
+              {renderStyledProse(part.value)}
+            </React.Fragment>
+          );
+        }
+        if (part.type === 'display') {
+          return (
+            <span
+              key={part.key}
+              className="my-2 block overflow-x-auto"
+              dangerouslySetInnerHTML={{ __html: part.value }}
+            />
+          );
+        }
+        return (
+          <span key={part.key} dangerouslySetInnerHTML={{ __html: part.value }} />
+        );
+      })}
+    </>
+  );
+}
+
+export function MathText({ content, className, inline = false }: MathTextProps) {
+  const segments = useMemo(() => {
+    if (inline || !content.includes(VARIATION_TABLE_START)) {
+      return null;
     }
-    if (part.type === 'display') {
-      return (
-        <span
-          key={part.key}
-          className="my-2 block overflow-x-auto"
-          dangerouslySetInnerHTML={{ __html: part.value }}
-        />
-      );
-    }
-    return (
-      <span key={part.key} dangerouslySetInnerHTML={{ __html: part.value }} />
-    );
-  });
+    return extractVariationTableBlocks(content);
+  }, [content, inline]);
 
   if (inline) {
-    return <span className={className}>{inner}</span>;
+    return (
+      <span className={className}>
+        <MathProseTokens content={content} />
+      </span>
+    );
+  }
+
+  if (segments) {
+    return (
+      <div className={`whitespace-pre-wrap leading-relaxed ${className ?? ''}`}>
+        {segments.map((seg, idx) =>
+          seg.type === 'variation-table' ? (
+            <VariationTableView key={idx} spec={seg.spec} />
+          ) : (
+            <MathProseTokens key={idx} content={seg.value} />
+          ),
+        )}
+      </div>
+    );
   }
 
   return (
     <div className={`whitespace-pre-wrap leading-relaxed ${className ?? ''}`}>
-      {inner}
+      <MathProseTokens content={content} />
     </div>
   );
 }

@@ -47,6 +47,7 @@ export const DEFAULT_ARCHETYPES: readonly Archetype[] = [
       { code: 'REC_NO_INIT', label: "Absence d'initialisation", reminder: 'Vérifie toujours le premier rang avant de lancer l’hérédité.' },
       { code: 'REC_QUANTIF_ALL_N', label: 'Quantification incorrecte de HR', reminder: 'Fixe un entier k donné : « Supposons P(k) vraie pour un entier k ≥ 0 fixé ».' },
       { code: 'INEQ_SIGN_ERROR', label: "Erreur de sens d'inégalité lors d'une opération", reminder: 'Multiplier ou diviser par un négatif (ou passer à l’inverse) change le sens de l’inégalité.' },
+      { code: 'REC_NO_CONCLUSION', label: 'Conclusion de récurrence manquante', reminder: 'Termine toujours par « Par principe de récurrence, pour tout n ∈ ℕ, ... ».' },
     ],
   },
   {

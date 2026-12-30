@@ -1,0 +1,37 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage[french]{babel}
+
+\begin{document}
+
+\textbf{\textsc{Exercice 2}} \quad (5 points) \quad \textbf{Antilles-Guyane, juin 2024}
+
+Une entreprise fabrique des composants électroniques de haute précision.
+Une étude montre que $5\,\%$ des composants présentent un défaut de fabrication.
+Un test de contrôle est mis en place avec les caractéristiques suivantes :
+\begin{itemize}
+    \item Si le composant a un défaut, le test est positif avec une probabilité de $0{,}98$.
+    \item Si le composant n'a pas de défaut, le test est négatif avec une probabilité de $0{,}97$.
+\end{itemize}
+
+On prélève au hasard un composant. On note :
+\begin{itemize}
+    \item $D$ l'événement : « le composant présente un défaut » ;
+    \item $T$ l'événement : « le test est positif ».
+\end{itemize}
+
+\textbf{Partie A : Arbre et probabilités conditionnelles}
+1. Représenter la situation à l'aide d'un arbre de probabilités pondéré.
+2. Démontrer que la probabilité que le test soit positif est égale à $0{,}0775$.
+3. Le test est positif. Calculer la probabilité que le composant présente effectivement un défaut. Arrondir au millième.
+
+\textbf{Partie B : Loi binomiale et taille d'échantillon}
+On prélève un lot de $n$ composants de manière indépendante. La probabilité qu'un composant soit défectueux est $p = 0{,}05$.
+On note $X$ la variable aléatoire donnant le nombre de composants défectueux dans le lot.
+1. Justifier que $X$ suit une loi binomiale dont on précisera les paramètres.
+2. Pour $n = 20$, calculer la probabilité d'avoir au moins un composant défectueux. Arrondir au millième.
+3. Déterminer le plus petit entier naturel $n$ tel que la probabilité d'obtenir au moins un composant défectueux soit supérieure ou égale à $0{,}99$.
+
+\end{document}

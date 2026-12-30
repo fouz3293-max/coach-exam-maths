@@ -1,0 +1,55 @@
+{
+  "slug": "cours-recurrence-methode",
+  "totalDurationSec": 256.91,
+  "chapters": [
+    {
+      "sceneId": "s01_intro",
+      "stepBadge": "1",
+      "title": "1. Intérêt de la formule explicite",
+      "startSec": 0.0,
+      "durationSec": 39.75
+    },
+    {
+      "sceneId": "s03_nommer_pn",
+      "stepBadge": "2",
+      "title": "2. Nommer P(n) & les 3 étapes",
+      "startSec": 39.75,
+      "durationSec": 21.63
+    },
+    {
+      "sceneId": "s04_init_brouillon",
+      "stepBadge": "3",
+      "title": "3. Étape 1 : Initialisation",
+      "startSec": 61.38,
+      "durationSec": 34.35
+    },
+    {
+      "sceneId": "s06_heredite_astuce",
+      "stepBadge": "4",
+      "title": "4. Étape 2 : Astuce P(n) et P(n+1)",
+      "startSec": 95.73,
+      "durationSec": 50.66
+    },
+    {
+      "sceneId": "s09_calcul_ajout",
+      "stepBadge": "5",
+      "title": "5. Étape 2 : Démonstration algébrique",
+      "startSec": 146.39,
+      "durationSec": 58.88
+    },
+    {
+      "sceneId": "s12_schema_cascade",
+      "stepBadge": "6",
+      "title": "6. Le principe de récurrence",
+      "startSec": 205.27,
+      "durationSec": 19.91
+    },
+    {
+      "sceneId": "s13_conclusion",
+      "stepBadge": "7",
+      "title": "7. Étape 3 : Conclusion & Réflexes Bac",
+      "startSec": 225.18,
+      "durationSec": 31.73
+    }
+  ]
+}

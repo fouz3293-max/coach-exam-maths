@@ -1,20 +1,25 @@
 import type { Exercise } from '@/domain/types';
+import { ANNALES_2021 } from './annales-2021';
+import { ANNALES_2022 } from './annales-2022';
 import { ANNALES_2023 } from './annales-2023';
 import { ANNALES_2024 } from './annales-2024';
 import { ANNALES_2025 } from './annales-2025';
 import { ANNALES_2026 } from './annales-2026';
+import { ANNALES_SUPPLEMENTAIRES } from './annales-supplementaires';
+import { ANNALES_SUPPLEMENTAIRES_2 } from './annales-supplementaires-2';
+import { ANNALES_ANNEXES_BAC } from './annales-annexes-bac';
 
 const CREATED = '2026-12-27T12:00:00.000Z';
 
 /**
- * Banque vérifiée d'annales Terminale Générale Spécialité Maths (APMEP, 2023-2026).
+ * Banque vérifiée d'annales Terminale Générale Spécialité Maths (Annales, 2023-2026).
  * Découpée en unités par question pour exposer la redondance des 28 archétypes du Bac
  * sur plusieurs sessions et centres d'examen (au moins 3 occurrences par archétype).
  */
 const CORE_EXERCISES: readonly Exercise[] = [
   // ================= 1. SUITES — Métropole 2024 Jour 1 (Auxiliaire géométrique + Récurrence Type 1 + Seuil) =================
   {
-    id: 'apmep-2024-metropole-j1-ex2',
+    id: 'generic-2024-metropole-j1-ex2',
     title: 'Métropole 2024 (Jour 1) — Exercice 2 : Suite arithmético-géométrique et modèle de population',
     year: 2024,
     center: 'Métropole',
@@ -23,14 +28,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, juin 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Métropole, juin 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On modélise l'évolution du nombre d'abonnés (en milliers) d'une plateforme culturelle par la suite $(u_n)$ définie par $u_0 = 2$ et, pour tout entier naturel $n$, $u_{n+1} = 0,8\\,u_n + 1,2$.",
     units: [
       {
-        id: 'apmep-2024-metropole-j1-ex2-u1',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
+        id: 'generic-2024-metropole-j1-ex2-u1',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
         orderIndex: 0,
         label: 'Questions 1a–1c (Suite auxiliaire géométrique → forme explicite → limite)',
         prompt:
@@ -47,8 +52,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "1.a) Pour tout $n \\in \\mathbb{N}$, $v_{n+1} = u_{n+1} - 6 = 0,8\\,u_n + 1,2 - 6 = 0,8\\,u_n - 4,8 = 0,8(u_n - 6) = 0,8\\,v_n$. Ainsi $(v_n)$ est géométrique de raison $q = 0,8$ et de premier terme $v_0 = u_0 - 6 = -4$.\n1.b) Pour tout $n \\in \\mathbb{N}$, $v_n = -4 \\times 0,8^n$, donc $u_n = 6 - 4 \\times 0,8^n$.\n1.c) Comme $-1 < 0,8 < 1$, $\\lim_{n \\to +\\infty} 0,8^n = 0$, d'où $\\lim_{n \\to +\\infty} u_n = 6$ (le nombre d'abonnés tend vers $6\\,000$).",
       },
       {
-        id: 'apmep-2024-metropole-j1-ex2-u2',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
+        id: 'generic-2024-metropole-j1-ex2-u2',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
         orderIndex: 1,
         label: 'Question 2 (Récurrence Type 1 — Égalité sur la somme)',
         prompt:
@@ -65,8 +70,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Soit $P(n)$ la propriété : « $S_n = 20(1 - 0,8^{n+1})$ ».\n• Initialisation ($n=0$) : $S_0 = 6 - u_0 = 4$ et $20(1 - 0,8^1) = 20 \\times 0,2 = 4$. Donc $P(0)$ est vraie.\n• Hérédité : Soit $k \\in \\mathbb{N}$ fixé tel que $P(k)$ soit vraie. Alors $S_{k+1} = S_k + 4 \\times 0,8^{k+1} = 20 - 20 \\times 0,8^{k+1} + 4 \\times 0,8^{k+1} = 20 - 16 \\times 0,8^{k+1} = 20 - 20 \\times 0,8 \\times 0,8^{k+1} = 20(1 - 0,8^{k+2})$, donc $P(k+1)$ est vraie.\n• Conclusion : Par principe de récurrence, $P(n)$ est vraie pour tout $n \\in \\mathbb{N}$.",
       },
       {
-        id: 'apmep-2024-metropole-j1-ex2-u3',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
+        id: 'generic-2024-metropole-j1-ex2-u3',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
         orderIndex: 2,
         label: 'Question 3 (Recherche de seuil avec ln)',
         prompt:
@@ -89,7 +94,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 2. SUITES — Centres étrangers 2024 Jour 1 (Récurrence Type 3 via f + Convergence monotone) =================
   {
-    id: 'apmep-2024-centres-etrangers-j1-ex1',
+    id: 'generic-2024-centres-etrangers-j1-ex1',
     title: 'Centres étrangers 2024 (Jour 1) — Exercice 1 : Suite récurrente u_{n+1} = f(u_n)',
     year: 2024,
     center: 'Centres étrangers',
@@ -98,14 +103,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Centres étrangers, juin 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Centres étrangers, juin 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On considère la fonction $f$ définie sur $[0\\,;\\,+\\infty[$ par $f(x) = \\frac{4x + 3}{x + 2}$ et la suite $(u_n)$ définie par $u_0 = 1$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = f(u_n)$. On admet que $f$ est strictement croissante sur $[0\\,;\\,+\\infty[$ et continue sur cet intervalle.",
     units: [
       {
-        id: 'apmep-2024-ce-j1-ex1-u1',
-        exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
+        id: 'generic-2024-ce-j1-ex1-u1',
+        exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
         orderIndex: 0,
         label: 'Question 1 (Récurrence Type 3 — Encadrement et monotonie via la fonction f)',
         prompt:
@@ -122,8 +127,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Soit $P(n)$ la propriété : « $1 \\leqslant u_n \\leqslant u_{n+1} \\leqslant 3$ ».\n• Initialisation ($n=0$) : $u_0 = 1$ et $u_1 = f(1) = \\frac{7}{3} \\approx 2,33$, donc $1 \\leqslant 1 \\leqslant \\frac{7}{3} \\leqslant 3$ : $P(0)$ est vraie.\n• Hérédité : Soit $k \\in \\mathbb{N}$ fixé tel que $P(k)$ soit vraie : $1 \\leqslant u_k \\leqslant u_{k+1} \\leqslant 3$. Comme $f$ est croissante sur $[1\\,;\\,3]$, on a $f(1) \\leqslant f(u_k) \\leqslant f(u_{k+1}) \\leqslant f(3)$, soit $\\frac{7}{3} \\leqslant u_{k+1} \\leqslant u_{k+2} \\leqslant 3$. Comme $1 \\leqslant \\frac{7}{3}$, on obtient $1 \\leqslant u_{k+1} \\leqslant u_{k+2} \\leqslant 3$, donc $P(k+1)$ est vraie.\n• Conclusion : Par principe de récurrence, pour tout $n \\in \\mathbb{N}$, $1 \\leqslant u_n \\leqslant u_{n+1} \\leqslant 3$.",
       },
       {
-        id: 'apmep-2024-ce-j1-ex1-u2',
-        exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
+        id: 'generic-2024-ce-j1-ex1-u2',
+        exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
         orderIndex: 1,
         label: 'Question 2 (Convergence monotone et équation point fixe)',
         prompt:
@@ -146,7 +151,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 3. SUITES — Amérique du Nord 2024 Jour 1 (Récurrence Type 2 + Auxiliaire géométrique) =================
   {
-    id: 'apmep-2024-amerique-nord-j1-ex3',
+    id: 'generic-2024-amerique-nord-j1-ex3',
     title: 'Amérique du Nord 2024 (Jour 1) — Exercice 3 : Encadrement par récurrence et suite auxiliaire',
     year: 2024,
     center: 'Amérique du Nord',
@@ -155,14 +160,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Amérique du Nord, mai 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Amérique du Nord, mai 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On considère la suite $(u_n)$ définie par $u_0 = 5$ et, pour tout entier naturel $n$, $u_{n+1} = \\frac{1}{2}u_n + 2$.",
     units: [
       {
-        id: 'apmep-2024-an-j1-ex3-u1',
-        exerciseId: 'apmep-2024-amerique-nord-j1-ex3',
+        id: 'generic-2024-an-j1-ex3-u1',
+        exerciseId: 'generic-2024-amerique-nord-j1-ex3',
         orderIndex: 0,
         label: 'Question 1 (Récurrence Type 2 — Inégalité directement depuis la relation de récurrence)',
         prompt:
@@ -179,8 +184,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Soit $P(n)$ la propriété : « $u_n \\geqslant 4$ ».\n• Initialisation ($n=0$) : $u_0 = 5 \\geqslant 4$, donc $P(0)$ est vraie.\n• Hérédité : Soit $k \\in \\mathbb{N}$ fixé tel que $u_k \\geqslant 4$. En multipliant par $\\frac{1}{2} > 0$ puis en ajoutant $2$, on obtient $\\frac{1}{2}u_k + 2 \\geqslant 2 + 2 = 4$, soit $u_{k+1} \\geqslant 4$. Donc $P(k+1)$ est vraie.\n• Conclusion : Par principe de récurrence, pour tout $n \\in \\mathbb{N}$, $u_n \\geqslant 4$.",
       },
       {
-        id: 'apmep-2024-an-j1-ex3-u2',
-        exerciseId: 'apmep-2024-amerique-nord-j1-ex3',
+        id: 'generic-2024-an-j1-ex3-u2',
+        exerciseId: 'generic-2024-amerique-nord-j1-ex3',
         orderIndex: 1,
         label: 'Questions 2a–2c (Suite auxiliaire géométrique → expression → limite)',
         prompt:
@@ -197,8 +202,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "2.a) Pour tout $n \\in \\mathbb{N}$, $v_{n+1} = u_{n+1} - 4 = \\frac{1}{2}u_n + 2 - 4 = \\frac{1}{2}(u_n - 4) = \\frac{1}{2}v_n$. Ainsi $(v_n)$ est géométrique de raison $q = \\frac{1}{2}$ et de premier terme $v_0 = 5 - 4 = 1$.\n2.b) Pour tout $n \\in \\mathbb{N}$, $v_n = \\left(\\frac{1}{2}\\right)^n$, donc $u_n = 4 + \\left(\\frac{1}{2}\\right)^n$.\n2.c) Comme $-1 < \\frac{1}{2} < 1$, $\\lim_{n \\to +\\infty} \\left(\\frac{1}{2}\\right)^n = 0$, d'où $\\lim_{n \\to +\\infty} u_n = 4$.",
       },
       {
-        id: 'apmep-2024-an-j1-ex3-u3',
-        exerciseId: 'apmep-2024-amerique-nord-j1-ex3',
+        id: 'generic-2024-an-j1-ex3-u3',
+        exerciseId: 'generic-2024-amerique-nord-j1-ex3',
         orderIndex: 2,
         label: 'Question 3 (Comparaison / Théorème des gendarmes)',
         prompt:
@@ -221,7 +226,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 4. SUITES — Polynésie 2023 Jour 1 (Récurrence Type 1 + Type 2 + Type 3) =================
   {
-    id: 'apmep-2023-polynesie-j1-ex2',
+    id: 'generic-2023-polynesie-j1-ex2',
     title: 'Polynésie 2023 (Jour 1) — Exercice 2 : Les trois types de récurrence sur une suite récurrente',
     year: 2023,
     center: 'Polynésie',
@@ -230,14 +235,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Polynésie, mars 2023, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Polynésie, mars 2023, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On considère la suite $(u_n)$ définie par $u_0 = 0$ et, pour tout entier naturel $n$, $u_{n+1} = \\frac{1}{2 - u_n}$. On note $g$ la fonction définie sur $]-\\infty\\,;\\,2[$ par $g(x) = \\frac{1}{2 - x}$, strictement croissante sur $[0\\,;\\,1]$.",
     units: [
       {
-        id: 'apmep-2023-poly-j1-ex2-u1',
-        exerciseId: 'apmep-2023-polynesie-j1-ex2',
+        id: 'generic-2023-poly-j1-ex2-u1',
+        exerciseId: 'generic-2023-polynesie-j1-ex2',
         orderIndex: 0,
         label: 'Question 1 (Récurrence Type 3 — Encadrement via la fonction g)',
         prompt:
@@ -254,8 +259,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Soit $P(n)$ : « $0 \\leqslant u_n \\leqslant u_{n+1} < 1$ ».\n• Initialisation ($n=0$) : $u_0 = 0$ et $u_1 = \\frac{1}{2}$, donc $0 \\leqslant 0 \\leqslant \\frac{1}{2} < 1$ : $P(0)$ est vraie.\n• Hérédité : Soit $k \\in \\mathbb{N}$ fixé tel que $0 \\leqslant u_k \\leqslant u_{k+1} < 1$. Comme $g$ est strictement croissante sur $[0\\,;\\,1]$, $g(0) \\leqslant g(u_k) \\leqslant g(u_{k+1}) < g(1)$, c'est-à-dire $\\frac{1}{2} \\leqslant u_{k+1} \\leqslant u_{k+2} < 1$, d'où $0 \\leqslant u_{k+1} \\leqslant u_{k+2} < 1$.\n• Conclusion : Par récurrence, $P(n)$ est vraie pour tout $n \\in \\mathbb{N}$.",
       },
       {
-        id: 'apmep-2023-poly-j1-ex2-u2',
-        exerciseId: 'apmep-2023-polynesie-j1-ex2',
+        id: 'generic-2023-poly-j1-ex2-u2',
+        exerciseId: 'generic-2023-polynesie-j1-ex2',
         orderIndex: 1,
         label: 'Question 2 (Récurrence Type 1 — Formule explicite u_n = n/(n+1))',
         prompt:
@@ -272,8 +277,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Soit $Q(n)$ : « $u_n = \\frac{n}{n+1}$ ».\n• Initialisation ($n=0$) : $u_0 = 0$ et $\\frac{0}{0+1} = 0$, donc $Q(0)$ est vraie.\n• Hérédité : Soit $k \\in \\mathbb{N}$ fixé tel que $u_k = \\frac{k}{k+1}$. Alors $2 - u_k = \\frac{2(k+1) - k}{k+1} = \\frac{k+2}{k+1}$, d'où $u_{k+1} = \\frac{1}{2 - u_k} = \\frac{k+1}{k+2}$, donc $Q(k+1)$ est vraie.\n• Conclusion : Par principe de récurrence, pour tout $n \\in \\mathbb{N}$, $u_n = \\frac{n}{n+1}$.",
       },
       {
-        id: 'apmep-2023-poly-j1-ex2-u3',
-        exerciseId: 'apmep-2023-polynesie-j1-ex2',
+        id: 'generic-2023-poly-j1-ex2-u3',
+        exerciseId: 'generic-2023-polynesie-j1-ex2',
         orderIndex: 2,
         label: 'Question 3 (Récurrence Type 2 — Inégalité sans passer par une fonction)',
         prompt:
@@ -296,7 +301,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 5. ANALYSE — Métropole 2024 Jour 2 (Variations, TVI, Convexité, Tangente) =================
   {
-    id: 'apmep-2024-metropole-j2-ex1',
+    id: 'generic-2024-metropole-j2-ex1',
     title: 'Métropole 2024 (Jour 2) — Exercice 1 : Étude de fonction exponentielle, TVI et convexité',
     year: 2024,
     center: 'Métropole',
@@ -305,14 +310,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'analyse',
     totalPoints: 6,
     recommendedMinutes: 55,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, juin 2024, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Métropole, juin 2024, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Soit $f$ la fonction définie sur $\\mathbb{R}$ par $f(x) = (x + 1)\\text{e}^{-x}$. On note $\\mathcal{C}_f$ sa courbe représentative dans un repère orthonormé.",
     units: [
       {
-        id: 'apmep-2024-met-j2-ex1-u1',
-        exerciseId: 'apmep-2024-metropole-j2-ex1',
+        id: 'generic-2024-met-j2-ex1-u1',
+        exerciseId: 'generic-2024-metropole-j2-ex1',
         orderIndex: 0,
         label: 'Question 1 (Limites, dérivée et variations)',
         prompt:
@@ -329,8 +334,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "• En $-\\infty$ : $\\lim (x+1) = -\\infty$ et $\\lim \\text{e}^{-x} = +\\infty$, donc $\\lim_{x\\to-\\infty} f(x) = -\\infty$.\n• En $+\\infty$ : $f(x) = \\frac{x}{\\text{e}^x} + \\text{e}^{-x} \\to 0$ par croissances comparées.\n• Dérivée : $f'(x) = 1\\cdot\\text{e}^{-x} + (x+1)(-\\text{e}^{-x}) = -x\\text{e}^{-x}$. Comme $\\text{e}^{-x} > 0$, $f'(x)$ est du signe de $-x$ : $f$ est strictement croissante sur $]-\\infty\\,;\\,0]$ (maximum $f(0)=1$) et strictement décroissante sur $[0\\,;\\,+\\infty[$.",
       },
       {
-        id: 'apmep-2024-met-j2-ex1-u2',
-        exerciseId: 'apmep-2024-metropole-j2-ex1',
+        id: 'generic-2024-met-j2-ex1-u2',
+        exerciseId: 'generic-2024-metropole-j2-ex1',
         orderIndex: 1,
         label: 'Question 2 (TVI — Existence, unicité et encadrement)',
         prompt:
@@ -347,8 +352,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Sur $[0\\,;\\,+\\infty[$, $f$ est continue (car dérivable) et strictement décroissante. De plus $f(0) = 1$, $\\lim_{x\\to+\\infty} f(x) = 0$, et $0,5 \\in ]0\\,;\\,1]$. D'après le corollaire du théorème des valeurs intermédiaires, l'équation $f(x)=0,5$ admet une unique solution $\\alpha \\in [0\\,;\\,+\\infty[$.\nComme $f(1,6) \\approx 0,525 > 0,5$ et $f(1,7) \\approx 0,493 < 0,5$, on conclut $1,6 < \\alpha < 1,7$.",
       },
       {
-        id: 'apmep-2024-met-j2-ex1-u3',
-        exerciseId: 'apmep-2024-metropole-j2-ex1',
+        id: 'generic-2024-met-j2-ex1-u3',
+        exerciseId: 'generic-2024-metropole-j2-ex1',
         orderIndex: 2,
         label: 'Question 3 (Convexité et point d’inflexion)',
         prompt:
@@ -365,8 +370,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Pour tout $x \\in \\mathbb{R}$, $f''(x) = -\\text{e}^{-x} + x\\text{e}^{-x} = (x - 1)\\text{e}^{-x}$. Comme $\\text{e}^{-x} > 0$, $f''(x)$ est du signe de $x - 1$.\nDonc $f$ est concave sur $]-\\infty\\,;\\,1]$ et convexe sur $[1\\,;\\,+\\infty[$.\n$f''$ s'annule en changeant de signe en $x = 1$, donc $\\mathcal{C}_f$ admet un unique point d'inflexion de coordonnées $(1\\,;\\,f(1)) = (1\\,;\\,2\\text{e}^{-1})$.",
       },
       {
-        id: 'apmep-2024-met-j2-ex1-u4',
-        exerciseId: 'apmep-2024-metropole-j2-ex1',
+        id: 'generic-2024-met-j2-ex1-u4',
+        exerciseId: 'generic-2024-metropole-j2-ex1',
         orderIndex: 3,
         label: 'Question 4 (Équation de tangente et position relative)',
         prompt:
@@ -389,7 +394,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 6. ANALYSE — Asie 2024 Jour 1 (Équa diff, Primitives/Intégrales, IPP, Suites d'intégrales) =================
   {
-    id: 'apmep-2024-asie-j1-ex2',
+    id: 'generic-2024-asie-j1-ex2',
     title: 'Asie 2024 (Jour 1) — Exercice 2 : Équation différentielle, intégration par parties et suite d’intégrales',
     year: 2024,
     center: 'Asie',
@@ -398,14 +403,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'analyse',
     totalPoints: 5,
     recommendedMinutes: 50,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Asie, juin 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, juin 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On considère l'équation différentielle $(E) : y' + 2y = 4$ et, pour tout entier naturel $n$, l'intégrale $I_n = \\int_0^1 x^n \\text{e}^{-x}\\,\\text{d}x$.",
     units: [
       {
-        id: 'apmep-2024-asie-j1-ex2-u1',
-        exerciseId: 'apmep-2024-asie-j1-ex2',
+        id: 'generic-2024-asie-j1-ex2-u1',
+        exerciseId: 'generic-2024-asie-j1-ex2',
         orderIndex: 0,
         label: 'Question 1 (Équation différentielle avec condition initiale)',
         prompt:
@@ -422,8 +427,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Les solutions de $y' = -2y + 4$ sur $\\mathbb{R}$ sont les fonctions $y(x) = C\\text{e}^{-2x} - \\frac{4}{-2} = C\\text{e}^{-2x} + 2$ ($C \\in \\mathbb{R}$).\nLa condition $h(0) = 5$ donne $C + 2 = 5 \\iff C = 3$, donc $h(x) = 3\\text{e}^{-2x} + 2$.",
       },
       {
-        id: 'apmep-2024-asie-j1-ex2-u2',
-        exerciseId: 'apmep-2024-asie-j1-ex2',
+        id: 'generic-2024-asie-j1-ex2-u2',
+        exerciseId: 'generic-2024-asie-j1-ex2',
         orderIndex: 1,
         label: 'Question 2 (Intégration par parties)',
         prompt:
@@ -440,8 +445,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "On pose $u(x) = x$ et $v'(x) = \\text{e}^{-x}$, dérivables à dérivées continues sur $[0\\,;\\,1]$, avec $u'(x)=1$ et $v(x)=-\\text{e}^{-x}$.\nPar intégration par parties : $I_1 = \\left[-x\\text{e}^{-x}\\right]_0^1 + \\int_0^1 \\text{e}^{-x}\\,\\text{d}x = -\\text{e}^{-1} + \\left[-\\text{e}^{-x}\\right]_0^1 = -\\text{e}^{-1} + (-\\text{e}^{-1} + 1) = 1 - 2\\text{e}^{-1}$.",
       },
       {
-        id: 'apmep-2024-asie-j1-ex2-u3',
-        exerciseId: 'apmep-2024-asie-j1-ex2',
+        id: 'generic-2024-asie-j1-ex2-u3',
+        exerciseId: 'generic-2024-asie-j1-ex2',
         orderIndex: 2,
         label: 'Question 3 (Suite d’intégrales — Encadrement et limite)',
         prompt:
@@ -465,7 +470,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 7. PROBABILITÉS — Métropole 2024 Jour 1 Ex 1 (Arbre, Bayes, Binomiale, Seuil ln) =================
   {
-    id: 'apmep-2024-metropole-j1-ex1',
+    id: 'generic-2024-metropole-j1-ex1',
     title: 'Métropole 2024 (Jour 1) — Exercice 1 : Probabilités conditionnelles, Bayes et loi binomiale',
     year: 2024,
     center: 'Métropole',
@@ -474,14 +479,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'probabilites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, juin 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Métropole, juin 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Dans un lycée, $60\\,\\%$ des élèves choisissent l'option sport ($S$). Parmi ceux qui choisissent sport, $80\\,\\%$ réussissent un test d'endurance ($R$). Parmi ceux qui ne choisissent pas sport, $35\\,\\%$ réussissent ce test.",
     units: [
       {
-        id: 'apmep-2024-met-j1-ex1-u1',
-        exerciseId: 'apmep-2024-metropole-j1-ex1',
+        id: 'generic-2024-met-j1-ex1-u1',
+        exerciseId: 'generic-2024-metropole-j1-ex1',
         orderIndex: 0,
         label: 'Question 1 (Arbre pondéré & formule des probabilités totales)',
         prompt:
@@ -498,8 +503,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "$P(S \\cap R) = P(S) \\times P_S(R) = 0,6 \\times 0,8 = 0,48$.\nLes événements $S$ et $\\overline{S}$ forment une partition de l'univers. D'après la formule des probabilités totales : $P(R) = P(S \\cap R) + P(\\overline{S} \\cap R) = 0,48 + 0,4 \\times 0,35 = 0,48 + 0,14 = 0,62$.",
       },
       {
-        id: 'apmep-2024-met-j1-ex1-u2',
-        exerciseId: 'apmep-2024-metropole-j1-ex1',
+        id: 'generic-2024-met-j1-ex1-u2',
+        exerciseId: 'generic-2024-metropole-j1-ex1',
         orderIndex: 1,
         label: 'Question 2 (Formule de Bayes)',
         prompt:
@@ -516,8 +521,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "On cherche $P_R(S) = \\frac{P(S \\cap R)}{P(R)} = \\frac{0,48}{0,62} = \\frac{24}{31} \\approx 0,774$.",
       },
       {
-        id: 'apmep-2024-met-j1-ex1-u3',
-        exerciseId: 'apmep-2024-metropole-j1-ex1',
+        id: 'generic-2024-met-j1-ex1-u3',
+        exerciseId: 'generic-2024-metropole-j1-ex1',
         orderIndex: 2,
         label: 'Question 3 (Loi binomiale — Justification et calculs)',
         prompt:
@@ -534,8 +539,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "On répète $20$ fois de manière identique et indépendante une épreuve de Bernoulli de succès « réussir le test » de probabilité $p = 0,62$. $X$ compte le nombre de succès donc $X \\sim \\mathcal{B}(20\\,;\\,0,62)$.\n$E(X) = 20 \\times 0,62 = 12,4$.\n$P(X \\geqslant 1) = 1 - P(X = 0) = 1 - 0,38^{20} \\approx 1,0000$.",
       },
       {
-        id: 'apmep-2024-met-j1-ex1-u4',
-        exerciseId: 'apmep-2024-metropole-j1-ex1',
+        id: 'generic-2024-met-j1-ex1-u4',
+        exerciseId: 'generic-2024-metropole-j1-ex1',
         orderIndex: 3,
         label: 'Question 4 (Seuil sur loi binomiale avec ln)',
         prompt:
@@ -558,7 +563,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 8. PROBABILITÉS — Centres étrangers 2025 Jour 1 (Bienaymé-Tchebychev + Dénombrement) =================
   {
-    id: 'apmep-2025-centres-etrangers-j1-ex3',
+    id: 'generic-2025-centres-etrangers-j1-ex3',
     title: 'Centres étrangers 2025 (Jour 1) — Exercice 3 : Somme de variables, Bienaymé-Tchebychev et dénombrement',
     year: 2025,
     center: 'Centres étrangers',
@@ -567,14 +572,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'probabilites',
     totalPoints: 5,
     recommendedMinutes: 40,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Centres étrangers, juin 2025, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Centres étrangers, juin 2025, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Une machine produit des pièces dont la masse (en grammes) est modélisée par une variable aléatoire $X$ d'espérance $E(X) = 50$ et de variance $V(X) = 4$. On prélève un échantillon de $n$ pièces indépendantes de masses $X_1, \\dots, X_n$ et on note $M_n = \\frac{1}{n}\\sum_{i=1}^n X_i$ la masse moyenne.",
     units: [
       {
-        id: 'apmep-2025-ce-j1-ex3-u1',
-        exerciseId: 'apmep-2025-centres-etrangers-j1-ex3',
+        id: 'generic-2025-ce-j1-ex3-u1',
+        exerciseId: 'generic-2025-centres-etrangers-j1-ex3',
         orderIndex: 0,
         label: 'Questions 1a–1b (Espérance, variance de la moyenne et inégalité de concentration)',
         prompt:
@@ -591,8 +596,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "1.a) Par linéarité de l'espérance, $E(M_n) = \\frac{1}{n}\\sum_{i=1}^n E(X_i) = 50$.\nLes variables $X_1, \\dots, X_n$ étant indépendantes, $V(M_n) = \\frac{1}{n^2}\\sum_{i=1}^n V(X_i) = \\frac{4n}{n^2} = \\frac{4}{n}$.\n1.b) D'après l'inégalité de Bienaymé-Tchebychev, $P(|M_n - 50| \\geqslant 0,5) \\leqslant \\frac{V(M_n)}{0,5^2} = \\frac{4/n}{0,25} = \\frac{16}{n}$.\nIl suffit donc que $\\frac{16}{n} \\leqslant 0,05 \\iff n \\geqslant \\frac{16}{0,05} = 320$.",
       },
       {
-        id: 'apmep-2025-ce-j1-ex3-u2',
-        exerciseId: 'apmep-2025-centres-etrangers-j1-ex3',
+        id: 'generic-2025-ce-j1-ex3-u2',
+        exerciseId: 'generic-2025-centres-etrangers-j1-ex3',
         orderIndex: 1,
         label: 'Question 2 (Dénombrement — Combinaisons)',
         prompt:
@@ -615,7 +620,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 9. ESPACE — Métropole 2024 Jour 1 Ex 4 (Vecteur normal, Plan, Droite paramétrique, Projeté/Volume) =================
   {
-    id: 'apmep-2024-metropole-j1-ex4',
+    id: 'generic-2024-metropole-j1-ex4',
     title: 'Métropole 2024 (Jour 1) — Exercice 4 : Géométrie dans l’espace (plan, intersection, volume)',
     year: 2024,
     center: 'Métropole',
@@ -624,14 +629,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'espace',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, juin 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Métropole, juin 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Dans l'espace muni d'un repère orthonormé $(O\\,;\\,\\vec{\\imath},\\,\\vec{\\jmath},\\,\\vec{k})$, on considère les points $A(1\\,;\\,0\\,;\\,2)$, $B(2\\,;\\,1\\,;\\,0)$, $C(0\\,;\\,2\\,;\\,1)$ et $D(4\\,;\\,5\\,;\\,4)$.",
     units: [
       {
-        id: 'apmep-2024-met-j1-ex4-u1',
-        exerciseId: 'apmep-2024-metropole-j1-ex4',
+        id: 'generic-2024-met-j1-ex4-u1',
+        exerciseId: 'generic-2024-metropole-j1-ex4',
         orderIndex: 0,
         label: 'Question 1 (Orthogonalité et vecteur normal au plan (ABC))',
         prompt:
@@ -649,8 +654,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "$\\overrightarrow{AB}(1\\,;\\,1\\,;\\,-2)$ et $\\overrightarrow{AC}(-1\\,;\\,2\\,;\\,-1)$. Leurs coordonnées ne sont pas proportionnelles ($\\frac{1}{-1} \\neq \\frac{1}{2}$), donc $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ ne sont pas colinéaires : $A, B, C$ définissent un plan.\nDe plus, $\\vec{n}\\cdot\\overrightarrow{AB} = 1 + 1 - 2 = 0$ et $\\vec{n}\\cdot\\overrightarrow{AC} = -1 + 2 - 1 = 0$. Orthogonal à deux vecteurs non colinéaires du plan $(ABC)$, $\\vec{n}$ est normal au plan $(ABC)$.",
       },
       {
-        id: 'apmep-2024-met-j1-ex4-u2',
-        exerciseId: 'apmep-2024-metropole-j1-ex4',
+        id: 'generic-2024-met-j1-ex4-u2',
+        exerciseId: 'generic-2024-metropole-j1-ex4',
         orderIndex: 1,
         label: 'Question 2 (Équation cartésienne du plan)',
         prompt:
@@ -666,8 +671,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Comme $\\vec{n}(1\\,;\\,1\\,;\\,1)$ est normal à $(ABC)$, une équation cartésienne est $x + y + z + d = 0$. Or $A(1\\,;\\,0\\,;\\,2) \\in (ABC)$, donc $1 + 0 + 2 + d = 0 \\iff d = -3$. Une équation cartésienne de $(ABC)$ est bien $x + y + z - 3 = 0$.",
       },
       {
-        id: 'apmep-2024-met-j1-ex4-u3',
-        exerciseId: 'apmep-2024-metropole-j1-ex4',
+        id: 'generic-2024-met-j1-ex4-u3',
+        exerciseId: 'generic-2024-metropole-j1-ex4',
         orderIndex: 2,
         label: 'Question 3 (Droite paramétrique et projeté orthogonal H)',
         prompt:
@@ -684,8 +689,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "La droite $(d)$ passe par $D(4\\,;\\,5\\,;\\,4)$ et a pour vecteur directeur $\\vec{n}(1\\,;\\,1\\,;\\,1)$, donc une représentation paramétrique est $\\begin{cases} x = 4 + t \\\\ y = 5 + t \\\\ z = 4 + t \\end{cases}$ ($t \\in \\mathbb{R}$).\n$H \\in (d) \\cap (ABC) \\iff (4+t) + (5+t) + (4+t) - 3 = 0 \\iff 3t + 10 = 0 \\iff t = -\\frac{10}{3}$.\nAinsi $H\\left(\\frac{2}{3}\\,;\\,\\frac{5}{3}\\,;\\,\\frac{2}{3}\\right)$.",
       },
       {
-        id: 'apmep-2024-met-j1-ex4-u4',
-        exerciseId: 'apmep-2024-metropole-j1-ex4',
+        id: 'generic-2024-met-j1-ex4-u4',
+        exerciseId: 'generic-2024-metropole-j1-ex4',
         orderIndex: 3,
         label: 'Question 4 (Distance point-plan et volume du tétraèdre)',
         prompt:
@@ -708,7 +713,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 10. ESPACE — Amérique du Nord 2025 Jour 1 (Positions relatives de droites & angles) =================
   {
-    id: 'apmep-2025-amerique-nord-j1-ex4',
+    id: 'generic-2025-amerique-nord-j1-ex4',
     title: 'Amérique du Nord 2025 (Jour 1) — Exercice 4 : Positions relatives de droites et angle dans l’espace',
     year: 2025,
     center: 'Amérique du Nord',
@@ -717,14 +722,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'espace',
     totalPoints: 4,
     recommendedMinutes: 35,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Amérique du Nord, mai 2025, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Amérique du Nord, mai 2025, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Dans un repère orthonormé de l'espace, on considère les droites $(d_1)$ et $(d_2)$ de représentations paramétriques :\n$(d_1) : \\begin{cases} x = 1 + 2t \\\\ y = -1 + t \\\\ z = 3 - t \\end{cases} (t \\in \\mathbb{R})$ et $(d_2) : \\begin{cases} x = 3 - s \\\\ y = 2s \\\\ z = 2 + s \\end{cases} (s \\in \\mathbb{R})$.",
     units: [
       {
-        id: 'apmep-2025-an-j1-ex4-u1',
-        exerciseId: 'apmep-2025-amerique-nord-j1-ex4',
+        id: 'generic-2025-an-j1-ex4-u1',
+        exerciseId: 'generic-2025-amerique-nord-j1-ex4',
         orderIndex: 0,
         label: 'Question 1 (Position relative de deux droites — deux paramètres t et s)',
         prompt:
@@ -741,8 +746,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Les vecteurs directeurs $\\vec{u}_1(2\\,;\\,1\\,;\\,-1)$ et $\\vec{u}_2(-1\\,;\\,2\\,;\\,1)$ ne sont pas colinéaires, donc $(d_1)$ et $(d_2)$ ne sont pas parallèles.\nCherchons un point d'intersection : $\\begin{cases} 1 + 2t = 3 - s \\\\ -1 + t = 2s \\\\ 3 - t = 2 + s \\end{cases}$.\nLa 3e équation donne $s = 1 - t$. En injectant dans la 2e : $-1 + t = 2 - 2t \\iff 3t = 3 \\iff t = 1$, donc $s = 0$.\nVérification dans la 1re équation : $1 + 2(1) = 3$ et $3 - 0 = 3$ (vérifiée !).\nLes droites sont sécantes au point $I(3\\,;\\,0\\,;\\,2)$.",
       },
       {
-        id: 'apmep-2025-an-j1-ex4-u2',
-        exerciseId: 'apmep-2025-amerique-nord-j1-ex4',
+        id: 'generic-2025-an-j1-ex4-u2',
+        exerciseId: 'generic-2025-amerique-nord-j1-ex4',
         orderIndex: 1,
         label: 'Question 2 (Produit scalaire et angle / orthogonalité)',
         prompt:
@@ -765,7 +770,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 11. SUITES — La Réunion 2024 Jour 1 (Suite arithmético-géométrique & seuil) =================
   {
-    id: 'apmep-2024-reunion-j1-ex2',
+    id: 'generic-2024-reunion-j1-ex2',
     title: 'La Réunion 2024 (Jour 1) — Exercice 2 : Suite arithmético-géométrique et algorithme de seuil',
     year: 2024,
     center: 'La Réunion',
@@ -774,14 +779,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (La Réunion, mai 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (La Réunion, mai 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Un laboratoire suit l'évolution d'une population de bactéries. On modélise le nombre de milliers de bactéries au bout de $n$ heures par la suite $(u_n)$ définie par $u_0 = 5$ et, pour tout entier naturel $n$, $u_{n+1} = 0{,}75\\,u_n + 4$.",
     units: [
       {
-        id: 'apmep-2024-reu-j1-ex2-u1',
-        exerciseId: 'apmep-2024-reunion-j1-ex2',
+        id: 'generic-2024-reu-j1-ex2-u1',
+        exerciseId: 'generic-2024-reunion-j1-ex2',
         orderIndex: 0,
         label: 'Question 1 (Suite auxiliaire géométrique et expression explicite)',
         prompt:
@@ -798,8 +803,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "1.a) Pour tout $n \\in \\mathbb{N}$, $v_{n+1} = u_{n+1} - 16 = 0{,}75\\,u_n + 4 - 16 = 0{,}75\\,u_n - 12 = 0{,}75(u_n - 16) = 0{,}75\\,v_n$.\nDonc $(v_n)$ est géométrique de raison $q = 0{,}75$ et de premier terme $v_0 = u_0 - 16 = 5 - 16 = -11$.\n1.b) Pour tout $n \\in \\mathbb{N}$, $v_n = -11 \\times 0{,}75^n$ et $u_n = 16 - 11 \\times 0{,}75^n$.\nComme $-1 < 0{,}75 < 1$, $\\lim_{n \\to +\\infty} 0{,}75^n = 0$, donc $\\lim_{n \\to +\\infty} u_n = 16$.",
       },
       {
-        id: 'apmep-2024-reu-j1-ex2-u2',
-        exerciseId: 'apmep-2024-reunion-j1-ex2',
+        id: 'generic-2024-reu-j1-ex2-u2',
+        exerciseId: 'generic-2024-reunion-j1-ex2',
         orderIndex: 1,
         label: 'Question 2 (Résolution d’inéquation de seuil avec ln)',
         prompt:
@@ -822,7 +827,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 12. SUITES — Polynésie 2024 Jour 1 (Récurrence fonctionnelle & limite) =================
   {
-    id: 'apmep-2024-polynesie-j1-ex1',
+    id: 'generic-2024-polynesie-j1-ex1',
     title: 'Polynésie 2024 (Jour 1) — Exercice 1 : Suite récurrente $u_{n+1} = f(u_n)$ et convergence',
     year: 2024,
     center: 'Polynésie',
@@ -831,14 +836,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Polynésie, mai 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Polynésie, mai 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On considère la fonction $f$ définie sur $[0\\,;\\,+\\infty[$ par $f(x) = \\frac{4x + 2}{x + 3}$ et la suite $(u_n)$ définie par $u_0 = 0$ et $u_{n+1} = f(u_n)$ pour tout $n \\in \\mathbb{N}$. On admet que $f$ est strictement croissante sur $[0\\,;\\,+\\infty[$.",
     units: [
       {
-        id: 'apmep-2024-poly-j1-ex1-u1',
-        exerciseId: 'apmep-2024-polynesie-j1-ex1',
+        id: 'generic-2024-poly-j1-ex1-u1',
+        exerciseId: 'generic-2024-polynesie-j1-ex1',
         orderIndex: 0,
         label: 'Question 1 (Récurrence : encadrement et monotonie)',
         prompt:
@@ -854,8 +859,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Notons $P(n)$ : « $0 \\le u_n \\le u_{n+1} \\le 2$ ».\nInitialisation : $u_0 = 0$ et $u_1 = \\frac{2}{3}$, donc $0 \\le u_0 \\le u_1 \\le 2$ : $P(0)$ est vraie.\nHérédité : soit $k \\in \\mathbb{N}$ tel que $0 \\le u_k \\le u_{k+1} \\le 2$. Par croissance de $f$ sur $[0;+\\infty[$, $f(0) \\le f(u_k) \\le f(u_{k+1}) \\le f(2)$, soit $\\frac{2}{3} \\le u_{k+1} \\le u_{k+2} \\le 2$, d'où $0 \\le u_{k+1} \\le u_{k+2} \\le 2$.\nConclusion : par récurrence, $P(n)$ est vraie pour tout $n \\in \\mathbb{N}$.",
       },
       {
-        id: 'apmep-2024-poly-j1-ex1-u2',
-        exerciseId: 'apmep-2024-polynesie-j1-ex1',
+        id: 'generic-2024-poly-j1-ex1-u2',
+        exerciseId: 'generic-2024-polynesie-j1-ex1',
         orderIndex: 1,
         label: 'Question 2 (Convergence monotone et point fixe)',
         prompt:
@@ -878,7 +883,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 13. ANALYSE — Centres étrangers 2024 Jour 2 (Primitives & intégrales) =================
   {
-    id: 'apmep-2024-centres-etrangers-j2-ex2',
+    id: 'generic-2024-centres-etrangers-j2-ex2',
     title: 'Centres étrangers 2024 (Jour 2) — Exercice 2 : Primitives, intégrale et valeur moyenne',
     year: 2024,
     center: 'Centres étrangers',
@@ -887,14 +892,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'analyse',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Centres étrangers, juin 2024, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Centres étrangers, juin 2024, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On considère la fonction $f$ définie sur $[0\\,;\\,+\\infty[$ par $f(x) = (2x + 1)e^{-x}$. On s'intéresse à l'aire sous la courbe représentative de $f$ sur $[0\\,;\\,2]$.",
     units: [
       {
-        id: 'apmep-2024-ce-j2-ex2-u1',
-        exerciseId: 'apmep-2024-centres-etrangers-j2-ex2',
+        id: 'generic-2024-ce-j2-ex2-u1',
+        exerciseId: 'generic-2024-centres-etrangers-j2-ex2',
         orderIndex: 0,
         label: 'Question 1 (Vérification de primitive et calcul d’intégrale)',
         prompt:
@@ -910,8 +915,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "1.a) $F$ est dérivable sur $[0;+\\infty[$ comme produit de fonctions dérivables :\n$F'(x) = -2e^{-x} + (-2x - 3)(-e^{-x}) = (-2 + 2x + 3)e^{-x} = (2x + 1)e^{-x} = f(x)$.\nDonc $F$ est bien une primitive de $f$.\n1.b) $I = F(2) - F(0) = (-7e^{-2}) - (-3e^0) = 3 - 7e^{-2}$.\nLa valeur moyenne sur $[0;2]$ est $\\mu = \\frac{1}{2 - 0} I = \\frac{3 - 7e^{-2}}{2}$.",
       },
       {
-        id: 'apmep-2024-ce-j2-ex2-u2',
-        exerciseId: 'apmep-2024-centres-etrangers-j2-ex2',
+        id: 'generic-2024-ce-j2-ex2-u2',
+        exerciseId: 'generic-2024-centres-etrangers-j2-ex2',
         orderIndex: 1,
         label: 'Question 2 (Lecture graphique / algorithme de dichotomie)',
         prompt:
@@ -934,7 +939,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 14. ANALYSE — Antilles-Guyane 2024 Jour 1 (Logarithme, variations, TVI, convexité) =================
   {
-    id: 'apmep-2024-antilles-guyane-j1-ex1',
+    id: 'generic-2024-antilles-guyane-j1-ex1',
     title: 'Antilles-Guyane 2024 (Jour 1) — Exercice 1 : Fonction avec $\\ln$, variations, TVI et convexité',
     year: 2024,
     center: 'Antilles-Guyane',
@@ -943,14 +948,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'analyse',
     totalPoints: 6,
     recommendedMinutes: 55,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Antilles-Guyane, juin 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Antilles-Guyane, juin 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Soit $f$ la fonction définie sur $]0\\,;\\,+\\infty[$ par $f(x) = x - 2 - 2\\ln(x)$.",
     units: [
       {
-        id: 'apmep-2024-ag-j1-ex1-u1',
-        exerciseId: 'apmep-2024-antilles-guyane-j1-ex1',
+        id: 'generic-2024-ag-j1-ex1-u1',
+        exerciseId: 'generic-2024-antilles-guyane-j1-ex1',
         orderIndex: 0,
         label: 'Question 1 (Limites et variations)',
         prompt:
@@ -966,8 +971,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "1.a) $\\lim_{x \\to 0^+} \\ln(x) = -\\infty$ donc $\\lim_{x \\to 0^+} f(x) = +\\infty$.\nEn $+\\infty$, $f(x) = x\\left(1 - \\frac{2}{x} - 2\\frac{\\ln x}{x}\\right)$. Par croissances comparées $\\lim_{x \\to +\\infty} \\frac{\\ln x}{x} = 0$, donc $\\lim_{x \\to +\\infty} f(x) = +\\infty$.\n1.b) $f'(x) = 1 - \\frac{2}{x} = \\frac{x - 2}{x}$. Sur $]0;2[$, $f'(x) < 0$ ($f$ décroissante) ; sur $]2;+\\infty[$, $f'(x) > 0$ ($f$ croissante). Minimum $f(2) = -2\\ln(2) < 0$.",
       },
       {
-        id: 'apmep-2024-ag-j1-ex1-u2',
-        exerciseId: 'apmep-2024-antilles-guyane-j1-ex1',
+        id: 'generic-2024-ag-j1-ex1-u2',
+        exerciseId: 'generic-2024-antilles-guyane-j1-ex1',
         orderIndex: 1,
         label: 'Question 2 (Corollaire du TVI)',
         prompt:
@@ -984,8 +989,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Sur $[2;+\\infty[$, $f$ est continue et strictement croissante, avec $f(2) = -2\\ln(2) < 0$ et $\\lim_{x\\to+\\infty} f(x) = +\\infty$. Comme $0 \\in [-2\\ln(2);+\\infty[$, d'après le corollaire du TVI, l'équation $f(x) = 0$ admet une unique solution $\\alpha \\in [2;+\\infty[$.\nOn vérifie $f(5) = 3 - 2\\ln(5) \\approx -0{,}22 < 0$ et $f(6) = 4 - 2\\ln(6) \\approx 0{,}42 > 0$, donc $5 < \\alpha < 6$ (plus précisément $\\alpha \\approx 5{,}36$).",
       },
       {
-        id: 'apmep-2024-ag-j1-ex1-u3',
-        exerciseId: 'apmep-2024-antilles-guyane-j1-ex1',
+        id: 'generic-2024-ag-j1-ex1-u3',
+        exerciseId: 'generic-2024-antilles-guyane-j1-ex1',
         orderIndex: 2,
         label: 'Question 3 (Convexité)',
         prompt:
@@ -1006,7 +1011,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 15. ANALYSE — Amérique du Sud 2024 Jour 1 (Équation différentielle & IPP) =================
   {
-    id: 'apmep-2024-amerique-sud-j1-ex3',
+    id: 'generic-2024-amerique-sud-j1-ex3',
     title: 'Amérique du Sud 2024 (Jour 1) — Exercice 3 : Équation différentielle et intégration par parties',
     year: 2024,
     center: 'Amérique du Sud',
@@ -1015,14 +1020,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'analyse',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Amérique du Sud, nov. 2024, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Amérique du Sud, nov. 2024, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On considère l'équation différentielle $(E) : y' + 2y = 6$ et la fonction $g(x) = x e^{-2x}$ sur $[0\\,;\\,+\\infty[$.",
     units: [
       {
-        id: 'apmep-2024-as-j1-ex3-u1',
-        exerciseId: 'apmep-2024-amerique-sud-j1-ex3',
+        id: 'generic-2024-as-j1-ex3-u1',
+        exerciseId: 'generic-2024-amerique-sud-j1-ex3',
         orderIndex: 0,
         label: 'Question 1 (Résolution de l’équation différentielle)',
         prompt:
@@ -1038,8 +1043,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "$(E) \\iff y' = -2y + 6$. Les solutions générales sur $\\mathbb{R}$ sont $y(x) = C e^{-2x} + 3$ ($C \\in \\mathbb{R}$).\nLa condition $h(0) = 1$ donne $C + 3 = 1 \\iff C = -2$, donc $h(x) = 3 - 2e^{-2x}$.",
       },
       {
-        id: 'apmep-2024-as-j1-ex3-u2',
-        exerciseId: 'apmep-2024-amerique-sud-j1-ex3',
+        id: 'generic-2024-as-j1-ex3-u2',
+        exerciseId: 'generic-2024-amerique-sud-j1-ex3',
         orderIndex: 1,
         label: 'Question 2 (Intégration par parties)',
         prompt:
@@ -1060,7 +1065,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 16. PROBABILITÉS — Polynésie 2024 Jour 2 (Arbre pondéré, Bayes & Binomiale) =================
   {
-    id: 'apmep-2024-polynesie-j2-ex3',
+    id: 'generic-2024-polynesie-j2-ex3',
     title: 'Polynésie 2024 (Jour 2) — Exercice 3 : Arbre pondéré, formule de Bayes et loi binomiale',
     year: 2024,
     center: 'Polynésie',
@@ -1069,14 +1074,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'probabilites',
     totalPoints: 5,
     recommendedMinutes: 40,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Polynésie, mai 2024, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Polynésie, mai 2024, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Dans une usine, 60 % des pièces proviennent de la machine A et 40 % de la machine B. La probabilité qu'une pièce soit défectueuse sachant qu'elle vient de A est $0{,}02$, et sachant qu'elle vient de B est $0{,}05$.",
     units: [
       {
-        id: 'apmep-2024-poly-j2-ex3-u1',
-        exerciseId: 'apmep-2024-polynesie-j2-ex3',
+        id: 'generic-2024-poly-j2-ex3-u1',
+        exerciseId: 'generic-2024-polynesie-j2-ex3',
         orderIndex: 0,
         label: 'Question 1 (Probabilités totales)',
         prompt:
@@ -1092,8 +1097,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Les événements $A$ et $B$ forment une partition de l'univers. D'après la formule des probabilités totales :\n$P(D) = P(A)\\times P_A(D) + P(B)\\times P_B(D) = 0{,}6 \\times 0{,}02 + 0{,}4 \\times 0{,}05 = 0{,}012 + 0{,}020 = 0{,}032$.",
       },
       {
-        id: 'apmep-2024-poly-j2-ex3-u2',
-        exerciseId: 'apmep-2024-polynesie-j2-ex3',
+        id: 'generic-2024-poly-j2-ex3-u2',
+        exerciseId: 'generic-2024-polynesie-j2-ex3',
         orderIndex: 1,
         label: 'Question 2 (Probabilité conditionnelle inversée / Bayes)',
         prompt:
@@ -1108,8 +1113,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "$P_D(B) = \\frac{P(B \\cap D)}{P(D)} = \\frac{0{,}020}{0{,}032} = \\frac{20}{32} = \\frac{5}{8} = 0{,}625$.",
       },
       {
-        id: 'apmep-2024-poly-j2-ex3-u3',
-        exerciseId: 'apmep-2024-polynesie-j2-ex3',
+        id: 'generic-2024-poly-j2-ex3-u3',
+        exerciseId: 'generic-2024-polynesie-j2-ex3',
         orderIndex: 2,
         label: 'Question 3 (Loi binomiale et seuil)',
         prompt:
@@ -1131,7 +1136,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 17. PROBABILITÉS — Asie 2024 Jour 2 (Dénombrement & Tchebychev) =================
   {
-    id: 'apmep-2024-asie-j2-ex3',
+    id: 'generic-2024-asie-j2-ex3',
     title: 'Asie 2024 (Jour 2) — Exercice 3 : Dénombrement et inégalité de Bienaymé-Tchebychev',
     year: 2024,
     center: 'Asie',
@@ -1140,14 +1145,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'probabilites',
     totalPoints: 5,
     recommendedMinutes: 40,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Asie, juin 2024, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, juin 2024, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Un comité de 4 personnes est tiré simultanément au hasard dans un groupe de 10 membres (6 femmes et 4 hommes). Par ailleurs, on étudie une variable aléatoire $S_n$ somme de $n$ variables indépendantes de même loi d'espérance $2$ et de variance $0{,}5$.",
     units: [
       {
-        id: 'apmep-2024-asie-j2-ex3-u1',
-        exerciseId: 'apmep-2024-asie-j2-ex3',
+        id: 'generic-2024-asie-j2-ex3-u1',
+        exerciseId: 'generic-2024-asie-j2-ex3',
         orderIndex: 0,
         label: 'Question 1 (Dénombrement par combinaisons)',
         prompt:
@@ -1163,8 +1168,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Le nombre total de comités est $\\binom{10}{4} = 210$.\nLe nombre de comités avec 2 femmes et 2 hommes est $\\binom{6}{2} \\times \\binom{4}{2} = 15 \\times 6 = 90$.\nEn situation d'équiprobabilité, la probabilité cherchée vaut $\\frac{90}{210} = \\frac{3}{7}$.",
       },
       {
-        id: 'apmep-2024-asie-j2-ex3-u2',
-        exerciseId: 'apmep-2024-asie-j2-ex3',
+        id: 'generic-2024-asie-j2-ex3-u2',
+        exerciseId: 'generic-2024-asie-j2-ex3',
         orderIndex: 1,
         label: 'Question 2 (Inégalité de concentration)',
         prompt:
@@ -1186,7 +1191,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 18. ESPACE — Métropole 2024 Jour 2 (Vecteurs, bases, plan et projeté) =================
   {
-    id: 'apmep-2024-metropole-j2-ex4',
+    id: 'generic-2024-metropole-j2-ex4',
     title: 'Métropole 2024 (Jour 2) — Exercice 4 : Vecteurs, base de l’espace, équation de plan et distance',
     year: 2024,
     center: 'Métropole',
@@ -1195,14 +1200,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'espace',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, juin 2024, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Métropole, juin 2024, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "Dans un repère orthonormé de l'espace, on considère les points $A(1\\,;\\,0\\,;\\,2)$, $B(2\\,;\\,1\\,;\\,0)$, $C(0\\,;\\,2\\,;\\,1)$ et $S(3\\,;\\,3\\,;\\,3)$.",
     units: [
       {
-        id: 'apmep-2024-met-j2-ex4-u1',
-        exerciseId: 'apmep-2024-metropole-j2-ex4',
+        id: 'generic-2024-met-j2-ex4-u1',
+        exerciseId: 'generic-2024-metropole-j2-ex4',
         orderIndex: 0,
         label: 'Question 1 (Non-alignement et base de vecteurs)',
         prompt:
@@ -1218,8 +1223,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "$\\overrightarrow{AB}(1;1;-2)$, $\\overrightarrow{AC}(-1;2;-1)$ et $\\overrightarrow{AS}(2;3;1)$.\nLes coordonnées de $\\overrightarrow{AB}$ et $\\overrightarrow{AC}$ ne sont pas proportionnelles ($1/(-1) \\neq 1/2$), donc $A, B, C$ ne sont pas alignés et définissent un plan.\nCherchons $a, b$ tels que $\\overrightarrow{AS} = a\\overrightarrow{AB} + b\\overrightarrow{AC}$ : $\\begin{cases} a - b = 2 \\\\ a + 2b = 3 \\\\ -2a - b = 1 \\end{cases}$. Les deux premières donnent $b = 1/3$ et $a = 7/3$, mais $-2(7/3) - 1/3 = -5 \\neq 1$. Donc les trois vecteurs ne sont pas coplanaires : ils forment une base de l'espace.",
       },
       {
-        id: 'apmep-2024-met-j2-ex4-u2',
-        exerciseId: 'apmep-2024-metropole-j2-ex4',
+        id: 'generic-2024-met-j2-ex4-u2',
+        exerciseId: 'generic-2024-metropole-j2-ex4',
         orderIndex: 1,
         label: 'Question 2 (Équation cartésienne du plan (ABC))',
         prompt:
@@ -1241,7 +1246,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 19. SUITES — Métropole 2025 Jour 1 (Récurrence, comparaison & gendarmes) =================
   {
-    id: 'apmep-2025-metropole-j1-ex2',
+    id: 'generic-2025-metropole-j1-ex2',
     title: 'Métropole 2025 (Jour 1) — Exercice 2 : Récurrence et théorème des gendarmes',
     year: 2025,
     center: 'Métropole',
@@ -1250,14 +1255,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, juin 2025, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Métropole, juin 2025, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On définit la suite $(u_n)$ par $u_0 = 1$ et, pour tout entier naturel $n$, $u_{n+1} = \\frac{u_n}{1 + u_n^2}$.",
     units: [
       {
-        id: 'apmep-2025-met-j1-ex2-u1',
-        exerciseId: 'apmep-2025-metropole-j1-ex2',
+        id: 'generic-2025-met-j1-ex2-u1',
+        exerciseId: 'generic-2025-metropole-j1-ex2',
         orderIndex: 0,
         label: 'Question 1 (Récurrence : positivité)',
         prompt:
@@ -1273,8 +1278,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "Initialisation : $u_0 = 1 > 0$.\nHérédité : soit $k \\in \\mathbb{N}$ tel que $u_k > 0$. Alors $1 + u_k^2 > 0$, donc $u_{k+1} = \\frac{u_k}{1 + u_k^2} > 0$.\nConclusion : par récurrence, $u_n > 0$ pour tout $n \\in \\mathbb{N}$.",
       },
       {
-        id: 'apmep-2025-met-j1-ex2-u2',
-        exerciseId: 'apmep-2025-metropole-j1-ex2',
+        id: 'generic-2025-met-j1-ex2-u2',
+        exerciseId: 'generic-2025-metropole-j1-ex2',
         orderIndex: 1,
         label: 'Question 2 (Encadrement et théorème des gendarmes)',
         prompt:
@@ -1295,7 +1300,7 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
   // ================= 20. ANALYSE — Centres étrangers 2025 Jour 1 (Tangente, position & suite d’intégrales) =================
   {
-    id: 'apmep-2025-centres-etrangers-j1-ex2',
+    id: 'generic-2025-centres-etrangers-j1-ex2',
     title: 'Centres étrangers 2025 (Jour 1) — Exercice 2 : Tangente, position relative et suite d’intégrales',
     year: 2025,
     center: 'Centres étrangers',
@@ -1304,14 +1309,14 @@ const CORE_EXERCISES: readonly Exercise[] = [
     theme: 'analyse',
     totalPoints: 5,
     recommendedMinutes: 50,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Centres étrangers, juin 2025, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Centres étrangers, juin 2025, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       "On considère $f(x) = e^x - x - 1$ sur $\\mathbb{R}$ et, pour tout entier $n \\ge 1$, $I_n = \\int_0^1 x^n e^{-x}\\,\\mathrm{d}x$.",
     units: [
       {
-        id: 'apmep-2025-ce-j1-ex2-u1',
-        exerciseId: 'apmep-2025-centres-etrangers-j1-ex2',
+        id: 'generic-2025-ce-j1-ex2-u1',
+        exerciseId: 'generic-2025-centres-etrangers-j1-ex2',
         orderIndex: 0,
         label: 'Question 1 (Tangente en 0 et position relative)',
         prompt:
@@ -1327,8 +1332,8 @@ const CORE_EXERCISES: readonly Exercise[] = [
           "$g(0) = 1$ et $g'(0) = 1$, donc $T : y = x + 1$.\nComme $g''(x) = e^x > 0$ sur $\\mathbb{R}$, $g$ est convexe sur $\\mathbb{R}$, donc sa courbe représentative est entièrement située au-dessus de toutes ses tangentes, en particulier au-dessus de $T$ ($e^x \\ge x + 1$).",
       },
       {
-        id: 'apmep-2025-ce-j1-ex2-u2',
-        exerciseId: 'apmep-2025-centres-etrangers-j1-ex2',
+        id: 'generic-2025-ce-j1-ex2-u2',
+        exerciseId: 'generic-2025-centres-etrangers-j1-ex2',
         orderIndex: 1,
         label: 'Question 2 (Encadrement d’une suite d’intégrales)',
         prompt:
@@ -1350,8 +1355,13 @@ const CORE_EXERCISES: readonly Exercise[] = [
 
 export const SEED_EXERCISES: readonly Exercise[] = [
   ...CORE_EXERCISES,
+  ...ANNALES_2021,
+  ...ANNALES_2022,
   ...ANNALES_2023,
   ...ANNALES_2024,
   ...ANNALES_2025,
   ...ANNALES_2026,
+  ...ANNALES_SUPPLEMENTAIRES,
+  ...ANNALES_SUPPLEMENTAIRES_2,
+  ...ANNALES_ANNEXES_BAC,
 ];

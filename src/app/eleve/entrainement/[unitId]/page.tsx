@@ -58,7 +58,7 @@ function TargetedArchetypeDrillContent() {
         <div className="text-sm text-slate-600">Chargement de la question ciblée…</div>
       ) : !exercise ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
-          Question APMEP introuvable.
+          Question Annales introuvable.
         </div>
       ) : (
         <ExerciseRunner

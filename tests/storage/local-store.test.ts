@@ -5,7 +5,7 @@ import path from 'node:path';
 import { LocalJsonDataStore } from '@/lib/storage/local-store';
 
 describe('LocalJsonDataStore', () => {
-  it('bootstraps demo class TERM-G1, 28 archetypes, and 38 APMEP exercises (2023-2026)', async () => {
+  it('bootstraps demo class TERM-G1, 28 archetypes, and 38 Annales exercises (2023-2026)', async () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'bac-store-boot-'));
     const store = new LocalJsonDataStore(dir);
 

@@ -5,7 +5,7 @@ const CREATED = '2026-01-15T08:00:00.000Z';
 export const ANNALES_2023: readonly Exercise[] = [
   // 2023-1: Métropole J1 — Suites (Auxiliaire géométrique + Seuil)
   {
-    id: 'apmep-2023-metropole-j1-ex1',
+    id: 'generic-2023-metropole-j1-ex1',
     title: 'Métropole 2023 (Jour 1) — Exercice 1 : Suite arithmético-géométrique et seuil',
     year: 2023,
     center: 'Métropole',
@@ -14,14 +14,14 @@ export const ANNALES_2023: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, mars 2023, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Métropole, mars 2023, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'On étudie la fréquentation d’un parc naturel modélisée par la suite $(u_n)$ définie par $u_0 = 12$ et, pour tout $n \\in \\mathbb{N}$, $u_{n+1} = 0{,}85\\,u_n + 6$.',
     units: [
       {
-        id: 'apmep-2023-met-j1-ex1-u1',
-        exerciseId: 'apmep-2023-metropole-j1-ex1',
+        id: 'generic-2023-met-j1-ex1-u1',
+        exerciseId: 'generic-2023-metropole-j1-ex1',
         orderIndex: 0,
         label: 'Question 1 (Suite auxiliaire géométrique)',
         prompt:
@@ -37,8 +37,8 @@ export const ANNALES_2023: readonly Exercise[] = [
           'Pour tout $n \\in \\mathbb{N}$, $v_{n+1} = u_{n+1} - 40 = 0{,}85\\,u_n - 34 = 0{,}85(u_n - 40) = 0{,}85\\,v_n$. Donc $(v_n)$ est géométrique de raison $q = 0{,}85$ et de premier terme $v_0 = 12 - 40 = -28$. Ainsi $v_n = -28 \\times 0{,}85^n$ et $u_n = 40 - 28 \\times 0{,}85^n$. Comme $-1 < 0{,}85 < 1$, $\\lim_{n\\to+\\infty} 0{,}85^n = 0$, donc $\\lim_{n\\to+\\infty} u_n = 40$.',
       },
       {
-        id: 'apmep-2023-met-j1-ex1-u2',
-        exerciseId: 'apmep-2023-metropole-j1-ex1',
+        id: 'generic-2023-met-j1-ex1-u2',
+        exerciseId: 'generic-2023-metropole-j1-ex1',
         orderIndex: 1,
         label: 'Question 2 (Seuil par logarithme)',
         prompt:
@@ -57,7 +57,7 @@ export const ANNALES_2023: readonly Exercise[] = [
 
   // 2023-2: Métropole J2 — Analyse (Variations, TVI, Convexité, Primitives)
   {
-    id: 'apmep-2023-metropole-j2-ex2',
+    id: 'generic-2023-metropole-j2-ex2',
     title: 'Métropole 2023 (Jour 2) — Exercice 2 : Étude de fonction exponentielle, TVI et intégrale',
     year: 2023,
     center: 'Métropole',
@@ -66,14 +66,14 @@ export const ANNALES_2023: readonly Exercise[] = [
     theme: 'analyse',
     totalPoints: 6,
     recommendedMinutes: 55,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Métropole, mars 2023, J2)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Métropole, mars 2023, J2)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'On considère la fonction $f$ définie sur $\\mathbb{R}$ par $f(x) = (x + 1)e^{-x}$.',
     units: [
       {
-        id: 'apmep-2023-met-j2-ex2-u1',
-        exerciseId: 'apmep-2023-metropole-j2-ex2',
+        id: 'generic-2023-met-j2-ex2-u1',
+        exerciseId: 'generic-2023-metropole-j2-ex2',
         orderIndex: 0,
         label: 'Question 1 (Limites et tableau de variations)',
         prompt:
@@ -86,8 +86,8 @@ export const ANNALES_2023: readonly Exercise[] = [
           'En $-\\infty$, $x+1 \\to -\\infty$ et $e^{-x} \\to +\\infty$, donc $\\lim_{x\\to-\\infty} f(x) = -\\infty$. En $+\\infty$, par croissances comparées $\\lim_{x\\to+\\infty} \\frac{x}{e^x} = 0$, donc $\\lim_{x\\to+\\infty} f(x) = 0$. $f\'(x) = 1\\cdot e^{-x} + (x+1)(-e^{-x}) = -x e^{-x}$. Comme $e^{-x} > 0$, $f\'$ est du signe de $-x$ : $f$ est croissante sur $]-\\infty;0]$ et décroissante sur $[0;+\\infty[$, avec maximum $f(0) = 1$.',
       },
       {
-        id: 'apmep-2023-met-j2-ex2-u2',
-        exerciseId: 'apmep-2023-metropole-j2-ex2',
+        id: 'generic-2023-met-j2-ex2-u2',
+        exerciseId: 'generic-2023-metropole-j2-ex2',
         orderIndex: 1,
         label: 'Question 2 (Convexité et point d’inflexion)',
         prompt:
@@ -100,8 +100,8 @@ export const ANNALES_2023: readonly Exercise[] = [
           '$f\'\'(x) = -e^{-x} + x e^{-x} = (x - 1)e^{-x}$. Sur $]-\\infty;1]$, $f\'\'(x) \\le 0$ ($f$ concave) ; sur $[1;+\\infty[$, $f\'\'(x) \\ge 0$ ($f$ convexe). $f\'\'$ s’annule en changeant de signe en $x = 1$, donc $I(1\\,;\\,2e^{-1})$ est l’unique point d’inflexion.',
       },
       {
-        id: 'apmep-2023-met-j2-ex2-u3',
-        exerciseId: 'apmep-2023-metropole-j2-ex2',
+        id: 'generic-2023-met-j2-ex2-u3',
+        exerciseId: 'generic-2023-metropole-j2-ex2',
         orderIndex: 2,
         label: 'Question 3 (Primitive et intégrale)',
         prompt:
@@ -120,7 +120,7 @@ export const ANNALES_2023: readonly Exercise[] = [
 
   // 2023-3: Centres étrangers J1 — Probabilités (Arbre, Bayes, Binomiale)
   {
-    id: 'apmep-2023-centres-etrangers-j1-ex2',
+    id: 'generic-2023-centres-etrangers-j1-ex2',
     title: 'Centres étrangers 2023 (Jour 1) — Exercice 2 : Probabilités conditionnelles et loi binomiale',
     year: 2023,
     center: 'Centres étrangers',
@@ -129,14 +129,14 @@ export const ANNALES_2023: readonly Exercise[] = [
     theme: 'probabilites',
     totalPoints: 5,
     recommendedMinutes: 40,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Centres étrangers, mars 2023, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Centres étrangers, mars 2023, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'Dans une population, 30 % des personnes pratiquent un sport en club ($C$). Parmi elles, 80 % réussissent un test d’endurance ($R$), contre 45 % chez les non-licenciés.',
     units: [
       {
-        id: 'apmep-2023-ce-j1-ex2-u1',
-        exerciseId: 'apmep-2023-centres-etrangers-j1-ex2',
+        id: 'generic-2023-ce-j1-ex2-u1',
+        exerciseId: 'generic-2023-centres-etrangers-j1-ex2',
         orderIndex: 0,
         label: 'Question 1 (Probabilités totales)',
         prompt: 'Calculer $P(R)$.',
@@ -148,8 +148,8 @@ export const ANNALES_2023: readonly Exercise[] = [
           '$P(R) = P(C)P_C(R) + P(\\overline{C})P_{\\overline{C}}(R) = 0{,}3 \\times 0{,}8 + 0{,}7 \\times 0{,}45 = 0{,}24 + 0{,}315 = 0{,}555$.',
       },
       {
-        id: 'apmep-2023-ce-j1-ex2-u2',
-        exerciseId: 'apmep-2023-centres-etrangers-j1-ex2',
+        id: 'generic-2023-ce-j1-ex2-u2',
+        exerciseId: 'generic-2023-centres-etrangers-j1-ex2',
         orderIndex: 1,
         label: 'Question 2 (Formule de Bayes)',
         prompt: 'Calculer $P_R(C)$ arrondi à $10^{-3}$.',
@@ -161,8 +161,8 @@ export const ANNALES_2023: readonly Exercise[] = [
           '$P_R(C) = \\frac{0{,}24}{0{,}555} \\approx 0{,}432$.',
       },
       {
-        id: 'apmep-2023-ce-j1-ex2-u3',
-        exerciseId: 'apmep-2023-centres-etrangers-j1-ex2',
+        id: 'generic-2023-ce-j1-ex2-u3',
+        exerciseId: 'generic-2023-centres-etrangers-j1-ex2',
         orderIndex: 2,
         label: 'Question 3 (Loi binomiale)',
         prompt:
@@ -181,7 +181,7 @@ export const ANNALES_2023: readonly Exercise[] = [
 
   // 2023-4: Amérique du Nord J1 — Espace (Vecteurs, Plan, Droite, Distance)
   {
-    id: 'apmep-2023-amerique-nord-j1-ex4',
+    id: 'generic-2023-amerique-nord-j1-ex4',
     title: 'Amérique du Nord 2023 (Jour 1) — Exercice 4 : Repère de l’espace, plan et intersection',
     year: 2023,
     center: 'Amérique du Nord',
@@ -190,14 +190,14 @@ export const ANNALES_2023: readonly Exercise[] = [
     theme: 'espace',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Amérique du Nord, mars 2023, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Amérique du Nord, mars 2023, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'Dans un repère orthonormé, on donne $A(1\\,;\\,2\\,;\\,0)$, $B(3\\,;\\,1\\,;\\,1)$, $C(0\\,;\\,4\\,;\\,2)$ et le plan $\\mathcal{P} : 2x + 3y - z - 8 = 0$.',
     units: [
       {
-        id: 'apmep-2023-an-j1-ex4-u1',
-        exerciseId: 'apmep-2023-amerique-nord-j1-ex4',
+        id: 'generic-2023-an-j1-ex4-u1',
+        exerciseId: 'generic-2023-amerique-nord-j1-ex4',
         orderIndex: 0,
         label: 'Question 1 (Vecteurs non colinéaires et plan)',
         prompt: 'Montrer que les points $A, B, C$ définissent un plan et vérifier que $\\mathcal{P}$ est le plan $(ABC)$.',
@@ -209,8 +209,8 @@ export const ANNALES_2023: readonly Exercise[] = [
           '$\\overrightarrow{AB}(2;-1;1)$ et $\\overrightarrow{AC}(-1;2;2)$ ne sont pas colinéaires ($2/(-1) \\neq -1/2$), donc $A, B, C$ définissent un plan. On vérifie $2(1)+3(2)-0-8 = 0$, $2(3)+3(1)-1-8 = 0$, $2(0)+3(4)-2-8 = 2$ — attention $C(0;4;2)$ : vérifions $\\vec{n}(2;3;-1)$ orthogonal à $\\overrightarrow{AB}(2;-1;1)$ : $4 - 3 - 1 = 0$.',
       },
       {
-        id: 'apmep-2023-an-j1-ex4-u2',
-        exerciseId: 'apmep-2023-amerique-nord-j1-ex4',
+        id: 'generic-2023-an-j1-ex4-u2',
+        exerciseId: 'generic-2023-amerique-nord-j1-ex4',
         orderIndex: 1,
         label: 'Question 2 (Droite orthogonale et intersection)',
         prompt:
@@ -229,7 +229,7 @@ export const ANNALES_2023: readonly Exercise[] = [
 
   // 2023-5: Asie J1 — Analyse (Équa diff, IPP, Suites d'intégrales)
   {
-    id: 'apmep-2023-asie-j1-ex1',
+    id: 'generic-2023-asie-j1-ex1',
     title: 'Asie 2023 (Jour 1) — Exercice 1 : Équation différentielle, IPP et suite d’intégrales',
     year: 2023,
     center: 'Asie',
@@ -238,14 +238,14 @@ export const ANNALES_2023: readonly Exercise[] = [
     theme: 'analyse',
     totalPoints: 5,
     recommendedMinutes: 50,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (Asie, mars 2023, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, mars 2023, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'On considère $(E) : y\' + 3y = 12$ et la suite $I_n = \\int_0^1 x^n e^{-3x}\\,\\mathrm{d}x$ pour $n \\ge 1$.',
     units: [
       {
-        id: 'apmep-2023-asie-j1-ex1-u1',
-        exerciseId: 'apmep-2023-asie-j1-ex1',
+        id: 'generic-2023-asie-j1-ex1-u1',
+        exerciseId: 'generic-2023-asie-j1-ex1',
         orderIndex: 0,
         label: 'Question 1 (Équation différentielle)',
         prompt: 'Résoudre $(E)$ sur $\\mathbb{R}$ et déterminer la solution $f$ telle que $f(0) = 2$.',
@@ -257,8 +257,8 @@ export const ANNALES_2023: readonly Exercise[] = [
           'Les solutions de $(E)$ sont $y(x) = C e^{-3x} + 4$ ($C \\in \\mathbb{R}$). Avec $f(0) = 2$, $C + 4 = 2 \\iff C = -2$, donc $f(x) = 4 - 2e^{-3x}$.',
       },
       {
-        id: 'apmep-2023-asie-j1-ex1-u2',
-        exerciseId: 'apmep-2023-asie-j1-ex1',
+        id: 'generic-2023-asie-j1-ex1-u2',
+        exerciseId: 'generic-2023-asie-j1-ex1',
         orderIndex: 1,
         label: 'Question 2 (Intégration par parties)',
         prompt: 'Calculer $I_1 = \\int_0^1 x e^{-3x}\\,\\mathrm{d}x$ par intégration par parties.',
@@ -270,8 +270,8 @@ export const ANNALES_2023: readonly Exercise[] = [
           '$I_1 = \\left[-\\frac{1}{3}x e^{-3x}\\right]_0^1 + \\frac{1}{3}\\int_0^1 e^{-3x}\\,\\mathrm{d}x = -\\frac{1}{3}e^{-3} + \\frac{1}{9}(1 - e^{-3}) = \\frac{1 - 4e^{-3}}{9}$.',
       },
       {
-        id: 'apmep-2023-asie-j1-ex1-u3',
-        exerciseId: 'apmep-2023-asie-j1-ex1',
+        id: 'generic-2023-asie-j1-ex1-u3',
+        exerciseId: 'generic-2023-asie-j1-ex1',
         orderIndex: 2,
         label: 'Question 3 (Limite de la suite d’intégrales)',
         prompt: 'Encadrer $I_n$ pour tout $n \\ge 1$ et déterminer $\\lim_{n \\to +\\infty} I_n$.',
@@ -289,7 +289,7 @@ export const ANNALES_2023: readonly Exercise[] = [
 
   // 2023-6: La Réunion J1 — Suites (Récurrence type 1 + Convergence monotone)
   {
-    id: 'apmep-2023-reunion-j1-ex3',
+    id: 'generic-2023-reunion-j1-ex3',
     title: 'La Réunion 2023 (Jour 1) — Exercice 3 : Récurrence explicite et convergence monotone',
     year: 2023,
     center: 'La Réunion',
@@ -298,14 +298,14 @@ export const ANNALES_2023: readonly Exercise[] = [
     theme: 'suites',
     totalPoints: 5,
     recommendedMinutes: 45,
-    apmepSourceLabel: 'Source : APMEP — Annales Terminale Générale (La Réunion, mars 2023, J1)',
-    apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+    genericSourceLabel: 'Source : Annales — Annales Terminale Générale (La Réunion, mars 2023, J1)',
+    genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
       'On considère la suite $(u_n)$ définie par $u_0 = 2$ et $u_{n+1} = \\frac{1}{2}u_n + 3$ pour tout $n \\in \\mathbb{N}$.',
     units: [
       {
-        id: 'apmep-2023-reu-j1-ex3-u1',
-        exerciseId: 'apmep-2023-reunion-j1-ex3',
+        id: 'generic-2023-reu-j1-ex3-u1',
+        exerciseId: 'generic-2023-reunion-j1-ex3',
         orderIndex: 0,
         label: 'Question 1 (Récurrence explicite — Type 1)',
         prompt: 'Démontrer par récurrence que pour tout $n \\in \\mathbb{N}$, $u_n = 6 - 4\\left(\\frac{1}{2}\\right)^n$.',
@@ -317,8 +317,8 @@ export const ANNALES_2023: readonly Exercise[] = [
           'Initialisation : $6 - 4(1/2)^0 = 2 = u_0$. Hérédité : soit $k \\in \\mathbb{N}$ tel que $u_k = 6 - 4(1/2)^k$. Alors $u_{k+1} = \\frac{1}{2}(6 - 4(1/2)^k) + 3 = 3 - 4(1/2)^{k+1} + 3 = 6 - 4(1/2)^{k+1}$. Conclusion : vraie pour tout $n \\in \\mathbb{N}$.',
       },
       {
-        id: 'apmep-2023-reu-j1-ex3-u2',
-        exerciseId: 'apmep-2023-reunion-j1-ex3',
+        id: 'generic-2023-reu-j1-ex3-u2',
+        exerciseId: 'generic-2023-reunion-j1-ex3',
         orderIndex: 1,
         label: 'Question 2 (Monotonie et convergence)',
         prompt: 'Montrer que $(u_n)$ est croissante et majorée par $6$, puis conclure sur sa convergence.',

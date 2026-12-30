@@ -51,7 +51,7 @@ function StudentExerciseContent() {
       </div>
 
       {loading ? (
-        <div className="text-sm text-slate-600">Chargement de l’exercice APMEP…</div>
+        <div className="text-sm text-slate-600">Chargement de l’exercice Annales…</div>
       ) : !exercise ? (
         <div className="rounded-xl border border-rose-200 bg-rose-50 p-5 text-sm text-rose-800">
           Exercice introuvable.

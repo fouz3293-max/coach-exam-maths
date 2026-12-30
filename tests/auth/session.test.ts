@@ -34,8 +34,8 @@ describe('HMAC Session & QR Upload Bridge Tokens (Review Focus #3)', () => {
       {
         studentId: 'stu-demo-1',
         classId: 'cls-demo-1',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
-        unitId: 'apmep-2024-metropole-j1-ex2-u1',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
+        unitId: 'generic-2024-metropole-j1-ex2-u1',
         mode: 'step_by_step',
         maxPages: 1,
       },
@@ -63,7 +63,7 @@ describe('HMAC Session & QR Upload Bridge Tokens (Review Focus #3)', () => {
       {
         studentId: 'stu-demo-1',
         classId: 'cls-demo-1',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
         mode: 'step_by_step',
         maxPages: 1,
       },

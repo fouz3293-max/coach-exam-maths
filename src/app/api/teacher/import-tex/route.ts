@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { splitApmepExamTex } from '@/lib/apmep/tex-splitter';
+import { splitApmepExamTex } from '@/lib/generic/tex-splitter';
 import { getGradingProvider } from '@/lib/grading/providers';
 import { AiSegmentationOutputSchema } from '@/lib/grading/schema';
 import { getDataStore } from '@/lib/storage';
@@ -32,8 +32,8 @@ const PublishActionSchema = z.object({
     theme: z.enum(['suites', 'analyse', 'probabilites', 'espace']),
     totalPoints: z.number().positive(),
     recommendedMinutes: z.number().int().min(10).max(180).default(45),
-    apmepSourceLabel: z.string().min(5),
-    apmepUrl: z
+    genericSourceLabel: z.string().min(5),
+    genericUrl: z
       .string()
       .url()
       .refine((raw) => {
@@ -41,12 +41,12 @@ const PublishActionSchema = z.object({
           const u = new URL(raw);
           return (
             u.protocol === 'https:' &&
-            (u.hostname === 'apmep.fr' || u.hostname === 'www.apmep.fr')
+            (u.hostname === 'generic.fr' || u.hostname === 'www.generic.fr')
           );
         } catch {
           return false;
         }
-      }, 'Le lien source doit pointer vers https://www.apmep.fr/.'),
+      }, 'Le lien source doit pointer vers https://www.generic.fr/.'),
     context: z.string().min(5),
     figureUrls: z
       .array(
@@ -137,7 +137,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const now = new Date().toISOString();
     const exerciseId =
       input.id ??
-      `apmep-${input.year}-${input.center.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-ex${input.exerciseNumber}-${crypto.randomBytes(3).toString('hex')}`;
+      `generic-${input.year}-${input.center.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-ex${input.exerciseNumber}-${crypto.randomBytes(3).toString('hex')}`;
 
     const exercise: Exercise = {
       id: exerciseId,
@@ -149,10 +149,10 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       theme: input.theme,
       totalPoints: input.totalPoints,
       recommendedMinutes: input.recommendedMinutes,
-      apmepSourceLabel: input.apmepSourceLabel.includes('APMEP')
-        ? input.apmepSourceLabel
-        : `Source : APMEP — ${input.apmepSourceLabel}`,
-      apmepUrl: input.apmepUrl,
+      genericSourceLabel: input.genericSourceLabel.includes('Annales')
+        ? input.genericSourceLabel
+        : `Source : Annales — ${input.genericSourceLabel}`,
+      genericUrl: input.genericUrl,
       context: input.context,
       figureUrls: input.figureUrls ?? [],
       units: input.units.map((u, idx) => ({

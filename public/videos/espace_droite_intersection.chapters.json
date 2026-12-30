@@ -1,0 +1,34 @@
+{
+  "slug": "espace_droite_intersection",
+  "totalDurationSec": 41.71,
+  "chapters": [
+    {
+      "sceneId": "s01_intro",
+      "stepBadge": "1",
+      "title": "1. Présentation & formule clé",
+      "startSec": 0.0,
+      "durationSec": 7.49
+    },
+    {
+      "sceneId": "s02_method",
+      "stepBadge": "2",
+      "title": "2. Méthode officielle",
+      "startSec": 7.49,
+      "durationSec": 14.57
+    },
+    {
+      "sceneId": "s03_example",
+      "stepBadge": "3",
+      "title": "3. Exemple type Bac corrigé",
+      "startSec": 22.06,
+      "durationSec": 14.36
+    },
+    {
+      "sceneId": "s04_outro",
+      "stepBadge": "4",
+      "title": "4. Piège à éviter & réflexe clé",
+      "startSec": 36.42,
+      "durationSec": 5.29
+    }
+  ]
+}

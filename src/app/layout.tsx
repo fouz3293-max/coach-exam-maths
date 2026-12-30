@@ -3,9 +3,9 @@ import 'katex/dist/katex.min.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Coach Bac Maths — Terminale Générale (APMEP)',
+  title: 'Coach Bac Maths — Terminale Générale (Annales)',
   description:
-    'Entraînement adaptatif, correction IA (en ligne ou photo papier) et suivi personnalisé basés exclusivement sur les annales du Bac Terminale Générale (APMEP).',
+    'Entraînement adaptatif, correction IA (en ligne ou photo papier) et suivi personnalisé basés exclusivement sur les annales du Bac Terminale Générale (Annales).',
 };
 
 export default function RootLayout({

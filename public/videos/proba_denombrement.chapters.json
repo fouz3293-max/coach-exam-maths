@@ -1,0 +1,34 @@
+{
+  "slug": "proba_denombrement",
+  "totalDurationSec": 39.84,
+  "chapters": [
+    {
+      "sceneId": "s01_intro",
+      "stepBadge": "1",
+      "title": "1. Présentation & formule clé",
+      "startSec": 0.0,
+      "durationSec": 8.97
+    },
+    {
+      "sceneId": "s02_method",
+      "stepBadge": "2",
+      "title": "2. Méthode officielle",
+      "startSec": 8.97,
+      "durationSec": 15.32
+    },
+    {
+      "sceneId": "s03_example",
+      "stepBadge": "3",
+      "title": "3. Exemple type Bac corrigé",
+      "startSec": 24.29,
+      "durationSec": 9.48
+    },
+    {
+      "sceneId": "s04_outro",
+      "stepBadge": "4",
+      "title": "4. Piège à éviter & réflexe clé",
+      "startSec": 33.77,
+      "durationSec": 6.07
+    }
+  ]
+}

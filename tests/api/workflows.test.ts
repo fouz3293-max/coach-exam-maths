@@ -90,10 +90,10 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
       classId: 'cls-demo-1',
       title: 'DM Souple',
       targetType: 'exercise',
-      exerciseId: 'apmep-2024-metropole-j1-ex2',
+      exerciseId: 'generic-2024-metropole-j1-ex2',
       mode: 'step_by_step',
       archetypeIds: ['suites_aux_geom'],
-      targetUnitIds: ['apmep-2024-metropole-j1-ex2-u1'],
+      targetUnitIds: ['generic-2024-metropole-j1-ex2-u1'],
       studentIds: [],
       dueAt: pastDue,
       blockAfterDueDate: false,
@@ -104,8 +104,8 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
         method: 'POST',
         cookieToken: student1Token,
         body: {
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
-          unitId: 'apmep-2024-metropole-j1-ex2-u1',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
+          unitId: 'generic-2024-metropole-j1-ex2-u1',
           assignmentId: softAsg.id,
           mode: 'step_by_step',
           modality: 'online',
@@ -125,10 +125,10 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
       classId: 'cls-demo-1',
       title: 'DM Strict',
       targetType: 'exercise',
-      exerciseId: 'apmep-2024-metropole-j1-ex2',
+      exerciseId: 'generic-2024-metropole-j1-ex2',
       mode: 'step_by_step',
       archetypeIds: ['suites_aux_geom'],
-      targetUnitIds: ['apmep-2024-metropole-j1-ex2-u1'],
+      targetUnitIds: ['generic-2024-metropole-j1-ex2-u1'],
       studentIds: [],
       dueAt: pastDue,
       blockAfterDueDate: true,
@@ -139,8 +139,8 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
         method: 'POST',
         cookieToken: student1Token,
         body: {
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
-          unitId: 'apmep-2024-metropole-j1-ex2-u1',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
+          unitId: 'generic-2024-metropole-j1-ex2-u1',
           assignmentId: strictAsg.id,
           mode: 'step_by_step',
           modality: 'online',
@@ -160,10 +160,10 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
       classId: 'cls-demo-1',
       title: 'DM Unique',
       targetType: 'exercise',
-      exerciseId: 'apmep-2024-metropole-j1-ex2',
+      exerciseId: 'generic-2024-metropole-j1-ex2',
       mode: 'step_by_step',
       archetypeIds: ['suites_aux_geom'],
-      targetUnitIds: ['apmep-2024-metropole-j1-ex2-u1'],
+      targetUnitIds: ['generic-2024-metropole-j1-ex2-u1'],
       studentIds: [],
       dueAt: futureDue,
       blockAfterDueDate: false,
@@ -173,8 +173,8 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
     await store.createAttempt({
       studentId: 'stu-demo-2',
       classId: 'cls-demo-1',
-      exerciseId: 'apmep-2024-metropole-j1-ex2',
-      unitId: 'apmep-2024-metropole-j1-ex2-u1',
+      exerciseId: 'generic-2024-metropole-j1-ex2',
+      unitId: 'generic-2024-metropole-j1-ex2-u1',
       assignmentId: asg.id,
       mode: 'step_by_step',
       modality: 'paper_photo',
@@ -191,8 +191,8 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
         method: 'POST',
         cookieToken: student2Token,
         body: {
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
-          unitId: 'apmep-2024-metropole-j1-ex2-u1',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
+          unitId: 'generic-2024-metropole-j1-ex2-u1',
           assignmentId: asg.id,
           mode: 'step_by_step',
           modality: 'online',
@@ -210,8 +210,8 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
         method: 'POST',
         cookieToken: student2Token,
         body: {
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
-          unitId: 'apmep-2024-metropole-j1-ex2-u1',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
+          unitId: 'generic-2024-metropole-j1-ex2-u1',
           assignmentId: asg.id,
           mode: 'step_by_step',
           modality: 'online',
@@ -233,7 +233,7 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
           comment: 'Initialisation retrouvée sur la marge de la copie.',
           unitEvaluations: [
             {
-              unitId: 'apmep-2024-ce-j1-ex1-u1',
+              unitId: 'generic-2024-ce-j1-ex1-u1',
               unitLabel: 'Question 1',
               archetypeId: 'suites_rec_type3',
               scorePoints: 2.25,
@@ -267,7 +267,7 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
     expect(csvBody).toContain('Lucas M.');
   });
 
-  it('parses and publishes an APMEP .tex file through /api/teacher/import-tex', async () => {
+  it('parses and publishes an Annales .tex file through /api/teacher/import-tex', async () => {
     const parseRes = await importTex(
       makeRequest('http://localhost/api/teacher/import-tex', {
         method: 'POST',
@@ -302,8 +302,8 @@ describe('Core API Routes & Security Guards (Review Focus #3 & #5)', () => {
             theme: 'suites',
             totalPoints: 5,
             recommendedMinutes: 45,
-            apmepSourceLabel: 'Source : APMEP — Antilles-Guyane 2025',
-            apmepUrl: 'https://www.apmep.fr/Annales-Terminale-Generale',
+            genericSourceLabel: 'Source : Annales — Antilles-Guyane 2025',
+            genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
             context: 'Soit $(u_n)$ définie par $u_0 = 1$ et $u_{n+1} = 0,5u_n + 3$.',
             units: [
               {

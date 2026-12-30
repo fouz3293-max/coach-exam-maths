@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DEFAULT_ARCHETYPES } from '@/domain/archetypes';
-import { SEED_EXERCISES } from '@/lib/apmep/seed-bank';
+import { SEED_EXERCISES } from '@/lib/generic/seed-bank';
 import type {
   AiEvaluation,
   Archetype,
@@ -17,12 +17,14 @@ import type {
   Student,
   Teacher,
   TeacherOverride,
+  JepEntry,
 } from '@/domain/types';
 import type {
   DataStore,
   NewAssignmentInput,
   NewAttemptInput,
   NewRemediationInput,
+  NewJepEntryInput,
 } from './types';
 
 interface LocalDatabaseState {
@@ -36,9 +38,14 @@ interface LocalDatabaseState {
   remediationItems: RemediationItem[];
   assignments: Assignment[];
   qrTokens: QrUploadToken[];
+  jepEntries?: JepEntry[];
 }
 
 export function hashPassword(password: string): string {
+  return crypto.createHash('sha256').update(`bac-maths-generic::${password}`).digest('hex');
+}
+
+export function hashPasswordLegacy(password: string): string {
   return crypto.createHash('sha256').update(`bac-maths-apmep::${password}`).digest('hex');
 }
 
@@ -115,8 +122,8 @@ function createInitialDemoState(): LocalDatabaseState {
       id: 'att-demo-1',
       studentId: 'stu-demo-1',
       classId,
-      exerciseId: 'apmep-2024-metropole-j1-ex2',
-      unitId: 'apmep-2024-metropole-j1-ex2-u1',
+      exerciseId: 'generic-2024-metropole-j1-ex2',
+      unitId: 'generic-2024-metropole-j1-ex2-u1',
       mode: 'step_by_step',
       modality: 'online',
       onlineAnswer:
@@ -141,7 +148,7 @@ function createInitialDemoState(): LocalDatabaseState {
         gradedAt: twoDaysAgo,
         unitEvaluations: [
           {
-            unitId: 'apmep-2024-metropole-j1-ex2-u1',
+            unitId: 'generic-2024-metropole-j1-ex2-u1',
             unitLabel: 'Questions 1a–1c',
             archetypeId: 'suites_aux_geom',
             scorePoints: 2.5,
@@ -165,8 +172,8 @@ function createInitialDemoState(): LocalDatabaseState {
       id: 'att-demo-2',
       studentId: 'stu-demo-1',
       classId,
-      exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
-      unitId: 'apmep-2024-ce-j1-ex1-u1',
+      exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
+      unitId: 'generic-2024-ce-j1-ex1-u1',
       mode: 'step_by_step',
       modality: 'online',
       onlineAnswer:
@@ -190,7 +197,7 @@ function createInitialDemoState(): LocalDatabaseState {
         gradedAt: oneDayAgo,
         unitEvaluations: [
           {
-            unitId: 'apmep-2024-ce-j1-ex1-u1',
+            unitId: 'generic-2024-ce-j1-ex1-u1',
             unitLabel: 'Question 1',
             archetypeId: 'suites_rec_type3',
             scorePoints: 0.9,
@@ -215,8 +222,8 @@ function createInitialDemoState(): LocalDatabaseState {
       id: 'att-demo-3',
       studentId: 'stu-demo-2',
       classId,
-      exerciseId: 'apmep-2024-metropole-j2-ex1',
-      unitId: 'apmep-2024-met-j2-ex1-u2',
+      exerciseId: 'generic-2024-metropole-j2-ex1',
+      unitId: 'generic-2024-met-j2-ex1-u2',
       mode: 'step_by_step',
       modality: 'online',
       onlineAnswer:
@@ -240,7 +247,7 @@ function createInitialDemoState(): LocalDatabaseState {
         gradedAt: oneDayAgo,
         unitEvaluations: [
           {
-            unitId: 'apmep-2024-met-j2-ex1-u2',
+            unitId: 'generic-2024-met-j2-ex1-u2',
             unitLabel: 'Question 2',
             archetypeId: 'analyse_tvi',
             scorePoints: 1.0,
@@ -267,8 +274,8 @@ function createInitialDemoState(): LocalDatabaseState {
       id: 'rem-demo-1',
       studentId: 'stu-demo-1',
       archetypeId: 'suites_rec_type3',
-      exerciseId: 'apmep-2023-polynesie-j1-ex2',
-      unitId: 'apmep-2023-poly-j1-ex2-u1',
+      exerciseId: 'generic-2023-polynesie-j1-ex2',
+      unitId: 'generic-2023-poly-j1-ex2-u1',
       reason: 'blocking_criterion',
       reviewStage: 0,
       dueAt: oneDayAgo,
@@ -286,8 +293,8 @@ function createInitialDemoState(): LocalDatabaseState {
       mode: 'step_by_step',
       archetypeIds: ['suites_rec_type3', 'suites_aux_geom'],
       targetUnitIds: [
-        'apmep-2024-ce-j1-ex1-u1',
-        'apmep-2024-an-j1-ex3-u2',
+        'generic-2024-ce-j1-ex1-u1',
+        'generic-2024-an-j1-ex3-u2',
       ],
       studentIds: [],
       dueAt: new Date(Date.now() + 5 * 24 * 60 * 60 * 1000).toISOString(),
@@ -324,6 +331,7 @@ function createInitialDemoState(): LocalDatabaseState {
     remediationItems,
     assignments,
     qrTokens: [],
+    jepEntries: [],
   };
 }
 
@@ -341,14 +349,16 @@ export class LocalJsonDataStore implements DataStore {
       const initial = createInitialDemoState();
       fs.writeFileSync(this.storePath, JSON.stringify(initial, null, 2), 'utf8');
     } else {
-      // Merge any newly added SEED_EXERCISES into existing local store without overwriting user data
+      // Update existing SEED_EXERCISES with latest fixes and add new ones without overwriting user data
       const current = this.readState();
+      const seedMap = new Map(SEED_EXERCISES.map((e) => [e.id, e]));
+      current.exercises = current.exercises.map((e) => seedMap.get(e.id) ?? e);
       const existingIds = new Set(current.exercises.map((e) => e.id));
       const missing = SEED_EXERCISES.filter((e) => !existingIds.has(e.id));
       if (missing.length > 0) {
         current.exercises.push(...missing);
-        this.writeState(current);
       }
+      this.writeState(current);
     }
   }
 
@@ -379,11 +389,21 @@ export class LocalJsonDataStore implements DataStore {
     const state = this.readState();
     const normalized = email.trim().toLowerCase();
     const expectedHash = hashPassword(password);
-    return (
-      state.teachers.find(
-        (t) => t.email.toLowerCase() === normalized && t.passwordHash === expectedHash,
-      ) ?? null
+    const legacyHash = hashPasswordLegacy(password);
+    const teacher = state.teachers.find(
+      (t) =>
+        t.email.toLowerCase() === normalized &&
+        (t.passwordHash === expectedHash || t.passwordHash === legacyHash),
     );
+    if (teacher && teacher.passwordHash !== expectedHash) {
+      await this.mutate((s) => {
+        const idx = s.teachers.findIndex((t) => t.id === teacher.id);
+        if (idx !== -1) {
+          s.teachers[idx] = { ...s.teachers[idx], passwordHash: expectedHash };
+        }
+      });
+    }
+    return teacher ?? null;
   }
 
   async getTeacherById(id: string): Promise<Teacher | null> {
@@ -840,6 +860,55 @@ export class LocalJsonDataStore implements DataStore {
         consumed,
       };
       return { ok: true as const, uploadedPhotoUrls: nextUrls, consumed };
+    });
+  }
+
+  // JEP (Journal d'Erreurs et de Progrès)
+  async listJepEntriesByStudent(studentId: string): Promise<JepEntry[]> {
+    const state = this.readState();
+    const entries = state.jepEntries ?? [];
+    return entries
+      .filter((e) => e.studentId === studentId)
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async createJepEntry(input: NewJepEntryInput): Promise<JepEntry> {
+    const entry: JepEntry = {
+      id: `jep-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      createdAt: new Date().toISOString(),
+      ...input,
+    };
+    return this.mutate((state) => {
+      if (!state.jepEntries) {
+        state.jepEntries = [];
+      }
+      state.jepEntries.unshift(entry);
+      return entry;
+    });
+  }
+
+  async updateJepEntry(
+    id: string,
+    patch: Partial<Pick<JepEntry, 'resolved' | 'resolvedAt' | 'errorDescription' | 'actionPlan' | 'category'>>,
+  ): Promise<JepEntry | null> {
+    return this.mutate((state) => {
+      if (!state.jepEntries) return null;
+      const idx = state.jepEntries.findIndex((e) => e.id === id);
+      if (idx === -1) return null;
+      const updated: JepEntry = { ...state.jepEntries[idx], ...patch };
+      state.jepEntries[idx] = updated;
+      return updated;
+    });
+  }
+
+  async deleteJepEntry(id: string, studentId: string): Promise<boolean> {
+    return this.mutate((state) => {
+      if (!state.jepEntries) return false;
+      const initialLength = state.jepEntries.length;
+      state.jepEntries = state.jepEntries.filter(
+        (e) => !(e.id === id && e.studentId === studentId),
+      );
+      return state.jepEntries.length < initialLength;
     });
   }
 }

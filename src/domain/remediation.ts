@@ -72,7 +72,7 @@ export function evaluateRemediationUpdate(
         ? 'blocking_criterion'
         : 'failed_score';
 
-      // Find up to 2 distinct unmastered APMEP units of the same archetype (different from current unit)
+      // Find up to 2 distinct unmastered Annales units of the same archetype (different from current unit)
       const candidates = allExercises.flatMap((ex) =>
         ex.units
           .filter(

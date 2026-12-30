@@ -10,18 +10,27 @@ import {
   Flame,
   LogOut,
   Target,
+  Sparkles,
+  PlayCircle,
 } from 'lucide-react';
 import {
   THEME_LABELS,
   type Archetype,
   type Assignment,
+  type Attempt,
   type Exercise,
+  type JepEntry,
   type RemediationItem,
   type StudentStats,
   type ThemeId,
 } from '@/domain/types';
 import { MasteryMap } from '@/components/student/MasteryMap';
 import { MathText } from '@/components/math/MathText';
+import { ArchetypeVideoModal } from '@/components/math/ArchetypeVideoModal';
+import { JepTable } from '@/components/student/JepTable';
+import { BadgesDisplay } from '@/components/student/BadgesDisplay';
+import { BacScoreSimulator } from '@/components/student/BacScoreSimulator';
+import { computeBadges } from '@/domain/gamification';
 
 interface DashboardPayload {
   student: {
@@ -36,6 +45,7 @@ interface DashboardPayload {
   exercises: Exercise[];
   remediationQueue: Array<RemediationItem & { isDueNow: boolean }>;
   assignments: Array<Assignment & { completed: boolean; nextUnitId?: string }>;
+  recentAttempts?: Attempt[];
 }
 
 export default function StudentDashboardPage() {
@@ -48,6 +58,23 @@ export default function StudentDashboardPage() {
   );
   const [themeFilter, setThemeFilter] = useState<ThemeId | 'all'>('all');
   const [yearFilter, setYearFilter] = useState<number | 'all'>('all');
+  const [jepEntries, setJepEntries] = useState<JepEntry[]>([]);
+  const [activeVideoArchetype, setActiveVideoArchetype] =
+    useState<Archetype | null>(null);
+
+  const loadJep = () => {
+    fetch('/api/student/jep')
+      .then(async (res) => {
+        if (!res.ok) return;
+        const d = (await res.json()) as { entries: JepEntry[] };
+        setJepEntries(d.entries);
+      })
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    loadJep();
+  }, []);
 
   useEffect(() => {
     fetch('/api/student/dashboard')
@@ -118,14 +145,23 @@ export default function StudentDashboardPage() {
             Bonjour, {data.student?.displayName}
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={() => void handleLogout()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Déconnexion
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href="/eleve/detecteur"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-bold text-purple-700 shadow-2xs transition hover:bg-purple-100"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-purple-600" />
+            Mode Détecteur d’erreurs
+          </Link>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Déconnexion
+          </button>
+        </div>
       </header>
 
       {/* KPI Strip */}
@@ -183,7 +219,7 @@ export default function StudentDashboardPage() {
           {data.assignments.filter((a) => !a.completed).length === 0 &&
           data.remediationQueue.length === 0 ? (
             <p className="rounded-xl bg-emerald-50 p-4 text-sm text-emerald-900">
-              Rien en attente ! Choisis un exercice d’annale APMEP ou un archétype ci-dessous pour progresser.
+              Rien en attente ! Choisis un exercice d’annale Annales ou un archétype ci-dessous pour progresser.
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -309,13 +345,30 @@ export default function StudentDashboardPage() {
         />
       </section>
 
-      {/* Catalog: Full APMEP Exercises vs Archetype filter */}
+      {/* Simulator of Bac Score Potential */}
+      <section>
+        <BacScoreSimulator stats={data.stats} archetypes={data.archetypes} />
+      </section>
+
+      {/* Badges & Achievements */}
+      <section>
+        <BadgesDisplay
+          badges={computeBadges(data.recentAttempts ?? [], jepEntries.length)}
+        />
+      </section>
+
+      {/* Journal d'Erreurs et de Progrès (JEP) */}
+      <section id="jep">
+        <JepTable entries={jepEntries} onEntryUpdated={loadJep} />
+      </section>
+
+      {/* Catalog: Full Annales Exercises vs Archetype filter */}
       <section id="catalogue" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-indigo-600" />
             <h2 className="text-lg font-bold text-slate-900">
-              Banque d’annales APMEP
+              Banque d’annales officielles
             </h2>
           </div>
 
@@ -340,7 +393,7 @@ export default function StudentDashboardPage() {
               }
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
             >
-              <option value="all">Toutes les années (2023–2026)</option>
+              <option value="all">Toutes les années (2021–2026)</option>
               {availableYears.map((y) => (
                 <option key={y} value={y}>
                   Session {y}
@@ -395,20 +448,24 @@ export default function StudentDashboardPage() {
                     <MathText inline content={ex.title} />
                   </h3>
                   <div className="mt-3 flex flex-wrap gap-1.5">
-                    {ex.units.map((u) => (
-                      <span
-                        key={u.id}
-                        className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700"
-                      >
-                        <MathText
-                          inline
-                          content={
-                            archById.get(u.primaryArchetypeId)?.shortTitle ??
-                            u.primaryArchetypeId
-                          }
-                        />
-                      </span>
-                    ))}
+                    {ex.units.map((u) => {
+                      const arch = archById.get(u.primaryArchetypeId);
+                      return (
+                        <button
+                          key={u.id}
+                          type="button"
+                          onClick={() => arch && setActiveVideoArchetype(arch)}
+                          title="Cliquer pour voir la capsule vidéo méthode de cet archétype"
+                          className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800"
+                        >
+                          <PlayCircle className="h-3 w-3 text-rose-500" />
+                          <MathText
+                            inline
+                            content={arch?.shortTitle ?? u.primaryArchetypeId}
+                          />
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -451,18 +508,42 @@ export default function StudentDashboardPage() {
                       {ex.center} {ex.year} — {u.label}
                     </div>
                   </div>
-                  <Link
-                    href={`/eleve/entrainement/${encodeURIComponent(u.id)}`}
-                    className="shrink-0 rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
-                  >
-                    Travailler
-                  </Link>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    {archById.get(u.primaryArchetypeId) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setActiveVideoArchetype(
+                            archById.get(u.primaryArchetypeId) ?? null,
+                          )
+                        }
+                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                      >
+                        <PlayCircle className="h-3.5 w-3.5" />
+                        Vidéo
+                      </button>
+                    )}
+                    <Link
+                      href={`/eleve/entrainement/${encodeURIComponent(u.id)}`}
+                      className="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                    >
+                      Travailler
+                    </Link>
+                  </div>
                 </div>
               )),
             )}
           </div>
         )}
       </section>
+
+      {activeVideoArchetype && (
+        <ArchetypeVideoModal
+          isOpen={Boolean(activeVideoArchetype)}
+          onClose={() => setActiveVideoArchetype(null)}
+          archetype={activeVideoArchetype}
+        />
+      )}
     </main>
   );
 }

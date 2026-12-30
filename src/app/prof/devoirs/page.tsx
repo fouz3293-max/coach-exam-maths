@@ -39,6 +39,8 @@ export default function TeacherAssignmentsPage() {
   const [selectedArchetypes, setSelectedArchetypes] = useState<string[]>([
     'suites_rec_type3',
   ]);
+  const [assigneeMode, setAssigneeMode] = useState<'all' | 'specific'>('all');
+  const [selectedStudentIds, setSelectedStudentIds] = useState<string[]>([]);
   const [dueDate, setDueDate] = useState(
     new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
   );
@@ -88,6 +90,20 @@ export default function TeacherAssignmentsPage() {
     );
   };
 
+  const toggleStudent = (id: string) => {
+    setSelectedStudentIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
+    );
+  };
+
+  const selectAllStudents = () => {
+    setSelectedStudentIds(students.map((s) => s.id));
+  };
+
+  const clearStudents = () => {
+    setSelectedStudentIds([]);
+  };
+
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedClassId || !title.trim()) return;
@@ -101,6 +117,7 @@ export default function TeacherAssignmentsPage() {
         exerciseId: targetType === 'exercise' ? exerciseId : undefined,
         mode,
         archetypeIds: targetType === 'archetypes' ? selectedArchetypes : [],
+        studentIds: assigneeMode === 'specific' ? selectedStudentIds : [],
         dueAt: new Date(`${dueDate}T23:59:00.000Z`).toISOString(),
         blockAfterDueDate,
       }),
@@ -111,7 +128,11 @@ export default function TeacherAssignmentsPage() {
       return;
     }
     setTitle('');
-    setMessage('Devoir assigné à la classe !');
+    setMessage(
+      assigneeMode === 'specific'
+        ? `Devoir différencié assigné à ${selectedStudentIds.length} élève(s) sélectionné(s) !`
+        : 'Devoir assigné à toute la classe !',
+    );
     await loadData(selectedClassId);
   };
 
@@ -123,7 +144,7 @@ export default function TeacherAssignmentsPage() {
             Devoirs & Missions ciblées
           </h1>
           <p className="text-sm text-slate-600">
-            Assigner une série d’archétypes précis ou un exercice complet APMEP (Pas à pas ou Bac blanc).
+            Assigner une série d’archétypes précis ou un exercice complet Annales (Pas à pas ou Bac blanc).
           </p>
         </div>
 
@@ -160,8 +181,91 @@ export default function TeacherAssignmentsPage() {
         className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
       >
         <h2 className="text-base font-bold text-slate-900">
-          Créer un nouveau devoir ({students.length} élève(s))
+          Créer un nouveau devoir {assigneeMode === 'all' ? `(toute la classe · ${students.length} élèves)` : `(différencié · ${selectedStudentIds.length} sélectionné(s))`}
         </h2>
+
+        {/* Audience / Cible du devoir */}
+        <div className="rounded-xl border border-indigo-100 bg-indigo-50/40 p-3.5 space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-xs font-bold text-indigo-900 uppercase tracking-wide">
+              Destinataires du devoir (Différenciation pédagogique)
+            </span>
+            <div className="inline-flex rounded-lg border border-indigo-200 bg-white p-0.5 text-xs font-semibold">
+              <button
+                type="button"
+                onClick={() => setAssigneeMode('all')}
+                className={`rounded-md px-3 py-1 transition ${
+                  assigneeMode === 'all'
+                    ? 'bg-indigo-600 text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Toute la classe ({students.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => setAssigneeMode('specific')}
+                className={`rounded-md px-3 py-1 transition ${
+                  assigneeMode === 'specific'
+                    ? 'bg-indigo-600 text-white shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Élèves ciblés ({selectedStudentIds.length})
+              </button>
+            </div>
+          </div>
+
+          {assigneeMode === 'specific' && (
+            <div className="pt-2 border-t border-indigo-200/60">
+              <div className="flex items-center justify-between text-xs text-slate-600 mb-2">
+                <span>Sélectionne les élèves concernés par cette remédiation ou ce parcours avancé :</span>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={selectAllStudents}
+                    className="font-semibold text-indigo-600 hover:underline"
+                  >
+                    Tout cocher
+                  </button>
+                  <span>·</span>
+                  <button
+                    type="button"
+                    onClick={clearStudents}
+                    className="font-semibold text-slate-500 hover:underline"
+                  >
+                    Effacer
+                  </button>
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {students.map((stu) => {
+                  const isChecked = selectedStudentIds.includes(stu.id);
+                  return (
+                    <button
+                      key={stu.id}
+                      type="button"
+                      onClick={() => toggleStudent(stu.id)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-medium transition ${
+                        isChecked
+                          ? 'border border-indigo-500 bg-indigo-600 text-white shadow-2xs'
+                          : 'border border-slate-300 bg-white text-slate-700 hover:border-indigo-300'
+                      }`}
+                    >
+                      <span className={`h-2 w-2 rounded-full ${isChecked ? 'bg-white' : 'bg-slate-300'}`} />
+                      {stu.displayName}
+                    </button>
+                  );
+                })}
+              </div>
+              {selectedStudentIds.length === 0 && (
+                <p className="mt-1.5 text-xs text-amber-700 font-medium">
+                  ⚠️ Sélectionne au moins un élève pour créer ce devoir différencié.
+                </p>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="grid gap-4 md:grid-cols-3">
           <div className="md:col-span-2">
@@ -207,7 +311,7 @@ export default function TeacherAssignmentsPage() {
               checked={targetType === 'exercise'}
               onChange={() => setTargetType('exercise')}
             />
-            Exercice complet APMEP
+            Exercice complet Annales
           </label>
 
           <select
@@ -278,9 +382,20 @@ export default function TeacherAssignmentsPage() {
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
-                  <MathText inline content={asg.title} />
-                </h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-bold text-slate-900">
+                    <MathText inline content={asg.title} />
+                  </h3>
+                  {asg.studentIds && asg.studentIds.length > 0 ? (
+                    <span className="rounded-full bg-purple-100 px-2 py-0.5 text-[10px] font-bold text-purple-800">
+                      Différencié ({asg.studentIds.length} élève{asg.studentIds.length > 1 ? 's' : ''})
+                    </span>
+                  ) : (
+                    <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700">
+                      Classe entière
+                    </span>
+                  )}
+                </div>
                 <div className="text-xs text-slate-500">
                   Échéance : {new Date(asg.dueAt).toLocaleDateString('fr-FR')} ·{' '}
                   {asg.mode === 'bac_blanc' ? 'Bac blanc' : 'Pas à pas'} ·{' '}

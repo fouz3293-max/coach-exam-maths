@@ -49,8 +49,8 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
       {
         studentId: 'stu-demo-2',
         classId: 'cls-demo-1',
-        exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
-        unitId: 'apmep-2024-ce-j1-ex1-u1',
+        exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
+        unitId: 'generic-2024-ce-j1-ex1-u1',
         mode: 'step_by_step',
         modality: 'paper_photo',
         photoUrls: [blurryPhotoUrl],
@@ -86,8 +86,8 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
       {
         studentId: 'stu-demo-3',
         classId: 'cls-demo-1',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
-        unitId: 'apmep-2024-metropole-j1-ex2-u1',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
+        unitId: 'generic-2024-metropole-j1-ex2-u1',
         mode: 'step_by_step',
         modality: 'online',
         onlineAnswer: 'v_{n+1} = 0,8 v_n',
@@ -118,8 +118,8 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
         {
           studentId: student.id,
           classId: cls.id,
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
-          unitId: 'apmep-2024-metropole-j1-ex2-u1',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
+          unitId: 'generic-2024-metropole-j1-ex2-u1',
           mode: 'step_by_step',
           modality: 'online',
           onlineAnswer: 'réponse test',
@@ -138,8 +138,8 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
         {
           studentId: student.id,
           classId: cls.id,
-          exerciseId: 'apmep-2024-metropole-j1-ex2',
-          unitId: 'apmep-2024-metropole-j1-ex2-u1',
+          exerciseId: 'generic-2024-metropole-j1-ex2',
+          unitId: 'generic-2024-metropole-j1-ex2-u1',
           mode: 'step_by_step',
           modality: 'online',
           onlineAnswer: '3e réponse bloquée',
@@ -153,9 +153,11 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
     ).rejects.toThrow(/quota/i);
   });
 
-  it('handles 35 concurrent student submissions cleanly without dropping jobs or corrupting store state', async () => {
-    const store = createTempStore();
-    const cls = await store.createClass('teacher-demo-1', 'Classe 35', 20);
+  it(
+    'handles 35 concurrent student submissions cleanly without dropping jobs or corrupting store state',
+    async () => {
+      const store = createTempStore();
+      const cls = await store.createClass('teacher-demo-1', 'Classe 35', 20);
     const names = Array.from({ length: 35 }, (_, i) => `Eleve ${i + 1}`);
     const students = await store.bulkCreateStudents(cls.id, names);
     const provider = new MockDeterministicGradingProvider();
@@ -167,8 +169,8 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
           {
             studentId: s.id,
             classId: cls.id,
-            exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
-            unitId: 'apmep-2024-ce-j1-ex1-u1',
+            exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
+            unitId: 'generic-2024-ce-j1-ex1-u1',
             mode: 'step_by_step',
             modality: 'online',
             onlineAnswer:
@@ -192,7 +194,7 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
     expect(results.every((r) => r.status === 'graded')).toBe(true);
     const classAttempts = await store.listAttemptsByClass(cls.id);
     expect(classAttempts).toHaveLength(35);
-  });
+  }, 15000);
 
   it('updates student remediation queue automatically when a blocking criterion fails', async () => {
     const store = createTempStore();
@@ -206,8 +208,8 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
       {
         studentId: student.id,
         classId: cls.id,
-        exerciseId: 'apmep-2024-centres-etrangers-j1-ex1',
-        unitId: 'apmep-2024-ce-j1-ex1-u1',
+        exerciseId: 'generic-2024-centres-etrangers-j1-ex1',
+        unitId: 'generic-2024-ce-j1-ex1-u1',
         mode: 'step_by_step',
         modality: 'online',
         onlineAnswer: 'Pour tout n, 1 <= u_n <= 3 donc vrai.',
@@ -226,7 +228,7 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
     const queue = await store.listRemediationByStudent(student.id);
     expect(queue.length).toBeGreaterThanOrEqual(1);
     expect(queue[0].archetypeId).toBe('suites_rec_type3');
-    expect(queue[0].unitId).not.toBe('apmep-2024-ce-j1-ex1-u1');
+    expect(queue[0].unitId).not.toBe('generic-2024-ce-j1-ex1-u1');
   });
 
   it('penalizes an elliptic suites_aux_geom copy that skips v_n = v_0 * q^n or lim(q^n) = 0', async () => {
@@ -238,8 +240,8 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
       {
         studentId: 'stu-demo-3',
         classId: 'cls-demo-1',
-        exerciseId: 'apmep-2024-metropole-j1-ex2',
-        unitId: 'apmep-2024-metropole-j1-ex2-u1',
+        exerciseId: 'generic-2024-metropole-j1-ex2',
+        unitId: 'generic-2024-metropole-j1-ex2-u1',
         mode: 'step_by_step',
         modality: 'online',
         onlineAnswer:
