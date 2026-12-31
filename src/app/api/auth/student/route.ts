@@ -4,6 +4,7 @@ import { getDataStore } from '@/lib/storage';
 import {
   buildSessionCookieHeader,
   createSessionToken,
+  isRequestSecure,
 } from '@/lib/auth/session';
 import {
   clearAuthFailures,
@@ -17,6 +18,28 @@ const StudentLoginSchema = z.object({
   identifier: z.string().min(1).max(64),
   pin: z.string().regex(/^\d{4}$/, 'Le code PIN doit comporter 4 chiffres.'),
 });
+
+function formatAuthBackendError(err: unknown): { message: string; status: number } {
+  const raw = err instanceof Error ? err.message : String(err);
+  console.error('[api/auth/student] authentication backend error:', err);
+  if (
+    raw.includes('PGRST205') ||
+    raw.includes('42P01') ||
+    raw.includes('Could not find the table') ||
+    raw.includes('SESSION_SECRET')
+  ) {
+    return {
+      message:
+        'Base de données non initialisée ou configuration serveur incomplète. Vérifiez la configuration du déploiement.',
+      status: 503,
+    };
+  }
+  return {
+    message:
+      'Service d’authentification temporairement indisponible. Vérifiez la configuration du serveur.',
+    status: 500,
+  };
+}
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const body = await req.json().catch(() => null);
@@ -37,12 +60,19 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const store = getDataStore();
-  const student = await store.authenticateStudent(
-    parsed.data.classCode,
-    parsed.data.identifier,
-    parsed.data.pin,
-  );
+  let student;
+  try {
+    const store = getDataStore();
+    student = await store.authenticateStudent(
+      parsed.data.classCode,
+      parsed.data.identifier,
+      parsed.data.pin,
+    );
+  } catch (err) {
+    const formatted = formatAuthBackendError(err);
+    return jsonError(formatted.message, formatted.status);
+  }
+
   if (!student) {
     recordAuthFailure(rateKey);
     return jsonError(
@@ -52,12 +82,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   }
   clearAuthFailures(rateKey);
 
-  const token = createSessionToken({
-    role: 'student',
-    studentId: student.id,
-    classId: student.classId,
-    displayName: student.displayName,
-  });
+  let token: string;
+  try {
+    token = createSessionToken({
+      role: 'student',
+      studentId: student.id,
+      classId: student.classId,
+      displayName: student.displayName,
+    });
+  } catch (err) {
+    const formatted = formatAuthBackendError(err);
+    return jsonError(formatted.message, formatted.status);
+  }
 
   const res = NextResponse.json({
     student: {
@@ -67,6 +103,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       displayName: student.displayName,
     },
   });
-  res.cookies.set(buildSessionCookieHeader(token));
+  res.cookies.set(
+    buildSessionCookieHeader(token, { isSecureRequest: isRequestSecure(req) }),
+  );
   return res;
 }

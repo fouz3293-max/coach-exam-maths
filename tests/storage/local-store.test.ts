@@ -92,4 +92,56 @@ describe('LocalJsonDataStore', () => {
     const reloaded = await store.getAttemptById(attempt.id);
     expect(reloaded?.unitSnapshots[0].prompt).toBe(originalPrompt);
   });
+
+  it('survives a read-only bundle directory where uploads/ already pre-exists (serverless EROFS/EACCES reproduction)', async () => {
+    const roDir = fs.mkdtempSync(path.join(os.tmpdir(), 'bac-store-ro-'));
+    const isolatedFallback = fs.mkdtempSync(path.join(os.tmpdir(), 'bac-store-fb-'));
+    fs.mkdirSync(path.join(roDir, 'uploads'), { recursive: true });
+    fs.chmodSync(roDir, 0o555);
+    fs.chmodSync(path.join(roDir, 'uploads'), 0o555);
+
+    try {
+      const store = new LocalJsonDataStore(roDir, isolatedFallback);
+      const student = await store.authenticateStudent('TERM-G1', 'lucas', '1234');
+      expect(student?.id).toBe('stu-demo-1');
+
+      const teacher = await store.authenticateTeacher('prof@lycee.fr', 'demo1234');
+      expect(teacher?.id).toBe('teacher-demo-1');
+    } finally {
+      fs.chmodSync(path.join(roDir, 'uploads'), 0o755);
+      fs.chmodSync(roDir, 0o755);
+      fs.rmSync(roDir, { recursive: true, force: true });
+      fs.rmSync(isolatedFallback, { recursive: true, force: true });
+    }
+  });
+
+  it('falls back to in-memory state when no filesystem directory is writable (edge/worker runtime, UID-0 safe)', async () => {
+    const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'bac-store-enotdir-'));
+    const blockerFile1 = path.join(tmpRoot, 'blocker1');
+    const blockerFile2 = path.join(tmpRoot, 'blocker2');
+    fs.writeFileSync(blockerFile1, 'not-a-dir', 'utf8');
+    fs.writeFileSync(blockerFile2, 'not-a-dir', 'utf8');
+
+    try {
+      const store = new LocalJsonDataStore(
+        path.join(blockerFile1, 'primary'),
+        path.join(blockerFile2, 'fallback'),
+      );
+      const student = await store.authenticateStudent('TERM-G1', 'lucas', '1234');
+      expect(student?.id).toBe('stu-demo-1');
+
+      const createdCls = await store.createClass('teacher-demo-1', 'Terminale Edge');
+      expect(createdCls.name).toBe('Terminale Edge');
+
+      const photoUrl = await store.saveCopyPhoto({
+        studentId: 'stu-demo-1',
+        buffer: Buffer.from('edge-photo'),
+        mimeType: 'image/jpeg',
+      });
+      const readBack = await store.readCopyPhoto(photoUrl);
+      expect(readBack?.buffer.toString('utf8')).toBe('edge-photo');
+    } finally {
+      fs.rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
 });

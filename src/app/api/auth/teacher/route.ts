@@ -4,6 +4,7 @@ import { getDataStore } from '@/lib/storage';
 import {
   buildSessionCookieHeader,
   createSessionToken,
+  isRequestSecure,
 } from '@/lib/auth/session';
 import {
   clearAuthFailures,
@@ -16,6 +17,28 @@ const TeacherLoginSchema = z.object({
   email: z.string().email('Adresse email invalide.'),
   password: z.string().min(4),
 });
+
+function formatAuthBackendError(err: unknown): { message: string; status: number } {
+  const raw = err instanceof Error ? err.message : String(err);
+  console.error('[api/auth/teacher] authentication backend error:', err);
+  if (
+    raw.includes('PGRST205') ||
+    raw.includes('42P01') ||
+    raw.includes('Could not find the table') ||
+    raw.includes('SESSION_SECRET')
+  ) {
+    return {
+      message:
+        'Base de données non initialisée ou configuration serveur incomplète. Vérifiez la configuration du déploiement.',
+      status: 503,
+    };
+  }
+  return {
+    message:
+      'Service d’authentification temporairement indisponible. Vérifiez la configuration du serveur.',
+    status: 500,
+  };
+}
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const body = await req.json().catch(() => null);
@@ -36,23 +59,36 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
-  const store = getDataStore();
-  const teacher = await store.authenticateTeacher(
-    parsed.data.email,
-    parsed.data.password,
-  );
+  let teacher;
+  try {
+    const store = getDataStore();
+    teacher = await store.authenticateTeacher(
+      parsed.data.email,
+      parsed.data.password,
+    );
+  } catch (err) {
+    const formatted = formatAuthBackendError(err);
+    return jsonError(formatted.message, formatted.status);
+  }
+
   if (!teacher) {
     recordAuthFailure(rateKey);
     return jsonError('Email ou mot de passe enseignant incorrect.', 401);
   }
   clearAuthFailures(rateKey);
 
-  const token = createSessionToken({
-    role: 'teacher',
-    teacherId: teacher.id,
-    name: teacher.name,
-    email: teacher.email,
-  });
+  let token: string;
+  try {
+    token = createSessionToken({
+      role: 'teacher',
+      teacherId: teacher.id,
+      name: teacher.name,
+      email: teacher.email,
+    });
+  } catch (err) {
+    const formatted = formatAuthBackendError(err);
+    return jsonError(formatted.message, formatted.status);
+  }
 
   const res = NextResponse.json({
     teacher: {
@@ -61,6 +97,8 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       email: teacher.email,
     },
   });
-  res.cookies.set(buildSessionCookieHeader(token));
+  res.cookies.set(
+    buildSessionCookieHeader(token, { isSecureRequest: isRequestSecure(req) }),
+  );
   return res;
 }

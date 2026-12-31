@@ -61,14 +61,33 @@ export class SupabaseDataStore implements DataStore {
       email: email.trim().toLowerCase(),
       password,
     });
-    if (error || !data.user) return null;
+    if (error) {
+      const msg = error.message.toLowerCase();
+      const isInvalidCredentials =
+        error.code === 'invalid_credentials' ||
+        error.code === 'email_not_confirmed' ||
+        msg.includes('invalid login credentials') ||
+        (error.status === 400 && !msg.includes('api key'));
+      if (isInvalidCredentials) {
+        return null;
+      }
+      throw new Error(
+        `Supabase Auth error (${error.code ?? error.status ?? 'unknown'}): ${error.message}`,
+      );
+    }
+    if (!data.user) return null;
 
-    const { data: row } = await this.admin
+    const { data: row, error: tableError } = await this.admin
       .from('teachers')
       .select('id, email, name, created_at')
       .eq('id', data.user.id)
       .maybeSingle();
 
+    if (tableError) {
+      throw new Error(
+        `Supabase teachers query failed (${tableError.code ?? 'unknown'}): ${tableError.message}`,
+      );
+    }
     if (!row) return null;
     return {
       id: row.id as string,
@@ -129,11 +148,17 @@ export class SupabaseDataStore implements DataStore {
   }
 
   async getClassByCode(code: string): Promise<Classroom | null> {
-    const { data } = await this.admin
+    const escapedCode = code.trim().replace(/[\\%_]/g, '\\$&');
+    const { data, error } = await this.admin
       .from('classes')
       .select('*')
-      .ilike('code', code.trim())
+      .ilike('code', escapedCode)
       .maybeSingle();
+    if (error) {
+      throw new Error(
+        `Supabase classes query failed (${error.code ?? 'unknown'}): ${error.message}`,
+      );
+    }
     if (!data) return null;
     return {
       id: data.id as string,
@@ -201,11 +226,16 @@ export class SupabaseDataStore implements DataStore {
   }
 
   async listStudentsByClass(classId: string): Promise<Student[]> {
-    const { data } = await this.admin
+    const { data, error } = await this.admin
       .from('students')
       .select('*')
       .eq('class_id', classId)
       .order('display_name', { ascending: true });
+    if (error) {
+      throw new Error(
+        `Supabase students query failed (${error.code ?? 'unknown'}): ${error.message}`,
+      );
+    }
     return (data ?? []).map((r) => ({
       id: r.id as string,
       classId: r.class_id as string,

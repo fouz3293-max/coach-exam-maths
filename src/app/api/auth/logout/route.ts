@@ -1,14 +1,14 @@
-import { NextResponse } from 'next/server';
-import { SESSION_COOKIE_NAME } from '@/lib/auth/session';
+import { NextRequest, NextResponse } from 'next/server';
+import { isRequestSecure, SESSION_COOKIE_NAME } from '@/lib/auth/session';
 
-export async function POST(): Promise<NextResponse> {
+export async function POST(req: NextRequest): Promise<NextResponse> {
   const res = NextResponse.json({ ok: true });
   res.cookies.set({
     name: SESSION_COOKIE_NAME,
     value: '',
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: isRequestSecure(req),
     path: '/',
     maxAge: 0,
   });

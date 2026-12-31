@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { DEFAULT_ARCHETYPES } from '@/domain/archetypes';
 import { SEED_EXERCISES } from '@/lib/generic/seed-bank';
@@ -335,42 +336,120 @@ function createInitialDemoState(): LocalDatabaseState {
   };
 }
 
+const MAX_MEMORY_UPLOAD_ENTRIES = 32;
+const MAX_MEMORY_UPLOAD_BYTES = 64 * 1024 * 1024;
+
 export class LocalJsonDataStore implements DataStore {
-  private readonly storePath: string;
-  private readonly uploadsDir: string;
+  private storePath: string;
+  private uploadsDir: string;
+  private memoryState: LocalDatabaseState | null = null;
+  private readonly memoryUploads = new Map<
+    string,
+    { buffer: Buffer; mimeType: string }
+  >();
+  private memoryUploadBytes = 0;
   private writeLock: Promise<void> = Promise.resolve();
 
-  constructor(dataDir?: string) {
-    const baseDir = dataDir ?? path.join(process.cwd(), '.local-data');
-    this.storePath = path.join(baseDir, 'store.json');
-    this.uploadsDir = path.join(baseDir, 'uploads');
-    fs.mkdirSync(this.uploadsDir, { recursive: true });
-    if (!fs.existsSync(this.storePath)) {
-      const initial = createInitialDemoState();
-      fs.writeFileSync(this.storePath, JSON.stringify(initial, null, 2), 'utf8');
-    } else {
-      // Update existing SEED_EXERCISES with latest fixes and add new ones without overwriting user data
-      const current = this.readState();
-      const seedMap = new Map(SEED_EXERCISES.map((e) => [e.id, e]));
-      current.exercises = current.exercises.map((e) => seedMap.get(e.id) ?? e);
-      const existingIds = new Set(current.exercises.map((e) => e.id));
-      const missing = SEED_EXERCISES.filter((e) => !existingIds.has(e.id));
-      if (missing.length > 0) {
-        current.exercises.push(...missing);
+  constructor(dataDir?: string, fallbackDir?: string) {
+    const preferredBaseDir = dataDir ?? path.join(process.cwd(), '.local-data');
+    const secondaryBaseDir =
+      fallbackDir ?? path.join(os.tmpdir(), 'bac-maths-local-data');
+
+    this.storePath = path.join(preferredBaseDir, 'store.json');
+    this.uploadsDir = path.join(preferredBaseDir, 'uploads');
+
+    if (!this.tryInitializeOnDisk(preferredBaseDir)) {
+      if (!this.tryInitializeOnDisk(secondaryBaseDir)) {
+        // Pure edge / read-only worker runtime where neither cwd nor /tmp is writable
+        this.memoryState = createInitialDemoState();
       }
-      this.writeState(current);
     }
   }
 
-  private readState(): LocalDatabaseState {
+  private tryInitializeOnDisk(baseDir: string): boolean {
+    try {
+      const uploadsDir = path.join(baseDir, 'uploads');
+      const storePath = path.join(baseDir, 'store.json');
+      fs.mkdirSync(uploadsDir, { recursive: true, mode: 0o700 });
+
+      if (
+        fs.lstatSync(baseDir).isSymbolicLink() ||
+        fs.lstatSync(uploadsDir).isSymbolicLink()
+      ) {
+        return false;
+      }
+
+      // Probe real write permission in both baseDir and uploadsDir
+      const suffix = `.probe-${process.pid}-${crypto.randomBytes(4).toString('hex')}`;
+      const baseProbe = path.join(baseDir, suffix);
+      const uploadProbe = path.join(uploadsDir, suffix);
+      fs.writeFileSync(baseProbe, 'ok', { encoding: 'utf8', mode: 0o600 });
+      fs.unlinkSync(baseProbe);
+      fs.writeFileSync(uploadProbe, 'ok', { encoding: 'utf8', mode: 0o600 });
+      fs.unlinkSync(uploadProbe);
+
+      this.storePath = storePath;
+      this.uploadsDir = uploadsDir;
+
+      if (!fs.existsSync(this.storePath)) {
+        const initial = createInitialDemoState();
+        fs.writeFileSync(this.storePath, JSON.stringify(initial, null, 2), {
+          encoding: 'utf8',
+          mode: 0o600,
+        });
+      } else {
+        const current = this.readStateFromDisk();
+        const seedMap = new Map(SEED_EXERCISES.map((e) => [e.id, e]));
+        current.exercises = current.exercises.map((e) => seedMap.get(e.id) ?? e);
+        const existingIds = new Set(current.exercises.map((e) => e.id));
+        const missing = SEED_EXERCISES.filter((e) => !existingIds.has(e.id));
+        if (missing.length > 0) {
+          current.exercises.push(...missing);
+        }
+        this.writeStateToDisk(current);
+      }
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private readStateFromDisk(): LocalDatabaseState {
     const raw = fs.readFileSync(this.storePath, 'utf8');
     return JSON.parse(raw) as LocalDatabaseState;
   }
 
-  private writeState(state: LocalDatabaseState): void {
+  private writeStateToDisk(state: LocalDatabaseState): void {
     const tmp = `${this.storePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(state, null, 2), 'utf8');
+    fs.writeFileSync(tmp, JSON.stringify(state, null, 2), {
+      encoding: 'utf8',
+      mode: 0o600,
+    });
     fs.renameSync(tmp, this.storePath);
+  }
+
+  private readState(): LocalDatabaseState {
+    if (this.memoryState) {
+      return this.memoryState;
+    }
+    try {
+      return this.readStateFromDisk();
+    } catch {
+      this.memoryState = createInitialDemoState();
+      return this.memoryState;
+    }
+  }
+
+  private writeState(state: LocalDatabaseState): void {
+    if (this.memoryState) {
+      this.memoryState = state;
+      return;
+    }
+    try {
+      this.writeStateToDisk(state);
+    } catch {
+      this.memoryState = state;
+    }
   }
 
   private async mutate<T>(fn: (state: LocalDatabaseState) => T): Promise<T> {
@@ -472,18 +551,33 @@ export class LocalJsonDataStore implements DataStore {
     });
 
     // RGPD: physically delete uploaded copy photos belonging to purged students
-    if (deleted && removedStudentIds.length > 0 && fs.existsSync(this.uploadsDir)) {
+    if (deleted && removedStudentIds.length > 0) {
       const prefixes = removedStudentIds.map(
         (id) => `${id.replace(/[^a-zA-Z0-9_-]/g, '')}_`,
       );
-      for (const file of fs.readdirSync(this.uploadsDir)) {
-        if (prefixes.some((p) => file.startsWith(p))) {
-          try {
-            fs.unlinkSync(path.join(this.uploadsDir, file));
-          } catch (err) {
-            console.error('[local-store] failed to unlink purged copy:', file, err);
+      for (const [key, entry] of Array.from(this.memoryUploads.entries())) {
+        if (prefixes.some((p) => key.startsWith(p))) {
+          this.memoryUploads.delete(key);
+          this.memoryUploadBytes = Math.max(
+            0,
+            this.memoryUploadBytes - entry.buffer.byteLength,
+          );
+        }
+      }
+      try {
+        if (fs.existsSync(this.uploadsDir)) {
+          for (const file of fs.readdirSync(this.uploadsDir)) {
+            if (prefixes.some((p) => file.startsWith(p))) {
+              try {
+                fs.unlinkSync(path.join(this.uploadsDir, file));
+              } catch (err) {
+                console.error('[local-store] failed to unlink purged copy:', file, err);
+              }
+            }
           }
         }
+      } catch (err) {
+        console.error('[local-store] failed to scan uploadsDir on purgeClass:', err);
       }
     }
 
@@ -778,6 +872,33 @@ export class LocalJsonDataStore implements DataStore {
     });
   }
 
+  private storeUploadInMemory(
+    fileName: string,
+    buffer: Buffer,
+    mimeType: string,
+  ): void {
+    if (buffer.byteLength > MAX_MEMORY_UPLOAD_BYTES) {
+      return;
+    }
+    while (
+      this.memoryUploads.size >= MAX_MEMORY_UPLOAD_ENTRIES ||
+      this.memoryUploadBytes + buffer.byteLength > MAX_MEMORY_UPLOAD_BYTES
+    ) {
+      const oldestKey = this.memoryUploads.keys().next().value;
+      if (!oldestKey) break;
+      const oldest = this.memoryUploads.get(oldestKey);
+      this.memoryUploads.delete(oldestKey);
+      if (oldest) {
+        this.memoryUploadBytes = Math.max(
+          0,
+          this.memoryUploadBytes - oldest.buffer.byteLength,
+        );
+      }
+    }
+    this.memoryUploads.set(fileName, { buffer, mimeType });
+    this.memoryUploadBytes += buffer.byteLength;
+  }
+
   async saveCopyPhoto(params: {
     studentId: string;
     buffer: Buffer;
@@ -790,8 +911,16 @@ export class LocalJsonDataStore implements DataStore {
         : 'jpg';
     const safeStudent = params.studentId.replace(/[^a-zA-Z0-9_-]/g, '');
     const fileName = `${safeStudent}_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
-    const fullPath = path.join(this.uploadsDir, fileName);
-    fs.writeFileSync(fullPath, params.buffer);
+    if (this.memoryState) {
+      this.storeUploadInMemory(fileName, params.buffer, params.mimeType);
+      return `/api/uploads/${fileName}`;
+    }
+    try {
+      const fullPath = path.join(this.uploadsDir, fileName);
+      fs.writeFileSync(fullPath, params.buffer, { mode: 0o600 });
+    } catch {
+      this.storeUploadInMemory(fileName, params.buffer, params.mimeType);
+    }
     return `/api/uploads/${fileName}`;
   }
 
@@ -800,6 +929,9 @@ export class LocalJsonDataStore implements DataStore {
   ): Promise<{ buffer: Buffer; mimeType: string } | null> {
     const fileName = path.basename(photoUrl);
     if (!fileName || fileName.includes('..')) return null;
+    const inMem = this.memoryUploads.get(fileName);
+    if (inMem) return inMem;
+    if (this.memoryState) return null;
     const fullPath = path.join(this.uploadsDir, fileName);
     if (!fs.existsSync(fullPath)) return null;
     const ext = path.extname(fileName).toLowerCase();

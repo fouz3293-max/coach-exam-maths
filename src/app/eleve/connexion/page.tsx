@@ -20,11 +20,36 @@ export default function StudentLoginPage() {
       const res = await fetch('/api/auth/student', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ classCode, identifier, pin }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Connexion impossible.');
+      const rawText = await res.text();
+      let data: { error?: string; student?: unknown } | null = null;
+      try {
+        data = rawText
+          ? (JSON.parse(rawText) as { error?: string; student?: unknown })
+          : null;
+      } catch {
+        data = null;
+      }
+      if (!res.ok) {
+        if (res.status === 404 || res.status === 405) {
+          throw new Error(
+            'Les routes API Next.js (/api/auth/student) ne répondent pas sur cet hébergement. Vérifiez que le déploiement supporte un serveur Next.js dynamique (ex. Vercel ou republier la dernière version sur Bolt).',
+          );
+        }
+        throw new Error(
+          data?.error ||
+            `Connexion impossible (erreur serveur HTTP ${res.status}).`,
+        );
+      }
+      if (!data?.student) {
+        throw new Error(
+          'Réponse invalide du serveur d’authentification (hébergement statique détecté sans routes API Next.js dynamiques).',
+        );
+      }
       router.push('/eleve');
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur de connexion.');
     } finally {

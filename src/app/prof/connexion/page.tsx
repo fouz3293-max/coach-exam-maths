@@ -19,11 +19,36 @@ export default function TeacherLoginPage() {
       const res = await fetch('/api/auth/teacher', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Connexion refusée.');
+      const rawText = await res.text();
+      let data: { error?: string; teacher?: unknown } | null = null;
+      try {
+        data = rawText
+          ? (JSON.parse(rawText) as { error?: string; teacher?: unknown })
+          : null;
+      } catch {
+        data = null;
+      }
+      if (!res.ok) {
+        if (res.status === 404 || res.status === 405) {
+          throw new Error(
+            'Les routes API Next.js (/api/auth/teacher) ne répondent pas sur cet hébergement. Vérifiez que le déploiement supporte un serveur Next.js dynamique (ex. Vercel ou republier la dernière version sur Bolt).',
+          );
+        }
+        throw new Error(
+          data?.error ||
+            `Connexion refusée (erreur serveur HTTP ${res.status}).`,
+        );
+      }
+      if (!data?.teacher) {
+        throw new Error(
+          'Réponse invalide du serveur d’authentification (hébergement statique détecté sans routes API Next.js dynamiques).',
+        );
+      }
       router.push('/prof');
+      router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur de connexion.');
     } finally {
