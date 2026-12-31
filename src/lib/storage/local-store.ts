@@ -428,7 +428,7 @@ export class LocalJsonDataStore implements DataStore {
 
       if (!fs.existsSync(this.storePath)) {
         const initial = createInitialDemoState();
-        fs.writeFileSync(this.storePath, JSON.stringify(initial, null, 2), {
+        fs.writeFileSync(this.storePath, JSON.stringify(initial), {
           encoding: 'utf8',
           mode: 0o600,
         });
@@ -461,7 +461,7 @@ export class LocalJsonDataStore implements DataStore {
 
   private writeStateToDisk(state: LocalDatabaseState): void {
     const tmp = `${this.storePath}.${process.pid}.${crypto.randomBytes(4).toString('hex')}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(state, null, 2), {
+    fs.writeFileSync(tmp, JSON.stringify(state), {
       encoding: 'utf8',
       mode: 0o600,
     });

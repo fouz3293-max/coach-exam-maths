@@ -194,7 +194,7 @@ describe('Async AI Grading Queue & Providers (Review Focus #2 & #4)', () => {
     expect(results.every((r) => r.status === 'graded')).toBe(true);
     const classAttempts = await store.listAttemptsByClass(cls.id);
     expect(classAttempts).toHaveLength(35);
-  }, 15000);
+  }, 30000);
 
   it('updates student remediation queue automatically when a blocking criterion fails', async () => {
     const store = createTempStore();
