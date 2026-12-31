@@ -17,7 +17,7 @@ export function getDataStore(): DataStore {
     singletonStore = new LocalJsonDataStore(process.env.LOCAL_DATA_DIR);
   }
 
-  return singletonStore;
+  return singletonStore!;
 }
 
 export function setDataStoreForTests(store: DataStore | null): void {

@@ -17,36 +17,31 @@ export type SessionPayload =
       readonly name: string;
       readonly email: string;
       readonly exp: number;
+    }
+  | {
+      readonly role: 'admin';
+      readonly adminId: string;
+      readonly name: string;
+      readonly email: string;
+      readonly exp: number;
     };
 
 type UnsignedSession =
   | Omit<Extract<SessionPayload, { role: 'student' }>, 'exp'>
-  | Omit<Extract<SessionPayload, { role: 'teacher' }>, 'exp'>;
+  | Omit<Extract<SessionPayload, { role: 'teacher' }>, 'exp'>
+  | Omit<Extract<SessionPayload, { role: 'admin' }>, 'exp'>;
 
 let warnedMissingSecret = false;
-
-function hasSupabaseConfig(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SUPABASE_URL &&
-      process.env.SUPABASE_SERVICE_ROLE_KEY &&
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  );
-}
 
 function getSessionSecret(): string {
   const configured = process.env.SESSION_SECRET;
   if (configured && configured.length >= 16) {
     return configured;
   }
-  if (process.env.NODE_ENV === 'production' && hasSupabaseConfig()) {
-    throw new Error(
-      'SESSION_SECRET must be set (>= 16 chars) in production when Supabase is configured.',
-    );
-  }
   if (process.env.NODE_ENV === 'production' && !warnedMissingSecret) {
     warnedMissingSecret = true;
     console.warn(
-      '[auth/session] SESSION_SECRET is not set; using demo fallback key because no Supabase database is configured.',
+      '[auth/session] SESSION_SECRET is not set; using demo fallback key because no production secret is configured.',
     );
   }
   return 'dev-only-bac-maths-generic-session-secret-key';

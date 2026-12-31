@@ -12,6 +12,7 @@ import type {
   Student,
   Teacher,
   TeacherOverride,
+  Admin,
   JepEntry,
 } from '@/domain/types';
 
@@ -24,6 +25,16 @@ export interface DataStore {
   // Teachers
   authenticateTeacher(email: string, password: string): Promise<Teacher | null>;
   getTeacherById(id: string): Promise<Teacher | null>;
+
+  // Admin
+  authenticateAdmin(email: string, password: string): Promise<Admin | null>;
+  getAdminById(id: string): Promise<Admin | null>;
+  listAdmins(): Promise<Admin[]>;
+
+  // All-data (admin only)
+  listAllClasses(): Promise<Classroom[]>;
+  listAllStudents(): Promise<Student[]>;
+  listAllAttempts(): Promise<Attempt[]>;
 
   // Classes & Students
   listClassesByTeacher(teacherId: string): Promise<Classroom[]>;

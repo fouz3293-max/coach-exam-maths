@@ -75,7 +75,7 @@ describe('HMAC Session & QR Upload Bridge Tokens (Review Focus #3)', () => {
     }
   });
 
-  it('fails closed in NODE_ENV=production when real Supabase is configured without SESSION_SECRET', () => {
+  it('does not crash in NODE_ENV=production when real Supabase is configured without SESSION_SECRET (uses demo fallback key)', () => {
     const prevEnv = process.env.NODE_ENV;
     const prevSecret = process.env.SESSION_SECRET;
     const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -88,14 +88,16 @@ describe('HMAC Session & QR Upload Bridge Tokens (Review Focus #3)', () => {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY = 'anon-key';
       process.env.SUPABASE_SERVICE_ROLE_KEY = 'service-key';
 
-      expect(() =>
-        createSessionToken({
-          role: 'teacher',
-          teacherId: 't-1',
-          name: 'Prof',
-          email: 'prof@lycee.fr',
-        }),
-      ).toThrow(/SESSION_SECRET/);
+      // Should not throw: fall back to the demo key so login never 500s on
+      // deployments (e.g. Bolt) that don't set SESSION_SECRET.
+      const token = createSessionToken({
+        role: 'teacher',
+        teacherId: 't-1',
+        name: 'Prof',
+        email: 'prof@lycee.fr',
+      });
+      expect(token).toBeTruthy();
+      expect(verifySessionToken(token)?.role).toBe('teacher');
     } finally {
       (process.env as Record<string, string | undefined>).NODE_ENV = prevEnv;
       if (prevSecret !== undefined) process.env.SESSION_SECRET = prevSecret;

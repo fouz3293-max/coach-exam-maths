@@ -21,7 +21,7 @@ export async function GET(
     if (ownerStudentId !== auth.session.studentId) {
       return jsonError('Accès interdit à cette image.', 403);
     }
-  } else {
+  } else if (auth.session.role === 'teacher') {
     const student = await store.getStudentById(ownerStudentId);
     if (!student) {
       return jsonError('Accès interdit à cette image.', 403);

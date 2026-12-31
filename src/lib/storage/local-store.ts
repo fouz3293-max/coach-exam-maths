@@ -18,6 +18,7 @@ import type {
   Student,
   Teacher,
   TeacherOverride,
+  Admin,
   JepEntry,
 } from '@/domain/types';
 import type {
@@ -30,6 +31,7 @@ import type {
 
 interface LocalDatabaseState {
   teachers: Teacher[];
+  admins: Admin[];
   classes: Classroom[];
   students: Student[];
   archetypes: Archetype[];
@@ -314,6 +316,15 @@ function createInitialDemoState(): LocalDatabaseState {
         createdAt: now,
       },
     ],
+    admins: [
+      {
+        id: 'admin-demo-1',
+        email: 'admin@lycee.fr',
+        name: 'Administrateur Système',
+        passwordHash: hashPassword('admin1234'),
+        createdAt: now,
+      },
+    ],
     classes: [
       {
         id: classId,
@@ -489,8 +500,49 @@ export class LocalJsonDataStore implements DataStore {
     return this.readState().teachers.find((t) => t.id === id) ?? null;
   }
 
+  async authenticateAdmin(email: string, password: string): Promise<Admin | null> {
+    const state = this.readState();
+    const normalized = email.trim().toLowerCase();
+    const expectedHash = hashPassword(password);
+    const legacyHash = hashPasswordLegacy(password);
+    const admin = state.admins.find(
+      (a) =>
+        a.email.toLowerCase() === normalized &&
+        (a.passwordHash === expectedHash || a.passwordHash === legacyHash),
+    );
+    if (admin && admin.passwordHash !== expectedHash) {
+      await this.mutate((s) => {
+        const idx = s.admins.findIndex((a) => a.id === admin.id);
+        if (idx !== -1) {
+          s.admins[idx] = { ...s.admins[idx], passwordHash: expectedHash };
+        }
+      });
+    }
+    return admin ?? null;
+  }
+
+  async getAdminById(id: string): Promise<Admin | null> {
+    return this.readState().admins.find((a) => a.id === id) ?? null;
+  }
+
+  async listAdmins(): Promise<Admin[]> {
+    return this.readState().admins;
+  }
+
   async listClassesByTeacher(teacherId: string): Promise<Classroom[]> {
     return this.readState().classes.filter((c) => c.teacherId === teacherId);
+  }
+
+  async listAllClasses(): Promise<Classroom[]> {
+    return this.readState().classes;
+  }
+
+  async listAllStudents(): Promise<Student[]> {
+    return this.readState().students;
+  }
+
+  async listAllAttempts(): Promise<Attempt[]> {
+    return this.readState().attempts;
   }
 
   async getClassById(classId: string): Promise<Classroom | null> {

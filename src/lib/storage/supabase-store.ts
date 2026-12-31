@@ -15,6 +15,7 @@ import type {
   Student,
   Teacher,
   TeacherOverride,
+  Admin,
   JepEntry,
 } from '@/domain/types';
 import type {
@@ -1154,5 +1155,32 @@ export class SupabaseDataStore implements DataStore {
       .eq('student_id', studentId);
     if (error) return false;
     return (count ?? 0) > 0;
+  }
+
+  // Admin (Supabase EU path): no dedicated admin table schema is wired in this
+  // demo store, so admin auth is delegated to the local JSON store when running
+  // without Supabase. These stubs keep the DataStore interface satisfied.
+  async authenticateAdmin(): Promise<Admin | null> {
+    return null;
+  }
+
+  async getAdminById(): Promise<Admin | null> {
+    return null;
+  }
+
+  async listAdmins(): Promise<Admin[]> {
+    return [];
+  }
+
+  async listAllClasses(): Promise<Classroom[]> {
+    return [];
+  }
+
+  async listAllStudents(): Promise<Student[]> {
+    return [];
+  }
+
+  async listAllAttempts(): Promise<Attempt[]> {
+    return [];
   }
 }

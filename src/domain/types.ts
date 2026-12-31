@@ -202,6 +202,14 @@ export interface Teacher {
   readonly createdAt: string;
 }
 
+export interface Admin {
+  readonly id: string;
+  readonly email: string;
+  readonly name: string;
+  readonly passwordHash: string;
+  readonly createdAt: string;
+}
+
 export interface Classroom {
   readonly id: string;
   readonly teacherId: string;

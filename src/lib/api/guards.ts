@@ -58,3 +58,19 @@ export function requireTeacher(
   }
   return { ok: true, session: auth.session };
 }
+
+export function requireAdmin(
+  req: NextRequest,
+):
+  | { ok: true; session: Extract<SessionPayload, { role: 'admin' }> }
+  | { ok: false; response: NextResponse } {
+  const auth = requireSession(req);
+  if (!auth.ok) return auth;
+  if (auth.session.role !== 'admin') {
+    return {
+      ok: false,
+      response: jsonError('Accès réservé aux administrateurs.', 403),
+    };
+  }
+  return { ok: true, session: auth.session };
+}

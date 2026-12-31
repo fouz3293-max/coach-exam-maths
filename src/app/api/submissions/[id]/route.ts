@@ -20,7 +20,7 @@ export async function GET(
     if (attempt.studentId !== auth.session.studentId) {
       return jsonError('Accès interdit à la copie d’un autre élève.', 403);
     }
-  } else {
+  } else if (auth.session.role === 'teacher') {
     const cls = await store.getClassById(attempt.classId);
     if (!cls || cls.teacherId !== auth.session.teacherId) {
       return jsonError('Accès interdit à cette classe.', 403);
