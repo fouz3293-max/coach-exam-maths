@@ -3,9 +3,9 @@ import 'katex/dist/katex.min.css';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Coach Maths — Bac Terminale & Brevet 3ème (Annales APMEP)',
+  title: 'Coach Maths — Bac Terminale & Brevet 3ème',
   description:
-    'Entraînement adaptatif au Baccalauréat (Terminale Spé) et au Brevet (3ème), correction IA (en ligne ou photo papier) et suivi personnalisé basés sur les annales officielles APMEP.',
+    'Entraînement adaptatif au Baccalauréat (Terminale Spé) et au Brevet (3ème), correction IA (en ligne, stylet iPad ou photo papier) et suivi personnalisé par archétypes de méthode.',
 };
 
 export default function RootLayout({

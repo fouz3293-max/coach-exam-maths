@@ -26,14 +26,14 @@ function makeReq(
   });
 }
 
-describe('Student Level Isolation (3ème Brevet vs Terminale Bac)', () => {
+describe('Unified Student Access (Bac & Brevet without level lock)', () => {
   let tempDir: string;
   let store: LocalJsonDataStore;
   let bacStudentCookie: string;
   let brevetStudentCookie: string;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'coach-level-iso-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'coach-level-open-'));
     store = new LocalJsonDataStore(
       path.join(tempDir, 'store.json'),
       path.join(tempDir, 'uploads'),
@@ -41,7 +41,6 @@ describe('Student Level Isolation (3ème Brevet vs Terminale Bac)', () => {
     setDataStoreForTests(store);
 
     const bacClass = await store.createClass('teacher-demo-1', 'Terminale Spé Test', 20);
-    // createClass generates a random code; create a brevet class with explicit 3E code/name
     const brevetClass = await store.createClass('teacher-demo-1', '3ème Brevet A', 20);
 
     const [bacStudent] = await store.bulkCreateStudents(bacClass.id, ['Alice Term']);
@@ -66,57 +65,35 @@ describe('Student Level Isolation (3ème Brevet vs Terminale Bac)', () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('returns only Brevet exercises/archetypes to a 3ème student on dashboard and /api/exercises', async () => {
-    const dashRes = await getStudentDashboard(
-      makeReq('http://localhost/api/student/dashboard', { cookie: brevetStudentCookie }),
-    );
-    expect(dashRes.status).toBe(200);
-    const dash = (await dashRes.json()) as {
-      student: { level: string };
-      exercises: Exercise[];
-      archetypes: Archetype[];
-    };
-    expect(dash.student.level).toBe('brevet');
-    expect(dash.exercises.length).toBeGreaterThan(50);
-    expect(dash.exercises.every((e) => getThemeLevel(e.theme) === 'brevet')).toBe(true);
-    expect(dash.archetypes).toHaveLength(28);
-    expect(dash.archetypes.every((a) => getThemeLevel(a.theme) === 'brevet')).toBe(true);
+  it('returns both Bac and Brevet exercises/archetypes to 3ème and Terminale students', async () => {
+    for (const [cookie, expectedDefault] of [
+      [brevetStudentCookie, 'brevet'],
+      [bacStudentCookie, 'bac'],
+    ] as const) {
+      const dashRes = await getStudentDashboard(
+        makeReq('http://localhost/api/student/dashboard', { cookie }),
+      );
+      expect(dashRes.status).toBe(200);
+      const dash = (await dashRes.json()) as {
+        student: { level: string };
+        exercises: Exercise[];
+        archetypes: Archetype[];
+      };
+      expect(dash.student.level).toBe(expectedDefault);
+      expect(dash.archetypes).toHaveLength(56);
+      expect(dash.exercises.some((e) => getThemeLevel(e.theme) === 'bac')).toBe(true);
+      expect(dash.exercises.some((e) => getThemeLevel(e.theme) === 'brevet')).toBe(true);
 
-    const exRes = await getExercises(
-      makeReq('http://localhost/api/exercises', { cookie: brevetStudentCookie }),
-    );
-    expect(exRes.status).toBe(200);
-    const exJson = (await exRes.json()) as { exercises: Exercise[]; archetypes: Archetype[] };
-    expect(exJson.exercises.every((e) => getThemeLevel(e.theme) === 'brevet')).toBe(true);
-    expect(exJson.archetypes.every((a) => getThemeLevel(a.theme) === 'brevet')).toBe(true);
+      const exRes = await getExercises(
+        makeReq('http://localhost/api/exercises', { cookie }),
+      );
+      expect(exRes.status).toBe(200);
+      const exJson = (await exRes.json()) as { exercises: Exercise[]; archetypes: Archetype[] };
+      expect(exJson.archetypes).toHaveLength(56);
+    }
   });
 
-  it('returns only Bac exercises/archetypes to a Terminale student on dashboard and /api/exercises', async () => {
-    const dashRes = await getStudentDashboard(
-      makeReq('http://localhost/api/student/dashboard', { cookie: bacStudentCookie }),
-    );
-    expect(dashRes.status).toBe(200);
-    const dash = (await dashRes.json()) as {
-      student: { level: string };
-      exercises: Exercise[];
-      archetypes: Archetype[];
-    };
-    expect(dash.student.level).toBe('bac');
-    expect(dash.exercises.length).toBeGreaterThan(50);
-    expect(dash.exercises.every((e) => getThemeLevel(e.theme) === 'bac')).toBe(true);
-    expect(dash.archetypes).toHaveLength(28);
-    expect(dash.archetypes.every((a) => getThemeLevel(a.theme) === 'bac')).toBe(true);
-
-    const exRes = await getExercises(
-      makeReq('http://localhost/api/exercises', { cookie: bacStudentCookie }),
-    );
-    expect(exRes.status).toBe(200);
-    const exJson = (await exRes.json()) as { exercises: Exercise[]; archetypes: Archetype[] };
-    expect(exJson.exercises.every((e) => getThemeLevel(e.theme) === 'bac')).toBe(true);
-    expect(exJson.archetypes.every((a) => getThemeLevel(a.theme) === 'bac')).toBe(true);
-  });
-
-  it('blocks cross-level submissions with HTTP 403 (3ème -> Bac and Terminale -> Brevet)', async () => {
+  it('allows cross-level submissions (3ème -> Bac and Terminale -> Brevet)', async () => {
     const all = await store.listExercises();
     const bacEx = all.find((e) => getThemeLevel(e.theme) === 'bac');
     const brevetEx = all.find((e) => getThemeLevel(e.theme) === 'brevet');
@@ -131,11 +108,11 @@ describe('Student Level Isolation (3ème Brevet vs Terminale Bac)', () => {
           exerciseId: bacEx!.id,
           mode: 'step_by_step',
           modality: 'online',
-          onlineAnswer: 'Tentative sur un exercice du Bac',
+          onlineAnswer: 'Tentative libre sur un exercice du Bac',
         },
       }),
     );
-    expect(r1.status).toBe(403);
+    expect(r1.status).toBe(201);
 
     const r2 = await submitAttempt(
       makeReq('http://localhost/api/submissions', {
@@ -145,10 +122,10 @@ describe('Student Level Isolation (3ème Brevet vs Terminale Bac)', () => {
           exerciseId: brevetEx!.id,
           mode: 'step_by_step',
           modality: 'online',
-          onlineAnswer: 'Tentative sur un exercice du Brevet',
+          onlineAnswer: 'Tentative libre sur un exercice du Brevet',
         },
       }),
     );
-    expect(r2.status).toBe(403);
+    expect(r2.status).toBe(201);
   });
 });

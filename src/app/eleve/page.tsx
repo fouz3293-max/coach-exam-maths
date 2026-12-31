@@ -365,7 +365,7 @@ export default function StudentDashboardPage() {
       {/* Archetype Mastery Map */}
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-slate-900">
-          Ma carte de maîtrise des archétypes ({levelFilter === 'brevet' ? 'Brevet 3ème' : 'Bac Terminale'})
+          Ma carte de maîtrise des archétypes
         </h2>
         <MasteryMap
           archetypes={data.archetypes}
@@ -373,7 +373,6 @@ export default function StudentDashboardPage() {
           themeAverages={data.stats.themeAverages}
           exercises={data.exercises}
           defaultLevel={levelFilter}
-          lockedLevel={data.student?.level}
         />
       </section>
 
@@ -400,36 +399,34 @@ export default function StudentDashboardPage() {
           <div className="flex items-center gap-2">
             <BookOpen className="h-5 w-5 text-blue-600" />
             <h2 className="text-lg font-bold text-[#0b132b]">
-              Banque d’annales officielles ({levelFilter === 'brevet' ? 'Brevet 3ème' : 'Bac Terminale'})
+              Banque d’exercices d’entraînement
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            {!data.student?.level && (
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
-                {([
-                  ['all', 'Bac & Brevet'],
-                  ['bac', 'Bac (Terminale)'],
-                  ['brevet', 'Brevet (3e)'],
-                ] as const).map(([val, label]) => (
-                  <button
-                    key={val}
-                    type="button"
-                    onClick={() => {
-                      setLevelFilter(val);
-                      setThemeFilter('all');
-                    }}
-                    className={`rounded-md px-2.5 py-1 ${
-                      levelFilter === val
-                        ? 'bg-white text-blue-700 shadow-2xs'
-                        : 'text-slate-600'
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            )}
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+              {([
+                ['all', 'Bac & Brevet'],
+                ['bac', 'Bac (Terminale)'],
+                ['brevet', 'Brevet (3e)'],
+              ] as const).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => {
+                    setLevelFilter(val);
+                    setThemeFilter('all');
+                  }}
+                  className={`rounded-md px-2.5 py-1 ${
+                    levelFilter === val
+                      ? 'bg-white text-blue-700 shadow-2xs'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
             <select
               value={themeFilter}

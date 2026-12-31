@@ -17,7 +17,7 @@ const NAV_ITEMS = [
   { href: '/prof/classes', label: 'Classes & Cartes PIN', icon: Users },
   { href: '/prof/devoirs', label: 'Devoirs & Missions', icon: ClipboardList },
   { href: '/prof/grilles', label: 'Grilles Bac & Brevet', icon: Sliders },
-  { href: '/prof/import', label: 'Studio Import APMEP', icon: FileUp },
+  { href: '/prof/import', label: 'Studio Import Sujets', icon: FileUp },
 ] as const;
 
 export function TeacherNav() {

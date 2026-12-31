@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { computeStudentStats } from '@/domain/mastery';
-import { getClassroomLevel, getThemeLevel } from '@/domain/types';
+import { getClassroomLevel } from '@/domain/types';
 import { getDataStore } from '@/lib/storage';
 import { requireStudent } from '@/lib/api/guards';
 
@@ -23,12 +23,8 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     ]);
 
   const studentLevel = getClassroomLevel(cls);
-  const archetypes = allArchetypes.filter(
-    (a) => getThemeLevel(a.theme) === studentLevel,
-  );
-  const exercises = allExercises.filter(
-    (ex) => getThemeLevel(ex.theme) === studentLevel,
-  );
+  const archetypes = allArchetypes;
+  const exercises = allExercises;
 
   const stats = computeStudentStats(studentId, attempts, archetypes);
   const now = Date.now();

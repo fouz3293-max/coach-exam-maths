@@ -27,7 +27,7 @@ export default function HomePage() {
                   Coach Maths
                 </div>
                 <div className="text-[11px] font-medium text-slate-400">
-                  Annales officielles APMEP
+                  Terminale Spé &amp; Brevet 3ème
                 </div>
               </div>
             </Link>
@@ -58,13 +58,13 @@ export default function HomePage() {
             </div>
 
             <h1 className="font-editorial text-4xl leading-[1.08] font-semibold tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
-              Maîtrise les annales de maths par archétypes de méthode.
+              Maîtrise les maths du Bac et du Brevet par archétypes.
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-slate-300">
-              Chaque élève accède exclusivement aux annales et aux 28 archétypes de son niveau.
-              Rédige en ligne ou scanne ta copie papier pour obtenir une correction immédiate sur
-              grille officielle.
+              Accède librement à toute la banque d’exercices Terminale Spécialité et Brevet 3ème
+              classée sur 56 archétypes de méthode. Rédige en ligne, au stylet sur iPad ou scanne
+              ta copie papier pour obtenir une correction immédiate.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -86,7 +86,7 @@ export default function HomePage() {
 
             <dl className="grid grid-cols-3 gap-4 border-t border-white/10 pt-6 sm:max-w-lg">
               <div>
-                <dt className="text-xs text-slate-400">Exercices APMEP</dt>
+                <dt className="text-xs text-slate-400">Sujets d’entraînement</dt>
                 <dd className="mt-0.5 font-mono text-2xl font-bold tabular-nums text-white">
                   379
                 </dd>
@@ -254,11 +254,11 @@ export default function HomePage() {
               <CheckCircle2 className="h-5 w-5" />
             </div>
             <h3 className="mt-3 text-sm font-bold text-slate-900">
-              RGPD établissement &amp; source APMEP
+              RGPD établissement &amp; conformité
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
               Aucun email élève collecté (cartes PIN imprimables). Usage pédagogique non commercial
-              citant systématiquement les annales APMEP.
+              conçu pour les classes de 3ème et Terminale.
             </p>
           </div>
         </div>
