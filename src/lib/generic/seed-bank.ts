@@ -15,6 +15,9 @@ import { BREVET_2025 } from './brevet-2025';
 import { BREVET_2025_SUITE } from './brevet-2025-suite';
 import { BREVET_2026 } from './brevet-2026';
 import { BREVET_2026_SUITE } from './brevet-2026-suite';
+import { BREVET_2026_PART2 } from './brevet-2026-part2';
+import { BREVET_2025_PART2 } from './brevet-2025-part2';
+import { BREVET_2023_2024_PART2 } from './brevet-2023-2024-part2';
 
 const CREATED = '2026-12-27T12:00:00.000Z';
 
@@ -1373,9 +1376,12 @@ export const SEED_EXERCISES: readonly Exercise[] = [
   ...ANNALES_ANNEXES_BAC,
   ...BREVET_2026,
   ...BREVET_2026_SUITE,
+  ...BREVET_2026_PART2,
   ...BREVET_2025,
   ...BREVET_2025_SUITE,
+  ...BREVET_2025_PART2,
   ...BREVET_2024,
   ...BREVET_2024_SUITE,
   ...BREVET_2023,
+  ...BREVET_2023_2024_PART2,
 ];
