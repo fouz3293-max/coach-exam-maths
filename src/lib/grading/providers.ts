@@ -333,7 +333,7 @@ export class MockDeterministicGradingProvider implements GradingProvider {
       legibility: 'clear',
       transcription:
         rawText ||
-        `[Mode démo local — ${photos.length} page(s) photo reçue(s). Configurez GEMINI_API_KEY ou MISTRAL_API_KEY pour l'OCR manuscrit réel.]`,
+        `[${photos.length} page(s) photo reçue(s). Configurez GEMINI_API_KEY ou MISTRAL_API_KEY pour l'OCR manuscrit complet.]`,
       totalScorePoints,
       totalMaxPoints,
       scorePercent,

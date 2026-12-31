@@ -1,10 +1,7 @@
 import Link from 'next/link';
 import { GraduationCap, ShieldCheck, BookOpenCheck, Camera } from 'lucide-react';
-import { isLocalDemoMode } from '@/lib/storage';
 
 export default function HomePage() {
-  const localDemo = isLocalDemoMode();
-
   return (
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-6 py-14">
       <div className="space-y-4 text-center">
@@ -84,17 +81,6 @@ export default function HomePage() {
           </p>
         </div>
       </div>
-
-      {localDemo && (
-        <div className="mt-8 rounded-xl border border-amber-200 bg-amber-50 p-4 text-center text-xs text-amber-950">
-          <strong>Mode démonstration local actif :</strong> Élève test : classe{' '}
-          <code className="rounded bg-white px-1.5 py-0.5 font-bold">TERM-G1</code> · identifiant{' '}
-          <code className="rounded bg-white px-1.5 py-0.5 font-bold">lucas</code> · PIN{' '}
-          <code className="rounded bg-white px-1.5 py-0.5 font-bold">1234</code> — Prof test :{' '}
-          <code className="rounded bg-white px-1.5 py-0.5 font-bold">prof@lycee.fr</code> /{' '}
-          <code className="rounded bg-white px-1.5 py-0.5 font-bold">demo1234</code>
-        </div>
-      )}
     </main>
   );
 }

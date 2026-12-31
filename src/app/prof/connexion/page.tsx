@@ -6,8 +6,8 @@ import Link from 'next/link';
 
 export default function TeacherLoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('prof@lycee.fr');
-  const [password, setPassword] = useState('demo1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -79,6 +79,7 @@ export default function TeacherLoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              placeholder="prenom.nom@lycee.fr"
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
             />
           </div>
@@ -92,6 +93,7 @@ export default function TeacherLoginPage() {
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
             />
           </div>

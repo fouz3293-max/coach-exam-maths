@@ -6,9 +6,9 @@ import Link from 'next/link';
 
 export default function StudentLoginPage() {
   const router = useRouter();
-  const [classCode, setClassCode] = useState('TERM-G1');
-  const [identifier, setIdentifier] = useState('lucas');
-  const [pin, setPin] = useState('1234');
+  const [classCode, setClassCode] = useState('');
+  const [identifier, setIdentifier] = useState('');
+  const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 

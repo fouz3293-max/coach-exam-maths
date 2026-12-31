@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState('admin@lycee.fr');
-  const [password, setPassword] = useState('admin1234');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -99,10 +99,6 @@ export default function AdminLoginPage() {
             {loading ? 'Connexion...' : 'Entrer dans l’administration'}
           </button>
         </form>
-
-        <p className="mt-4 text-xs text-center text-slate-400">
-          Démo : admin@lycee.fr / admin1234
-        </p>
       </div>
     </main>
   );
