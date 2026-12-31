@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@netlify/plugin-nextjs": "^5.16.14",
     "@supabase/supabase-js": "^2.49.1",
     "katex": "^0.16.21",
     "lucide-react": "^0.469.0",
