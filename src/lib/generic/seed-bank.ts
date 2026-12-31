@@ -6,6 +6,7 @@ import { ANNALES_2024 } from './annales-2024';
 import { ANNALES_2025 } from './annales-2025';
 import { ANNALES_2025_PART2 } from './annales-2025-part2';
 import { ANNALES_2025_PART3 } from './annales-2025-part3';
+import { ANNALES_2025_PART4 } from './annales-2025-part4';
 import { ANNALES_2026 } from './annales-2026';
 import { ANNALES_SUPPLEMENTAIRES } from './annales-supplementaires';
 import { ANNALES_SUPPLEMENTAIRES_2 } from './annales-supplementaires-2';
@@ -22,6 +23,7 @@ import { BREVET_2025_PART2 } from './brevet-2025-part2';
 import { BREVET_2023_2024_PART2 } from './brevet-2023-2024-part2';
 import { BREVET_2022_2025_PART3 } from './brevet-2022-2025-part3';
 import { BREVET_2022_2026_PART4 } from './brevet-2022-2026-part4';
+import { BREVET_2022_2026_PART5 } from './brevet-2022-2026-part5';
 
 const CREATED = '2026-12-27T12:00:00.000Z';
 
@@ -1376,6 +1378,7 @@ export const SEED_EXERCISES: readonly Exercise[] = [
   ...ANNALES_2025,
   ...ANNALES_2025_PART2,
   ...ANNALES_2025_PART3,
+  ...ANNALES_2025_PART4,
   ...ANNALES_2026,
   ...ANNALES_SUPPLEMENTAIRES,
   ...ANNALES_SUPPLEMENTAIRES_2,
@@ -1392,4 +1395,5 @@ export const SEED_EXERCISES: readonly Exercise[] = [
   ...BREVET_2023_2024_PART2,
   ...BREVET_2022_2025_PART3,
   ...BREVET_2022_2026_PART4,
+  ...BREVET_2022_2026_PART5,
 ];
