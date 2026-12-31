@@ -156,27 +156,27 @@ export default function StudentDashboardPage() {
   return (
     <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
       {/* Top bar */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white px-6 py-4 shadow-2xs">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-300 bg-white px-6 py-4">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-indigo-600">
-            {data.student?.className} ({data.student?.classCode})
+          <div className="text-xs font-semibold text-[#1e3a8a]">
+            {data.student?.className} · {data.student?.classCode}
           </div>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="font-editorial text-3xl font-semibold text-slate-900">
             Bonjour, {data.student?.displayName}
           </h1>
         </div>
         <div className="flex items-center gap-2">
           <Link
             href="/eleve/detecteur"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-bold text-purple-700 shadow-2xs transition hover:bg-purple-100"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#1e3a8a] transition hover:bg-blue-100"
           >
-            <Sparkles className="h-3.5 w-3.5 text-purple-600" />
-            Mode Détecteur d’erreurs
+            <Sparkles className="h-3.5 w-3.5 text-[#1e3a8a]" />
+            Détecteur d’erreurs
           </Link>
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-900 hover:text-slate-900"
           >
             <LogOut className="h-3.5 w-3.5" />
             Déconnexion
