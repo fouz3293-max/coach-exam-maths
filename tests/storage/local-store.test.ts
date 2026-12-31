@@ -13,9 +13,10 @@ describe('LocalJsonDataStore', () => {
     const exercises = await store.listExercises();
     const classes = await store.listClassesByTeacher('teacher-demo-1');
 
-    expect(archetypes).toHaveLength(28);
-    expect(exercises.length).toBeGreaterThanOrEqual(38);
+    expect(archetypes).toHaveLength(56);
+    expect(exercises.length).toBeGreaterThanOrEqual(50);
     expect(classes.some((c) => c.code === 'TERM-G1')).toBe(true);
+    expect(classes.some((c) => c.code === '3E-G1')).toBe(true);
   });
 
   it('bulk-creates students with unique 4-digit PINs and authenticates by classCode + identifier + PIN', async () => {

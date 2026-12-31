@@ -498,6 +498,10 @@ const THEME_LABELS_FR: Record<string, string> = {
   analyse: 'Analyse & Fonctions',
   probabilites: 'Probabilités',
   espace: 'Géométrie dans l’espace',
+  nombres: 'Nombres & Calculs (3e)',
+  donnees_fonctions: 'Données, Probas & Fonctions (3e)',
+  geometrie: 'Géométrie & Grandeurs (3e)',
+  algo: 'Scratch & Automatismes (3e)',
 };
 
 export function getVideoLessonForArchetype(

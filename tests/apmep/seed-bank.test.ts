@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { SEED_EXERCISES } from '@/lib/generic/seed-bank';
-import { DEFAULT_ARCHETYPES, getArchetypeById } from '@/domain/archetypes';
-import type { ThemeId } from '@/domain/types';
+import { BAC_ARCHETYPES, DEFAULT_ARCHETYPES, getArchetypeById } from '@/domain/archetypes';
+import { ALL_THEMES, type ThemeId } from '@/domain/types';
 
 describe('Annales Verified Seed Bank', () => {
-  it('contains at least 38 real Annales 2021-2026 exercises covering all 4 themes, all 6 years, and all 28 archetypes', () => {
-    expect(SEED_EXERCISES.length).toBeGreaterThanOrEqual(38);
+  it('contains real Annales 2021-2026 exercises (Bac & Brevet) covering all 8 themes, all 6 years, and all 56 archetypes', () => {
+    expect(SEED_EXERCISES.length).toBeGreaterThanOrEqual(50);
 
     const themes = new Set<ThemeId>();
     const years = new Set<number>();
@@ -16,9 +16,14 @@ describe('Annales Verified Seed Bank', () => {
       years.add(ex.year);
       expect(ex.year).toBeGreaterThanOrEqual(2021);
       expect(ex.year).toBeLessThanOrEqual(2026);
-      expect(ex.genericSourceLabel).toContain('Annales');
-      expect(ex.genericUrl.startsWith('https://www.generic.fr/')).toBe(true);
-      expect(ex.units.length).toBeGreaterThanOrEqual(2);
+      expect(
+        ex.genericSourceLabel.includes('Annales') || ex.genericSourceLabel.includes('APMEP'),
+      ).toBe(true);
+      expect(
+        ex.genericUrl.startsWith('https://www.generic.fr/') ||
+          ex.genericUrl.startsWith('https://www.apmep.fr/'),
+      ).toBe(true);
+      expect(ex.units.length).toBeGreaterThanOrEqual(1);
 
       for (const unit of ex.units) {
         expect(getArchetypeById(unit.primaryArchetypeId)).toBeDefined();
@@ -37,10 +42,12 @@ describe('Annales Verified Seed Bank', () => {
       }
     }
 
-    expect(themes).toEqual(new Set(['suites', 'analyse', 'probabilites', 'espace']));
+    expect(themes).toEqual(new Set(ALL_THEMES));
     expect(years).toEqual(new Set([2021, 2022, 2023, 2024, 2025, 2026]));
     for (const arch of DEFAULT_ARCHETYPES) {
       expect(coveredArchetypes.has(arch.id)).toBe(true);
+    }
+    for (const arch of BAC_ARCHETYPES) {
       expect(unitCountByArchetype.get(arch.id) ?? 0).toBeGreaterThanOrEqual(2);
     }
   });

@@ -6,15 +6,15 @@ export default function HomePage() {
     <main className="mx-auto flex min-h-screen max-w-5xl flex-col justify-center px-6 py-14">
       <div className="space-y-4 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-indigo-50 px-3.5 py-1 text-xs font-semibold text-indigo-700">
-          Spécialité Mathématiques · Terminale Générale · 100 % Annales officielles
+          Bac Terminale Spé & Brevet 3ème · 100 % Annales officielles APMEP
         </span>
         <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">
-          Coach Bac Maths
+          Coach Maths — Bac & Brevet
         </h1>
         <p className="mx-auto max-w-2xl text-base text-slate-600">
-          Entraîne-toi exclusivement sur de vraies annales du Bac rangées par archétypes de méthode
-          (les 3 types de récurrence, suites auxiliaires géométriques, TVI, probabilités, espace).
-          Rédige en ligne ou photographie ta copie papier pour obtenir une correction immédiate.
+          Entraîne-toi sur de vraies annales du Bac (Terminale Spé) et du Brevet (3ème) rangées par
+          archétypes de méthode : suites, TVI, probabilités, espace pour le Bac ; Pythagore, Thalès,
+          trigonométrie, calcul littéral, Scratch et automatismes pour le Brevet.
         </p>
       </div>
 
@@ -31,7 +31,7 @@ export default function HomePage() {
           </h2>
           <p className="mt-2 text-sm text-slate-600">
             Connexion rapide par code classe et PIN à 4 chiffres (sans email). Parcours pas à pas,
-            mode Bac blanc, file de remédiation automatique et carte de maîtrise des 28 archétypes.
+            mode examen blanc (Bac ou Brevet), remédiation automatique et carte de maîtrise.
           </p>
           <div className="mt-5 text-sm font-semibold text-indigo-600">
             Accéder à mon entraînement →
@@ -61,9 +61,9 @@ export default function HomePage() {
       <div className="mt-10 grid gap-4 sm:grid-cols-3">
         <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
           <BookOpenCheck className="h-5 w-5 text-indigo-600" />
-          <div className="mt-2 font-semibold text-slate-900">28 archétypes du Bac</div>
+          <div className="mt-2 font-semibold text-slate-900">56 archétypes (Bac & Brevet)</div>
           <p className="mt-1 text-xs text-slate-600">
-            Chaque question Annales est évaluée sur sa grille rédactionnelle exacte (critères bloquants inclus).
+            28 archétypes Bac Terminale + 28 archétypes Brevet 3ème évalués sur leurs grilles officielles.
           </p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-4 text-sm">

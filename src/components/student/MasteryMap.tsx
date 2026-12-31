@@ -5,9 +5,13 @@ import Link from 'next/link';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { MathText } from '@/components/math/MathText';
 import {
+  ALL_THEMES,
+  BAC_THEMES,
+  BREVET_THEMES,
   THEME_LABELS,
   type Archetype,
   type ArchetypeMastery,
+  type ExamLevel,
   type Exercise,
   type ThemeId,
 } from '@/domain/types';
@@ -17,6 +21,7 @@ interface MasteryMapProps {
   readonly masteryByArchetype: Record<string, ArchetypeMastery>;
   readonly themeAverages: Record<ThemeId, number | null>;
   readonly exercises: readonly Exercise[];
+  readonly defaultLevel?: ExamLevel | 'all';
 }
 
 const STATUS_BADGE: Record<
@@ -29,20 +34,27 @@ const STATUS_BADGE: Record<
   not_started: { label: 'Non abordé', cls: 'bg-slate-100 text-slate-600' },
 };
 
-const THEMES: readonly ThemeId[] = ['suites', 'analyse', 'probabilites', 'espace'];
-
 export function MasteryMap({
   archetypes,
   masteryByArchetype,
   themeAverages,
   exercises,
+  defaultLevel = 'all',
 }: MasteryMapProps) {
+  const [level, setLevel] = useState<ExamLevel | 'all'>(defaultLevel);
   const [openThemes, setOpenThemes] = useState<Record<ThemeId, boolean>>({
     suites: true,
     analyse: false,
     probabilites: false,
     espace: false,
+    nombres: true,
+    donnees_fonctions: false,
+    geometrie: false,
+    algo: false,
   });
+
+  const visibleThemes: readonly ThemeId[] =
+    level === 'bac' ? BAC_THEMES : level === 'brevet' ? BREVET_THEMES : ALL_THEMES;
 
   const firstUnitByArchetype = new Map<string, string>();
   const totalUnitsByArchetype = new Map<string, number>();
@@ -60,7 +72,30 @@ export function MasteryMap({
 
   return (
     <div className="space-y-3">
-      {THEMES.map((theme) => {
+      <div className="flex flex-wrap items-center justify-end gap-1">
+        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+          {([
+            ['all', 'Bac & Brevet'],
+            ['bac', 'Bac Terminale'],
+            ['brevet', 'Brevet 3ème'],
+          ] as const).map(([val, label]) => (
+            <button
+              key={val}
+              type="button"
+              onClick={() => setLevel(val)}
+              className={`rounded-md px-2.5 py-1 transition ${
+                level === val
+                  ? 'bg-white text-indigo-700 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {visibleThemes.map((theme) => {
         const list = archetypes.filter((a) => a.theme === theme);
         const avg = themeAverages[theme];
         const isOpen = openThemes[theme];

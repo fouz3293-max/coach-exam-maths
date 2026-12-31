@@ -29,7 +29,16 @@ const PublishActionSchema = z.object({
     center: z.string().min(2),
     day: z.string().default(''),
     exerciseNumber: z.number().int().min(1).max(10),
-    theme: z.enum(['suites', 'analyse', 'probabilites', 'espace']),
+    theme: z.enum([
+      'suites',
+      'analyse',
+      'probabilites',
+      'espace',
+      'nombres',
+      'donnees_fonctions',
+      'geometrie',
+      'algo',
+    ]),
     totalPoints: z.number().positive(),
     recommendedMinutes: z.number().int().min(10).max(180).default(45),
     genericSourceLabel: z.string().min(5),
@@ -41,12 +50,15 @@ const PublishActionSchema = z.object({
           const u = new URL(raw);
           return (
             u.protocol === 'https:' &&
-            (u.hostname === 'generic.fr' || u.hostname === 'www.generic.fr')
+            (u.hostname === 'apmep.fr' ||
+              u.hostname === 'www.apmep.fr' ||
+              u.hostname === 'generic.fr' ||
+              u.hostname === 'www.generic.fr')
           );
         } catch {
           return false;
         }
-      }, 'Le lien source doit pointer vers https://www.generic.fr/.'),
+      }, 'Le lien source doit pointer vers https://www.apmep.fr/ ou https://www.generic.fr/.'),
     context: z.string().min(5),
     figureUrls: z
       .array(

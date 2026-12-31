@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { FileUp, Sparkles, CheckCircle2 } from 'lucide-react';
-import { THEME_LABELS, type Archetype, type ThemeId } from '@/domain/types';
+import { ALL_THEMES, THEME_LABELS, type Archetype, type ThemeId } from '@/domain/types';
 import { MathText } from '@/components/math/MathText';
 import { SAMPLE_ANNALES_TEX } from '@/lib/generic/sample-tex';
 
@@ -384,7 +384,7 @@ export default function TeacherApmepImportPage() {
               onChange={(e) => setDraftTheme(e.target.value as ThemeId)}
               className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
             >
-              {(['suites', 'analyse', 'probabilites', 'espace'] as const).map((t) => (
+              {ALL_THEMES.map((t) => (
                 <option key={t} value={t}>
                   {THEME_LABELS[t]}
                 </option>

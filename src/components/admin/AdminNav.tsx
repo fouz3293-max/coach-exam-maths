@@ -35,7 +35,7 @@ export function AdminNav() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3">
         <div className="flex items-center gap-6">
           <Link href="/admin" className="text-base font-extrabold text-slate-900">
-            Coach Bac Maths <span className="text-indigo-600">Admin</span>
+            Coach Maths <span className="text-indigo-600">Admin</span>
           </Link>
           <nav className="flex flex-wrap items-center gap-1">
             {NAV_ITEMS.map((item) => {

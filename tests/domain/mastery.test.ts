@@ -200,7 +200,7 @@ describe('Mastery Engine (Review Focus #2)', () => {
     const stats = computeStudentStats('stu-1', attempts, DEFAULT_ARCHETYPES, new Date('2026-12-27T15:00:00.000Z'));
     // (80*25 + 60*35 + 100*20 + 50*20) / 100 = 71% -> 14.2 / 20
     expect(stats.coveredArchetypesCount).toBe(4);
-    expect(stats.totalArchetypesCount).toBe(28);
+    expect(stats.totalArchetypesCount).toBe(56);
     expect(stats.estimatedBacScore).toBe(14.2);
   });
 });

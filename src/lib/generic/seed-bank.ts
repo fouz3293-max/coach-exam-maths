@@ -8,6 +8,9 @@ import { ANNALES_2026 } from './annales-2026';
 import { ANNALES_SUPPLEMENTAIRES } from './annales-supplementaires';
 import { ANNALES_SUPPLEMENTAIRES_2 } from './annales-supplementaires-2';
 import { ANNALES_ANNEXES_BAC } from './annales-annexes-bac';
+import { BREVET_2024 } from './brevet-2024';
+import { BREVET_2025 } from './brevet-2025';
+import { BREVET_2026 } from './brevet-2026';
 
 const CREATED = '2026-12-27T12:00:00.000Z';
 
@@ -1364,4 +1367,7 @@ export const SEED_EXERCISES: readonly Exercise[] = [
   ...ANNALES_SUPPLEMENTAIRES,
   ...ANNALES_SUPPLEMENTAIRES_2,
   ...ANNALES_ANNEXES_BAC,
+  ...BREVET_2026,
+  ...BREVET_2025,
+  ...BREVET_2024,
 ];

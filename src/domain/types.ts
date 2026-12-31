@@ -1,10 +1,37 @@
-export type ThemeId = 'suites' | 'analyse' | 'probabilites' | 'espace';
+export type ExamLevel = 'bac' | 'brevet';
+
+export type BacThemeId = 'suites' | 'analyse' | 'probabilites' | 'espace';
+export type BrevetThemeId = 'nombres' | 'donnees_fonctions' | 'geometrie' | 'algo';
+export type ThemeId = BacThemeId | BrevetThemeId;
+
+export const BAC_THEMES: readonly BacThemeId[] = [
+  'suites',
+  'analyse',
+  'probabilites',
+  'espace',
+];
+
+export const BREVET_THEMES: readonly BrevetThemeId[] = [
+  'nombres',
+  'donnees_fonctions',
+  'geometrie',
+  'algo',
+];
+
+export const ALL_THEMES: readonly ThemeId[] = [
+  ...BAC_THEMES,
+  ...BREVET_THEMES,
+];
 
 export const THEME_WEIGHTS: Record<ThemeId, number> = {
   suites: 25,
   analyse: 35,
   probabilites: 20,
   espace: 20,
+  nombres: 25,
+  donnees_fonctions: 25,
+  geometrie: 30,
+  algo: 20,
 };
 
 export const THEME_LABELS: Record<ThemeId, string> = {
@@ -12,7 +39,15 @@ export const THEME_LABELS: Record<ThemeId, string> = {
   analyse: 'Fonctions & Analyse',
   probabilites: 'Probabilités & Dénombrement',
   espace: "Géométrie dans l'espace",
+  nombres: 'Nombres & Calculs (3e)',
+  donnees_fonctions: 'Données, Probas & Fonctions (3e)',
+  geometrie: 'Géométrie & Grandeurs (3e)',
+  algo: 'Scratch & Automatismes (3e)',
 };
+
+export function getThemeLevel(theme: ThemeId): ExamLevel {
+  return BREVET_THEMES.includes(theme as BrevetThemeId) ? 'brevet' : 'bac';
+}
 
 export interface RubricCriterion {
   readonly id: string;

@@ -278,6 +278,30 @@ export class MockDeterministicGradingProvider implements GradingProvider {
             met = hasBound && hasPowerLimit;
             if (!met) errorCodes.push('LIM_Q_UNJUSTIFIED');
           }
+        } else if (unit.primaryArchetypeId === 'geom_pythagore_direct') {
+          if (criterion.id === 'c1') {
+            met = /rectangle\s+en/.test(effectiveText);
+            if (!met) errorCodes.push('PYTH_NO_RIGHT_ANGLE');
+          } else if (criterion.id === 'c2') {
+            met = /pythagore|\^2|²/.test(effectiveText);
+          } else if (criterion.id === 'c3') {
+            met = /sqrt|racine|√/.test(effectiveText);
+            if (!met) errorCodes.push('PYTH_FORGOT_SQRT');
+          }
+        } else if (unit.primaryArchetypeId === 'geom_thales_reciproque') {
+          if (criterion.id === 'c1') {
+            met = /aligne|meme\s+ordre/.test(effectiveText);
+            if (!met) errorCodes.push('THAL_REC_NO_ORDER');
+          } else if (criterion.id === 'c2') {
+            met = /\//.test(effectiveText);
+          } else if (criterion.id === 'c3') {
+            met = /reciproque|contraposee|parallele/.test(effectiveText);
+          }
+        } else if (unit.primaryArchetypeId === 'nombres_prog_calcul') {
+          if (criterion.id === 'c2') {
+            met = /x/.test(effectiveText);
+            if (!met) errorCodes.push('PROG_NO_X');
+          }
         } else {
           met = effectiveText.length >= 20 + idx * 10;
         }

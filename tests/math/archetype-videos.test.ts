@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_ARCHETYPES, getArchetypeById } from '@/domain/archetypes';
+import { BAC_ARCHETYPES, DEFAULT_ARCHETYPES, getArchetypeById } from '@/domain/archetypes';
 import {
   AUX_GEOM_VIDEO_LESSON,
   REC_TYPE1_VIDEO_LESSON,
@@ -44,8 +44,8 @@ describe('Archetype Explanatory Video Lessons', () => {
 
   it('provides a valid multi-scene interactive lesson and existing MP4 + chapters JSON for all 28 official Bac archetypes', () => {
     const publicDir = path.resolve(process.cwd(), 'public');
-    expect(DEFAULT_ARCHETYPES.length).toBe(28);
-    for (const arch of DEFAULT_ARCHETYPES) {
+    expect(DEFAULT_ARCHETYPES.length).toBe(56);
+    for (const arch of BAC_ARCHETYPES) {
       const lesson = getVideoLessonForArchetype(arch);
       expect(lesson.archetypeId).toBe(arch.id);
       expect(lesson.mp4Url).toBeDefined();

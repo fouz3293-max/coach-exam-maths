@@ -156,12 +156,25 @@ export function computeStudentStats(
     (m) => m.attemptsCount > 0,
   );
 
-  const themes: ThemeId[] = ['suites', 'analyse', 'probabilites', 'espace'];
+  const themes: ThemeId[] = [
+    'suites',
+    'analyse',
+    'probabilites',
+    'espace',
+    'nombres',
+    'donnees_fonctions',
+    'geometrie',
+    'algo',
+  ];
   const themeAverages: Record<ThemeId, number | null> = {
     suites: null,
     analyse: null,
     probabilites: null,
     espace: null,
+    nombres: null,
+    donnees_fonctions: null,
+    geometrie: null,
+    algo: null,
   };
 
   let weightedThemeSum = 0;

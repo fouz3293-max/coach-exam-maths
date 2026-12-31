@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
+  ALL_THEMES,
   THEME_LABELS,
   type Archetype,
   type StudentStats,
@@ -49,7 +50,7 @@ export function HeatmapMatrix({ archetypes, rows }: HeatmapMatrixProps) {
         </div>
 
         <div className="flex flex-wrap gap-1 rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
-          {(['suites', 'analyse', 'probabilites', 'espace'] as const).map((t) => (
+          {ALL_THEMES.map((t) => (
             <button
               key={t}
               type="button"

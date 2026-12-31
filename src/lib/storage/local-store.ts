@@ -117,6 +117,22 @@ function createInitialDemoState(): LocalDatabaseState {
       pin: '4567',
       createdAt: twoDaysAgo,
     },
+    {
+      id: 'stu-brevet-1',
+      classId: 'cls-demo-2',
+      identifier: 'camille',
+      displayName: 'Camille R. (3e)',
+      pin: '1111',
+      createdAt: twoDaysAgo,
+    },
+    {
+      id: 'stu-brevet-2',
+      classId: 'cls-demo-2',
+      identifier: 'nathan',
+      displayName: 'Nathan B. (3e)',
+      pin: '2222',
+      createdAt: twoDaysAgo,
+    },
   ];
 
   // Realistic initial attempts so teacher heatmap & student dashboard are immediately rich
@@ -311,7 +327,7 @@ function createInitialDemoState(): LocalDatabaseState {
       {
         id: teacherId,
         email: 'prof@lycee.fr',
-        name: 'Prof. Mathématiques (Terminale Spé)',
+        name: 'Prof. Mathématiques (Bac & Brevet)',
         passwordHash: hashPassword('demo1234'),
         createdAt: now,
       },
@@ -331,6 +347,14 @@ function createInitialDemoState(): LocalDatabaseState {
         teacherId,
         name: 'Terminale Spé G1',
         code: 'TERM-G1',
+        hourlyQuotaPerStudent: 20,
+        createdAt: twoDaysAgo,
+      },
+      {
+        id: 'cls-demo-2',
+        teacherId,
+        name: '3ème Brevet G1',
+        code: '3E-G1',
         hourlyQuotaPerStudent: 20,
         createdAt: twoDaysAgo,
       },
@@ -410,6 +434,11 @@ export class LocalJsonDataStore implements DataStore {
         });
       } else {
         const current = this.readStateFromDisk();
+        const existingArchIds = new Set(current.archetypes.map((a) => a.id));
+        const missingArchs = DEFAULT_ARCHETYPES.filter((a) => !existingArchIds.has(a.id));
+        if (missingArchs.length > 0) {
+          current.archetypes.push(...missingArchs);
+        }
         const seedMap = new Map(SEED_EXERCISES.map((e) => [e.id, e]));
         current.exercises = current.exercises.map((e) => seedMap.get(e.id) ?? e);
         const existingIds = new Set(current.exercises.map((e) => e.id));

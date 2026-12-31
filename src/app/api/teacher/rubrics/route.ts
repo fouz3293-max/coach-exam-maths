@@ -5,7 +5,16 @@ import { requireTeacher, jsonError } from '@/lib/api/guards';
 
 const UpdateArchetypeSchema = z.object({
   id: z.string().min(1),
-  theme: z.enum(['suites', 'analyse', 'probabilites', 'espace']),
+  theme: z.enum([
+    'suites',
+    'analyse',
+    'probabilites',
+    'espace',
+    'nombres',
+    'donnees_fonctions',
+    'geometrie',
+    'algo',
+  ]),
   title: z.string().min(3),
   shortTitle: z.string().min(2),
   typicalPoints: z.number().positive(),

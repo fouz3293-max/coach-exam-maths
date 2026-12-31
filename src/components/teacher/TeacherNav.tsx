@@ -16,8 +16,8 @@ const NAV_ITEMS = [
   { href: '/prof', label: 'Analytique & Matrice', icon: BarChart3 },
   { href: '/prof/classes', label: 'Classes & Cartes PIN', icon: Users },
   { href: '/prof/devoirs', label: 'Devoirs & Missions', icon: ClipboardList },
-  { href: '/prof/grilles', label: '28 Grilles Bac', icon: Sliders },
-  { href: '/prof/import', label: 'Studio Import Annales', icon: FileUp },
+  { href: '/prof/grilles', label: 'Grilles Bac & Brevet', icon: Sliders },
+  { href: '/prof/import', label: 'Studio Import APMEP', icon: FileUp },
 ] as const;
 
 export function TeacherNav() {
@@ -34,7 +34,7 @@ export function TeacherNav() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3">
         <div className="flex items-center gap-6">
           <Link href="/prof" className="text-base font-extrabold text-slate-900">
-            Coach Bac Maths <span className="text-indigo-600">Prof</span>
+            Coach Maths <span className="text-indigo-600">Prof</span>
           </Link>
           <nav className="flex flex-wrap items-center gap-1">
             {NAV_ITEMS.map((item) => {

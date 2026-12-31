@@ -3,12 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Save } from 'lucide-react';
-import { THEME_LABELS, type Archetype } from '@/domain/types';
+import { getThemeLevel, THEME_LABELS, type Archetype, type ExamLevel } from '@/domain/types';
 import { MathText } from '@/components/math/MathText';
 
 export default function TeacherRubricsPage() {
   const router = useRouter();
   const [archetypes, setArchetypes] = useState<Archetype[]>([]);
+  const [levelFilter, setLevelFilter] = useState<ExamLevel | 'all'>('all');
   const [selectedId, setSelectedId] = useState<string>('');
   const [draft, setDraft] = useState<Archetype | null>(null);
   const [saving, setSaving] = useState(false);
@@ -68,13 +69,36 @@ export default function TeacherRubricsPage() {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6 px-4 py-8">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">
-          Éditeur des 28 grilles méthodologiques du Bac
-        </h1>
-        <p className="text-sm text-slate-600">
-          Ajuste les critères, leur poids, leur caractère bloquant et les rappels d’erreurs sans toucher au code.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold text-slate-900">
+            Éditeur des {archetypes.length} grilles méthodologiques (Bac & Brevet)
+          </h1>
+          <p className="text-sm text-slate-600">
+            Ajuste les critères, leur poids, leur caractère bloquant et les rappels d’erreurs sans toucher au code.
+          </p>
+        </div>
+
+        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+          {([
+            ['all', 'Toutes'],
+            ['bac', 'Bac Terminale'],
+            ['brevet', 'Brevet 3ème'],
+          ] as const).map(([val, label]) => (
+            <button
+              key={val}
+              type="button"
+              onClick={() => setLevelFilter(val)}
+              className={`rounded-md px-3 py-1.5 transition ${
+                levelFilter === val
+                  ? 'bg-white text-indigo-700 shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && (
@@ -91,7 +115,9 @@ export default function TeacherRubricsPage() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="max-h-[75vh] space-y-1 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-3 shadow-2xs">
-          {archetypes.map((a) => (
+          {archetypes
+            .filter((a) => levelFilter === 'all' || getThemeLevel(a.theme) === levelFilter)
+            .map((a) => (
             <button
               key={a.id}
               type="button"

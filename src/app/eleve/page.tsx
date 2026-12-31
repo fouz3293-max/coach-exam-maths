@@ -14,10 +14,15 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import {
+  ALL_THEMES,
+  BAC_THEMES,
+  BREVET_THEMES,
+  getThemeLevel,
   THEME_LABELS,
   type Archetype,
   type Assignment,
   type Attempt,
+  type ExamLevel,
   type Exercise,
   type JepEntry,
   type RemediationItem,
@@ -56,6 +61,7 @@ export default function StudentDashboardPage() {
   const [catalogMode, setCatalogMode] = useState<'exercises' | 'archetypes'>(
     'exercises',
   );
+  const [levelFilter, setLevelFilter] = useState<ExamLevel | 'all'>('all');
   const [themeFilter, setThemeFilter] = useState<ThemeId | 'all'>('all');
   const [yearFilter, setYearFilter] = useState<number | 'all'>('all');
   const [jepEntries, setJepEntries] = useState<JepEntry[]>([]);
@@ -87,7 +93,13 @@ export default function StudentDashboardPage() {
         if (!res.ok) {
           throw new Error(json.error || 'Impossible de charger le tableau de bord.');
         }
-        setData(json as DashboardPayload);
+        const payload = json as DashboardPayload;
+        setData(payload);
+        if (payload.student?.classCode?.toUpperCase().startsWith('3E')) {
+          setLevelFilter('brevet');
+        } else if (payload.student?.classCode?.toUpperCase().startsWith('TERM')) {
+          setLevelFilter('bac');
+        }
       })
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : 'Erreur réseau.');
@@ -127,8 +139,16 @@ export default function StudentDashboardPage() {
     new Set(data.exercises.map((ex) => ex.year)),
   ).sort((a, b) => b - a);
 
+  const availableThemes: readonly ThemeId[] =
+    levelFilter === 'bac'
+      ? BAC_THEMES
+      : levelFilter === 'brevet'
+        ? BREVET_THEMES
+        : ALL_THEMES;
+
   const filteredExercises = data.exercises.filter(
     (ex) =>
+      (levelFilter === 'all' || getThemeLevel(ex.theme) === levelFilter) &&
       (themeFilter === 'all' || ex.theme === themeFilter) &&
       (yearFilter === 'all' || ex.year === yearFilter),
   );
@@ -332,16 +352,17 @@ export default function StudentDashboardPage() {
         </div>
       </section>
 
-      {/* 28-Archetype Mastery Map */}
+      {/* Archetype Mastery Map */}
       <section className="space-y-3">
         <h2 className="text-lg font-bold text-slate-900">
-          Ma carte de maîtrise des 28 archétypes du Bac
+          Ma carte de maîtrise des archétypes (Bac & Brevet)
         </h2>
         <MasteryMap
           archetypes={data.archetypes}
           masteryByArchetype={data.stats.masteryByArchetype}
           themeAverages={data.stats.themeAverages}
           exercises={data.exercises}
+          defaultLevel={levelFilter}
         />
       </section>
 
@@ -373,13 +394,37 @@ export default function StudentDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+              {([
+                ['all', 'Bac & Brevet'],
+                ['bac', 'Bac (Terminale)'],
+                ['brevet', 'Brevet (3e)'],
+              ] as const).map(([val, label]) => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => {
+                    setLevelFilter(val);
+                    setThemeFilter('all');
+                  }}
+                  className={`rounded-md px-2.5 py-1 ${
+                    levelFilter === val
+                      ? 'bg-white text-indigo-700 shadow-2xs'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
             <select
               value={themeFilter}
               onChange={(e) => setThemeFilter(e.target.value as ThemeId | 'all')}
               className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800"
             >
               <option value="all">Tous les thèmes</option>
-              {(['suites', 'analyse', 'probabilites', 'espace'] as const).map((t) => (
+              {availableThemes.map((t) => (
                 <option key={t} value={t}>
                   {THEME_LABELS[t]}
                 </option>

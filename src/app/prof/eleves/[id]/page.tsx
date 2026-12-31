@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import {
+  ALL_THEMES,
   THEME_LABELS,
   type Archetype,
   type Attempt,
@@ -158,7 +159,7 @@ export default function TeacherStudentProfilePage() {
 
       {/* Theme Averages & Copy History */}
       <section className="grid gap-4 sm:grid-cols-4">
-        {(['suites', 'analyse', 'probabilites', 'espace'] as const).map((t) => (
+        {ALL_THEMES.map((t) => (
           <div
             key={t}
             className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"

@@ -52,7 +52,18 @@ export const SegmentedUnitSchema = z.object({
 });
 
 export const AiSegmentationOutputSchema = z.object({
-  theme: z.enum(['suites', 'analyse', 'probabilites', 'espace']).optional(),
+  theme: z
+    .enum([
+      'suites',
+      'analyse',
+      'probabilites',
+      'espace',
+      'nombres',
+      'donnees_fonctions',
+      'geometrie',
+      'algo',
+    ])
+    .optional(),
   context: z.string().optional(),
   units: z.array(SegmentedUnitSchema),
 });
