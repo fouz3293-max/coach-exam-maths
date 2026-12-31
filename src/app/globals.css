@@ -7,16 +7,23 @@
 }
 
 :root {
-  --bg-paper: #fbfbf9;
+  --bg-canvas: #f4f7fb;
+  --bg-navy: #0b132b;
+  --bg-navy-card: #131e3d;
   --ink-primary: #0f172a;
   --ink-muted: #475569;
-  --accent-bac: #1e3a8a;
-  --accent-brevet: #0f766e;
+  --accent-bac: #2563eb;
+  --accent-brevet: #0d9488;
   --hairline: #e2e8f0;
 }
 
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
 body {
-  background-color: var(--bg-paper);
+  background-color: var(--bg-canvas);
   color: var(--ink-primary);
   font-family: var(--font-sans);
 }
@@ -25,18 +32,45 @@ body {
   font-family: var(--font-serif);
 }
 
-.bg-math-grid {
-  background-color: #fbfbf9;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-atelier-hero {
+  background-color: #0b132b;
   background-image:
-    linear-gradient(to right, rgba(203, 213, 225, 0.38) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(203, 213, 225, 0.38) 1px, transparent 1px);
-  background-size: 28px 28px;
+    radial-gradient(circle at 15% 20%, rgba(37, 99, 235, 0.24), transparent 45%),
+    radial-gradient(circle at 85% 75%, rgba(13, 148, 136, 0.2), transparent 45%);
+}
+
+.bg-dot-matrix {
+  background-color: #f4f7fb;
+  background-image: radial-gradient(rgba(15, 23, 42, 0.1) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bento-card {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 6px 18px rgba(15, 23, 42, 0.03);
 }
 
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
   padding: 0.35rem 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 @media print {

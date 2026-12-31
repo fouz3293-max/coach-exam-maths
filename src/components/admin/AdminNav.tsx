@@ -31,13 +31,13 @@ export function AdminNav() {
   };
 
   return (
-    <header className="no-print border-b border-slate-200 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3">
+    <header className="no-print border-b border-white/10 bg-[#0b132b] text-white">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <div className="flex items-center gap-6">
-          <Link href="/admin" className="text-base font-extrabold text-slate-900">
-            Coach Maths <span className="text-indigo-600">Admin</span>
+          <Link href="/admin" className="font-editorial text-lg font-bold tracking-tight text-white">
+            Coach Maths <span className="font-sans text-xs font-semibold uppercase tracking-wider text-blue-400">Admin</span>
           </Link>
-          <nav className="flex flex-wrap items-center gap-1">
+          <nav className="flex flex-wrap items-center gap-1.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active =
@@ -50,8 +50,8 @@ export function AdminNav() {
                   href={item.href}
                   className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     active
-                      ? 'bg-slate-900 text-white'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                      ? 'bg-blue-600 text-white shadow-xs'
+                      : 'text-slate-300 hover:bg-white/10 hover:text-white'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -65,7 +65,7 @@ export function AdminNav() {
         <button
           type="button"
           onClick={() => void handleLogout()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
         >
           <LogOut className="h-3.5 w-3.5" />
           Déconnexion

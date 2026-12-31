@@ -44,17 +44,23 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-12">
-      <div className="rounded-2xl border border-slate-200 bg-white p-7 shadow-xs">
-        <Link href="/" className="text-xs font-semibold text-indigo-600 hover:underline">
-          ← Retour à l’accueil
-        </Link>
-        <h1 className="mt-3 text-2xl font-bold text-slate-900">
-          Connexion Administrateur
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Accès complet aux vues élève et enseignant.
-        </p>
+    <main className="bg-dot-matrix flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div className="bg-atelier-hero flex items-center justify-between px-7 py-5 text-white">
+          <Link href="/" className="text-xs font-semibold text-blue-200 hover:text-white">
+            ← Retour à l’accueil
+          </Link>
+          <span className="rounded-md bg-amber-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-amber-200">
+            Administration
+          </span>
+        </div>
+        <div className="p-7">
+          <h1 className="font-editorial text-3xl font-semibold text-slate-900">
+            Connexion Administrateur
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Accès complet aux vues élève et enseignant.
+          </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
@@ -94,11 +100,12 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-indigo-700 disabled:opacity-50"
+            className="w-full rounded-xl bg-[#0b132b] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-slate-800 disabled:opacity-50"
           >
             {loading ? 'Connexion...' : 'Entrer dans l’administration'}
           </button>
         </form>
+        </div>
       </div>
     </main>
   );

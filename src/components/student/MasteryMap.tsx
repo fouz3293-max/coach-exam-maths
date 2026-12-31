@@ -89,7 +89,7 @@ export function MasteryMap({
                 onClick={() => setLevel(val)}
                 className={`rounded-md px-2.5 py-1 transition ${
                   level === val
-                    ? 'bg-white text-indigo-700 shadow-2xs'
+                    ? 'bg-white text-blue-700 shadow-2xs'
                     : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -108,7 +108,7 @@ export function MasteryMap({
         return (
           <div
             key={theme}
-            className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs"
+            className="bento-card overflow-hidden"
           >
             <button
               type="button"
@@ -133,11 +133,11 @@ export function MasteryMap({
               <div className="flex items-center gap-3">
                 <div className="h-2 w-24 overflow-hidden rounded-full bg-slate-100">
                   <div
-                    className="h-full rounded-full bg-indigo-600 transition-all"
+                    className="h-full rounded-full bg-blue-600 transition-all"
                     style={{ width: `${avg ?? 0}%` }}
                   />
                 </div>
-                <span className="w-12 text-right text-sm font-semibold text-slate-700">
+                <span className="tabular-nums w-12 text-right text-sm font-semibold text-slate-700">
                   {avg !== null ? `${avg} %` : '—'}
                 </span>
               </div>
@@ -187,7 +187,7 @@ export function MasteryMap({
                         {targetUnitId && (
                           <Link
                             href={`/eleve/entrainement/${encodeURIComponent(targetUnitId)}`}
-                            className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                            className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
                           >
                             S’entraîner ({totalExercisesInBank})
                           </Link>

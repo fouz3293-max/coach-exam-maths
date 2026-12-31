@@ -58,12 +58,15 @@ export default function StudentLoginPage() {
   };
 
   return (
-    <main className="bg-math-grid flex min-h-screen flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md overflow-hidden rounded-xl border border-slate-300 bg-white shadow-sm">
-        <div className="border-b border-slate-200 bg-slate-50 px-7 py-4">
-          <Link href="/" className="text-xs font-semibold text-[#1e3a8a] hover:underline">
+    <main className="bg-dot-matrix flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
+        <div className="bg-atelier-hero flex items-center justify-between px-7 py-5 text-white">
+          <Link href="/" className="text-xs font-semibold text-blue-200 hover:text-white">
             ← Retour à l’accueil
           </Link>
+          <span className="rounded-md bg-white/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-white">
+            Élève
+          </span>
         </div>
         <div className="p-7">
           <h1 className="font-editorial text-3xl font-semibold text-slate-900">
@@ -127,7 +130,7 @@ export default function StudentLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-lg bg-[#1e3a8a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-950 disabled:opacity-50"
+            className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-50"
           >
             {loading ? 'Connexion...' : 'Entrer dans mon espace'}
           </button>

@@ -157,29 +157,34 @@ export default function StudentDashboardPage() {
   );
 
   return (
-    <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
-      {/* Top bar */}
-      <header className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-300 bg-white px-6 py-4">
+    <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6">
+      {/* Top Hero Banner */}
+      <header className="bg-atelier-hero flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 px-6 py-6 text-white shadow-lg">
         <div>
-          <div className="text-xs font-semibold text-[#1e3a8a]">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-blue-200">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                data.student?.level === 'brevet' ? 'bg-teal-400' : 'bg-blue-400'
+              }`}
+            />
             {data.student?.className} · {data.student?.classCode}
           </div>
-          <h1 className="font-editorial text-3xl font-semibold text-slate-900">
+          <h1 className="font-editorial mt-2 text-3xl font-bold tracking-tight text-white">
             Bonjour, {data.student?.displayName}
           </h1>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/eleve/detecteur"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#1e3a8a] transition hover:bg-blue-100"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-blue-500"
           >
-            <Sparkles className="h-3.5 w-3.5 text-[#1e3a8a]" />
+            <Sparkles className="h-3.5 w-3.5" />
             Détecteur d’erreurs
           </Link>
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-slate-900 hover:text-slate-900"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/20"
           >
             <LogOut className="h-3.5 w-3.5" />
             Déconnexion
@@ -189,40 +194,42 @@ export default function StudentDashboardPage() {
 
       {/* KPI Strip */}
       <section className="grid gap-4 sm:grid-cols-3">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <div className="bento-card p-5">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <span>Note Bac estimée</span>
-            <Target className="h-4 w-4 text-indigo-600" />
+            <span>
+              {data.student?.level === 'brevet' ? 'Note Brevet estimée' : 'Note Bac estimée'}
+            </span>
+            <Target className="h-4 w-4 text-blue-600" />
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-slate-900">
+          <div className="tabular-nums mt-2 text-3xl font-extrabold text-[#0b132b]">
             {data.stats.estimatedBacScore !== null
               ? `${data.stats.estimatedBacScore} / 20`
               : '— / 20'}
           </div>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="tabular-nums mt-1 text-xs text-slate-500">
             {data.stats.coveredArchetypesCount} / {data.stats.totalArchetypesCount} archétypes évalués
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <div className="bento-card p-5">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
             <span>Régularité (7 jours)</span>
             <Flame className="h-4 w-4 text-amber-500" />
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-slate-900">
+          <div className="tabular-nums mt-2 text-3xl font-extrabold text-[#0b132b]">
             {data.stats.weeklySessions} jour(s)
           </div>
-          <div className="mt-1 text-xs text-slate-500">
+          <div className="tabular-nums mt-1 text-xs text-slate-500">
             {data.stats.totalGradedAttempts} copie(s) corrigée(s) au total
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <div className="bento-card p-5">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
             <span>À retravailler en priorité</span>
             <CalendarClock className="h-4 w-4 text-rose-500" />
           </div>
-          <div className="mt-2 text-3xl font-extrabold text-slate-900">
+          <div className="tabular-nums mt-2 text-3xl font-extrabold text-[#0b132b]">
             {data.remediationQueue.filter((r) => r.isDueNow).length +
               data.assignments.filter((a) => !a.completed).length}
           </div>
@@ -234,7 +241,7 @@ export default function StudentDashboardPage() {
 
       {/* Priority Queue & Top Recurring Errors */}
       <section className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs lg:col-span-2">
+        <div className="bento-card space-y-3 p-5 lg:col-span-2">
           <h2 className="text-base font-bold text-slate-900">
             File prioritaire « À retravailler »
           </h2>
@@ -259,10 +266,10 @@ export default function StudentDashboardPage() {
                   return (
                     <div
                       key={asg.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-3.5"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/70 p-3.5"
                     >
                       <div>
-                        <span className="rounded bg-indigo-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
+                        <span className="rounded-md bg-blue-600 px-2 py-0.5 text-[10px] font-bold uppercase text-white">
                           Devoir prof
                         </span>
                         <div className="mt-1 text-sm font-semibold text-slate-900">
@@ -274,7 +281,7 @@ export default function StudentDashboardPage() {
                       </div>
                       <Link
                         href={href}
-                        className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                        className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
                       >
                         Démarrer
                       </Link>
@@ -320,7 +327,7 @@ export default function StudentDashboardPage() {
           )}
         </div>
 
-        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs">
+        <div className="bento-card space-y-3 p-5">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 text-amber-600" />
             <h2 className="text-base font-bold text-slate-900">
@@ -391,8 +398,8 @@ export default function StudentDashboardPage() {
       <section id="catalogue" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <BookOpen className="h-5 w-5 text-indigo-600" />
-            <h2 className="text-lg font-bold text-slate-900">
+            <BookOpen className="h-5 w-5 text-blue-600" />
+            <h2 className="text-lg font-bold text-[#0b132b]">
               Banque d’annales officielles ({levelFilter === 'brevet' ? 'Brevet 3ème' : 'Bac Terminale'})
             </h2>
           </div>
@@ -414,7 +421,7 @@ export default function StudentDashboardPage() {
                     }}
                     className={`rounded-md px-2.5 py-1 ${
                       levelFilter === val
-                        ? 'bg-white text-indigo-700 shadow-2xs'
+                        ? 'bg-white text-blue-700 shadow-2xs'
                         : 'text-slate-600'
                     }`}
                   >
@@ -458,7 +465,7 @@ export default function StudentDashboardPage() {
                 onClick={() => setCatalogMode('exercises')}
                 className={`rounded-md px-2.5 py-1 ${
                   catalogMode === 'exercises'
-                    ? 'bg-white text-indigo-700 shadow-2xs'
+                    ? 'bg-white text-blue-700 shadow-2xs'
                     : 'text-slate-600'
                 }`}
               >
@@ -469,7 +476,7 @@ export default function StudentDashboardPage() {
                 onClick={() => setCatalogMode('archetypes')}
                 className={`rounded-md px-2.5 py-1 ${
                   catalogMode === 'archetypes'
-                    ? 'bg-white text-indigo-700 shadow-2xs'
+                    ? 'bg-white text-blue-700 shadow-2xs'
                     : 'text-slate-600'
                 }`}
               >
@@ -484,18 +491,18 @@ export default function StudentDashboardPage() {
             {filteredExercises.map((ex) => (
               <div
                 key={ex.id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-2xs"
+                className="bento-card flex flex-col justify-between p-5"
               >
                 <div>
-                  <div className="flex items-center justify-between text-xs font-semibold text-indigo-600">
+                  <div className="flex items-center justify-between text-xs font-semibold text-blue-600">
                     <span>
                       {THEME_LABELS[ex.theme]} · {ex.center} {ex.year}
                     </span>
-                    <span className="text-slate-500">
+                    <span className="tabular-nums text-slate-500">
                       {ex.units.length} étapes · {ex.totalPoints} pts
                     </span>
                   </div>
-                  <h3 className="mt-1.5 text-base font-bold text-slate-900">
+                  <h3 className="mt-1.5 text-base font-bold text-[#0b132b]">
                     <MathText inline content={ex.title} />
                   </h3>
                   <div className="mt-3 flex flex-wrap gap-1.5">
@@ -507,7 +514,7 @@ export default function StudentDashboardPage() {
                           type="button"
                           onClick={() => arch && setActiveVideoArchetype(arch)}
                           title="Cliquer pour voir la capsule vidéo méthode de cet archétype"
-                          className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 transition hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-800"
+                          className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800"
                         >
                           <PlayCircle className="h-3 w-3 text-rose-500" />
                           <MathText
@@ -523,15 +530,15 @@ export default function StudentDashboardPage() {
                 <div className="mt-5 flex flex-wrap gap-2">
                   <Link
                     href={`/eleve/exercice/${encodeURIComponent(ex.id)}?mode=step_by_step`}
-                    className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                    className="rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
                   >
                     Entraînement pas à pas
                   </Link>
                   <Link
                     href={`/eleve/exercice/${encodeURIComponent(ex.id)}?mode=bac_blanc`}
-                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50"
+                    className="rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-50"
                   >
-                    Mode Bac blanc ({ex.recommendedMinutes} min)
+                    Mode {levelFilter === 'brevet' ? 'Brevet blanc' : 'Bac blanc'} ({ex.recommendedMinutes} min)
                   </Link>
                 </div>
               </div>
@@ -543,10 +550,10 @@ export default function StudentDashboardPage() {
               ex.units.map((u) => (
                 <div
                   key={u.id}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"
+                  className="bento-card flex items-center justify-between gap-3 p-4"
                 >
                   <div>
-                    <div className="text-xs font-semibold text-indigo-600">
+                    <div className="text-xs font-semibold text-blue-600">
                       <MathText
                         inline
                         content={
@@ -576,7 +583,7 @@ export default function StudentDashboardPage() {
                     )}
                     <Link
                       href={`/eleve/entrainement/${encodeURIComponent(u.id)}`}
-                      className="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                      className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
                     >
                       Travailler
                     </Link>
