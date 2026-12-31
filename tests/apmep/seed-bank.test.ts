@@ -46,8 +46,6 @@ describe('Annales Verified Seed Bank', () => {
     expect(years).toEqual(new Set([2021, 2022, 2023, 2024, 2025, 2026]));
     for (const arch of DEFAULT_ARCHETYPES) {
       expect(coveredArchetypes.has(arch.id)).toBe(true);
-    }
-    for (const arch of BAC_ARCHETYPES) {
       expect(unitCountByArchetype.get(arch.id) ?? 0).toBeGreaterThanOrEqual(2);
     }
   });
