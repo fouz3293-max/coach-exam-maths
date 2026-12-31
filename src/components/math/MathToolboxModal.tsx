@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useState } from 'react';
-import { X, Sparkles, TrendingUp, Calculator, Keyboard, Table2 } from 'lucide-react';
+import { X, Sparkles, TrendingUp, Calculator, Keyboard, Table2, GitFork } from 'lucide-react';
 import { MathGraphVisualizer } from './MathGraphVisualizer';
 import { SymbolicMathCalculator } from './SymbolicMathCalculator';
 import { VirtualMathKeyboard } from './VirtualMathKeyboard';
 import { VariationTableBuilder } from './VariationTableBuilder';
+import { ProbabilityTreeBuilder } from './ProbabilityTreeBuilder';
 
 interface MathToolboxModalProps {
   readonly isOpen: boolean;
@@ -22,7 +23,7 @@ export function MathToolboxModal({
   initialFunction,
   defaultU0,
 }: MathToolboxModalProps) {
-  const [activeTab, setActiveTab] = useState<'graph' | 'variations' | 'calc' | 'keyboard'>('graph');
+  const [activeTab, setActiveTab] = useState<'graph' | 'variations' | 'tree' | 'calc' | 'keyboard'>('graph');
 
   if (!isOpen) return null;
 
@@ -82,6 +83,18 @@ export function MathToolboxModal({
           </button>
           <button
             type="button"
+            onClick={() => setActiveTab('tree')}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 transition ${
+              activeTab === 'tree'
+                ? 'border-indigo-600 text-indigo-700 bg-white rounded-t-lg shadow-2xs'
+                : 'border-transparent text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <GitFork className="h-4 w-4" />
+            Arbre pondéré
+          </button>
+          <button
+            type="button"
             onClick={() => setActiveTab('calc')}
             className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 transition ${
               activeTab === 'calc'
@@ -122,6 +135,16 @@ export function MathToolboxModal({
                 onInsertMath?.(`\n${serialized}\n`);
                 onClose();
               }}
+            />
+          )}
+
+          {activeTab === 'tree' && (
+            <ProbabilityTreeBuilder
+              onInsertTree={(serialized) => {
+                onInsertMath?.(`\n${serialized}\n`);
+                onClose();
+              }}
+              onClose={onClose}
             />
           )}
 

@@ -6,7 +6,12 @@ import {
   VARIATION_TABLE_START,
   extractVariationTableBlocks,
 } from '@/lib/math/variation-table';
+import {
+  PROBABILITY_TREE_START,
+  extractProbabilityTreeBlocks,
+} from '@/lib/math/probability-tree';
 import { VariationTableView } from './VariationTableView';
+import { ProbabilityTreeView } from './ProbabilityTreeView';
 
 interface MathTextProps {
   readonly content: string;
@@ -145,11 +150,39 @@ function MathProseTokens({ content }: { readonly content: string }) {
 }
 
 export function MathText({ content, className, inline = false }: MathTextProps) {
-  const segments = useMemo(() => {
-    if (inline || !content.includes(VARIATION_TABLE_START)) {
+  const blocks = useMemo(() => {
+    if (
+      inline ||
+      (!content.includes(VARIATION_TABLE_START) &&
+        !content.includes(PROBABILITY_TREE_START))
+    ) {
       return null;
     }
-    return extractVariationTableBlocks(content);
+
+    // First split by variation tables, then split remaining text segments by probability trees
+    const rawSegments = extractVariationTableBlocks(content) ?? [
+      { type: 'text' as const, value: content },
+    ];
+    const expanded: Array<
+      | { readonly type: 'text'; readonly value: string }
+      | { readonly type: 'variation-table'; readonly spec: Parameters<typeof VariationTableView>[0]['spec'] }
+      | { readonly type: 'probability-tree'; readonly spec: Parameters<typeof ProbabilityTreeView>[0]['spec'] }
+    > = [];
+
+    for (const seg of rawSegments) {
+      if (seg.type === 'variation-table') {
+        expanded.push(seg);
+      } else {
+        const treeSegs = extractProbabilityTreeBlocks(seg.value);
+        if (treeSegs) {
+          expanded.push(...treeSegs);
+        } else {
+          expanded.push(seg);
+        }
+      }
+    }
+
+    return expanded;
   }, [content, inline]);
 
   if (inline) {
@@ -160,12 +193,14 @@ export function MathText({ content, className, inline = false }: MathTextProps) 
     );
   }
 
-  if (segments) {
+  if (blocks) {
     return (
       <div className={`whitespace-pre-wrap leading-relaxed ${className ?? ''}`}>
-        {segments.map((seg, idx) =>
+        {blocks.map((seg, idx) =>
           seg.type === 'variation-table' ? (
             <VariationTableView key={idx} spec={seg.spec} />
+          ) : seg.type === 'probability-tree' ? (
+            <ProbabilityTreeView key={idx} spec={seg.spec} />
           ) : (
             <MathProseTokens key={idx} content={seg.value} />
           ),

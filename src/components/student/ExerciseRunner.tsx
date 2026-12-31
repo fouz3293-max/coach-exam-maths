@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Clock, Lightbulb, Send, PenTool, Camera, ArrowRight, Layers, CheckCircle2, BookOpen, Sparkles, PlayCircle } from 'lucide-react';
+import { Clock, Lightbulb, Send, PenTool, Camera, ArrowRight, Layers, CheckCircle2, BookOpen, Sparkles, PlayCircle, PencilLine } from 'lucide-react';
 import type {
   Archetype,
   Attempt,
@@ -18,6 +18,7 @@ import {
   PhotoUploadPanel,
   type UploadedPhotoItem,
 } from '@/components/upload/PhotoUploadPanel';
+import { StylusCanvasPanel } from '@/components/upload/StylusCanvasPanel';
 import { FeedbackCard } from './FeedbackCard';
 
 interface ExerciseRunnerProps {
@@ -71,6 +72,7 @@ export function ExerciseRunner({
   });
 
   const [modality, setModality] = useState<SubmissionModality>('online');
+  const [paperMode, setPaperMode] = useState<'photo' | 'stylus'>('photo');
   const [onlineAnswer, setOnlineAnswer] = useState('');
   const [photos, setPhotos] = useState<UploadedPhotoItem[]>([]);
   const [hintsRevealed, setHintsRevealed] = useState(0);
@@ -587,13 +589,13 @@ export function ExerciseRunner({
                   <span>Boîte à outils maths</span>
                 </button>
               </div>
-              <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+              <div className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setModality('online')}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
                     modality === 'online'
-                      ? 'bg-white text-indigo-700 shadow-2xs'
+                      ? 'bg-white text-blue-700 shadow-2xs'
                       : 'text-slate-600'
                   }`}
                 >
@@ -602,10 +604,28 @@ export function ExerciseRunner({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setModality('paper_photo')}
+                  onClick={() => {
+                    setModality('paper_photo');
+                    setPaperMode('stylus');
+                  }}
                   className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
-                    modality === 'paper_photo'
-                      ? 'bg-white text-indigo-700 shadow-2xs'
+                    modality === 'paper_photo' && paperMode === 'stylus'
+                      ? 'bg-white text-blue-700 shadow-2xs'
+                      : 'text-slate-600'
+                  }`}
+                >
+                  <PencilLine className="h-3.5 w-3.5" />
+                  Ardoise stylet (iPad)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setModality('paper_photo');
+                    setPaperMode('photo');
+                  }}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition ${
+                    modality === 'paper_photo' && paperMode === 'photo'
+                      ? 'bg-white text-blue-700 shadow-2xs'
                       : 'text-slate-600'
                   }`}
                 >
@@ -630,6 +650,12 @@ export function ExerciseRunner({
                     ? 'Numérote tes réponses (1., 2., 3...) comme sur une copie du Bac...'
                     : 'Rédige ta démonstration étape par étape...'
                 }
+              />
+            ) : paperMode === 'stylus' ? (
+              <StylusCanvasPanel
+                maxPages={mode === 'bac_blanc' ? 4 : 1}
+                photos={photos}
+                onPhotosChange={setPhotos}
               />
             ) : (
               <PhotoUploadPanel
