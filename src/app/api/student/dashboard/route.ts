@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { computeStudentStats } from '@/domain/mastery';
+import { getClassroomLevel, getThemeLevel } from '@/domain/types';
 import { getDataStore } from '@/lib/storage';
 import { requireStudent } from '@/lib/api/guards';
 
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   const store = getDataStore();
   const { studentId, classId } = auth.session;
 
-  const [student, cls, attempts, archetypes, exercises, remediation, allAssignments] =
+  const [student, cls, attempts, allArchetypes, allExercises, remediation, allAssignments] =
     await Promise.all([
       store.getStudentById(studentId),
       store.getClassById(classId),
@@ -20,6 +21,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       store.listRemediationByStudent(studentId),
       store.listAssignmentsByClass(classId),
     ]);
+
+  const studentLevel = getClassroomLevel(cls);
+  const archetypes = allArchetypes.filter(
+    (a) => getThemeLevel(a.theme) === studentLevel,
+  );
+  const exercises = allExercises.filter(
+    (ex) => getThemeLevel(ex.theme) === studentLevel,
+  );
 
   const stats = computeStudentStats(studentId, attempts, archetypes);
   const now = Date.now();
@@ -65,6 +74,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
           identifier: student.identifier,
           className: cls?.name ?? 'Classe',
           classCode: cls?.code ?? '',
+          level: studentLevel,
         }
       : null,
     stats,

@@ -49,6 +49,23 @@ export function getThemeLevel(theme: ThemeId): ExamLevel {
   return BREVET_THEMES.includes(theme as BrevetThemeId) ? 'brevet' : 'bac';
 }
 
+export function getClassroomLevel(
+  cls?: { code?: string; name?: string; level?: ExamLevel } | null,
+): ExamLevel {
+  if (cls?.level === 'bac' || cls?.level === 'brevet') {
+    return cls.level;
+  }
+  const code = (cls?.code ?? '').trim();
+  const name = (cls?.name ?? '').trim();
+  if (
+    /^(3E|3ÈME|BREVET|DNB)/i.test(code) ||
+    /\b(3e|3ème|troisi[eè]me|brevet|dnb)\b/i.test(`${code} ${name}`)
+  ) {
+    return 'brevet';
+  }
+  return 'bac';
+}
+
 export interface RubricCriterion {
   readonly id: string;
   readonly label: string;

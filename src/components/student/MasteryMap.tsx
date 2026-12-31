@@ -22,6 +22,7 @@ interface MasteryMapProps {
   readonly themeAverages: Record<ThemeId, number | null>;
   readonly exercises: readonly Exercise[];
   readonly defaultLevel?: ExamLevel | 'all';
+  readonly lockedLevel?: ExamLevel;
 }
 
 const STATUS_BADGE: Record<
@@ -40,8 +41,10 @@ export function MasteryMap({
   themeAverages,
   exercises,
   defaultLevel = 'all',
+  lockedLevel,
 }: MasteryMapProps) {
-  const [level, setLevel] = useState<ExamLevel | 'all'>(defaultLevel);
+  const [level, setLevel] = useState<ExamLevel | 'all'>(lockedLevel ?? defaultLevel);
+  const effectiveLevel = lockedLevel ?? level;
   const [openThemes, setOpenThemes] = useState<Record<ThemeId, boolean>>({
     suites: true,
     analyse: false,
@@ -54,7 +57,7 @@ export function MasteryMap({
   });
 
   const visibleThemes: readonly ThemeId[] =
-    level === 'bac' ? BAC_THEMES : level === 'brevet' ? BREVET_THEMES : ALL_THEMES;
+    effectiveLevel === 'bac' ? BAC_THEMES : effectiveLevel === 'brevet' ? BREVET_THEMES : ALL_THEMES;
 
   const firstUnitByArchetype = new Map<string, string>();
   const totalUnitsByArchetype = new Map<string, number>();
@@ -72,28 +75,30 @@ export function MasteryMap({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-end gap-1">
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
-          {([
-            ['all', 'Bac & Brevet'],
-            ['bac', 'Bac Terminale'],
-            ['brevet', 'Brevet 3ème'],
-          ] as const).map(([val, label]) => (
-            <button
-              key={val}
-              type="button"
-              onClick={() => setLevel(val)}
-              className={`rounded-md px-2.5 py-1 transition ${
-                level === val
-                  ? 'bg-white text-indigo-700 shadow-2xs'
-                  : 'text-slate-600 hover:text-slate-900'
-              }`}
-            >
-              {label}
-            </button>
-          ))}
+      {!lockedLevel && (
+        <div className="flex flex-wrap items-center justify-end gap-1">
+          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+            {([
+              ['all', 'Bac & Brevet'],
+              ['bac', 'Bac Terminale'],
+              ['brevet', 'Brevet 3ème'],
+            ] as const).map(([val, label]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setLevel(val)}
+                className={`rounded-md px-2.5 py-1 transition ${
+                  level === val
+                    ? 'bg-white text-indigo-700 shadow-2xs'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
       {visibleThemes.map((theme) => {
         const list = archetypes.filter((a) => a.theme === theme);
