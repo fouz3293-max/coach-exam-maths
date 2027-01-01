@@ -17,6 +17,8 @@ import {
   ALL_THEMES,
   BAC_THEMES,
   BREVET_THEMES,
+  PREMIERE_GEN_THEMES,
+  PREMIERE_TECHNO_THEMES,
   getThemeLevel,
   THEME_LABELS,
   type Archetype,
@@ -145,9 +147,13 @@ export default function StudentDashboardPage() {
   const availableThemes: readonly ThemeId[] =
     levelFilter === 'bac'
       ? BAC_THEMES
-      : levelFilter === 'brevet'
-        ? BREVET_THEMES
-        : ALL_THEMES;
+      : levelFilter === 'premiere_gen'
+        ? PREMIERE_GEN_THEMES
+        : levelFilter === 'premiere_techno'
+          ? PREMIERE_TECHNO_THEMES
+          : levelFilter === 'brevet'
+            ? BREVET_THEMES
+            : ALL_THEMES;
 
   const filteredExercises = data.exercises.filter(
     (ex) =>
@@ -404,11 +410,13 @@ export default function StudentDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+            <div className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
               {([
-                ['all', 'Bac & Brevet'],
-                ['bac', 'Bac (Terminale)'],
-                ['brevet', 'Brevet (3e)'],
+                ['all', 'Tous les niveaux'],
+                ['brevet', '3ème Brevet'],
+                ['premiere_gen', '1ère Générale'],
+                ['premiere_techno', '1ère Techno'],
+                ['bac', 'Terminale Spé'],
               ] as const).map(([val, label]) => (
                 <button
                   key={val}

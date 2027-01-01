@@ -1,5 +1,9 @@
 import type { Archetype, ThemeId } from './types';
 import { BREVET_ARCHETYPES } from './brevet-archetypes';
+import {
+  PREMIERE_GEN_ARCHETYPES,
+  PREMIERE_TECHNO_ARCHETYPES,
+} from './premiere-archetypes';
 
 export const BAC_ARCHETYPES: readonly Archetype[] = [
   // ===================== SUITES NUMÉRIQUES (7) =====================
@@ -593,10 +597,12 @@ export const BAC_ARCHETYPES: readonly Archetype[] = [
 
 export const DEFAULT_ARCHETYPES: readonly Archetype[] = [
   ...BAC_ARCHETYPES,
+  ...PREMIERE_GEN_ARCHETYPES,
+  ...PREMIERE_TECHNO_ARCHETYPES,
   ...BREVET_ARCHETYPES,
 ];
 
-export { BREVET_ARCHETYPES };
+export { BREVET_ARCHETYPES, PREMIERE_GEN_ARCHETYPES, PREMIERE_TECHNO_ARCHETYPES };
 
 export function getArchetypeById(id: string): Archetype | undefined {
   return DEFAULT_ARCHETYPES.find((a) => a.id === id);

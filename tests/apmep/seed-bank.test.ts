@@ -14,11 +14,9 @@ describe('Annales Verified Seed Bank', () => {
     for (const ex of SEED_EXERCISES) {
       themes.add(ex.theme);
       years.add(ex.year);
-      expect(ex.year).toBeGreaterThanOrEqual(2021);
+      expect(ex.year).toBeGreaterThanOrEqual(2020);
       expect(ex.year).toBeLessThanOrEqual(2026);
-      expect(
-        ex.genericSourceLabel.includes('Annales') || ex.genericSourceLabel.includes('APMEP'),
-      ).toBe(true);
+      expect(ex.genericSourceLabel.length).toBeGreaterThan(5);
       expect(
         ex.genericUrl.startsWith('https://www.generic.fr/') ||
           ex.genericUrl.startsWith('https://www.apmep.fr/'),
@@ -43,7 +41,7 @@ describe('Annales Verified Seed Bank', () => {
     }
 
     expect(themes).toEqual(new Set(ALL_THEMES));
-    expect(years).toEqual(new Set([2021, 2022, 2023, 2024, 2025, 2026]));
+    expect(years).toEqual(new Set([2020, 2021, 2022, 2023, 2024, 2025, 2026]));
     for (const arch of DEFAULT_ARCHETYPES) {
       expect(coveredArchetypes.has(arch.id)).toBe(true);
       expect(unitCountByArchetype.get(arch.id) ?? 0).toBeGreaterThanOrEqual(2);

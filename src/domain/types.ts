@@ -1,14 +1,42 @@
-export type ExamLevel = 'bac' | 'brevet';
+export type ExamLevel = 'bac' | 'premiere_gen' | 'premiere_techno' | 'brevet';
 
 export type BacThemeId = 'suites' | 'analyse' | 'probabilites' | 'espace';
+export type PremiereGenThemeId =
+  | 'pgen_suites'
+  | 'pgen_analyse'
+  | 'pgen_probas'
+  | 'pgen_trigo_geo';
+export type PremiereTechnoThemeId =
+  | 'ptech_automatismes'
+  | 'ptech_suites'
+  | 'ptech_analyse'
+  | 'ptech_probas';
 export type BrevetThemeId = 'nombres' | 'donnees_fonctions' | 'geometrie' | 'algo';
-export type ThemeId = BacThemeId | BrevetThemeId;
+export type ThemeId =
+  | BacThemeId
+  | PremiereGenThemeId
+  | PremiereTechnoThemeId
+  | BrevetThemeId;
 
 export const BAC_THEMES: readonly BacThemeId[] = [
   'suites',
   'analyse',
   'probabilites',
   'espace',
+];
+
+export const PREMIERE_GEN_THEMES: readonly PremiereGenThemeId[] = [
+  'pgen_suites',
+  'pgen_analyse',
+  'pgen_probas',
+  'pgen_trigo_geo',
+];
+
+export const PREMIERE_TECHNO_THEMES: readonly PremiereTechnoThemeId[] = [
+  'ptech_automatismes',
+  'ptech_suites',
+  'ptech_analyse',
+  'ptech_probas',
 ];
 
 export const BREVET_THEMES: readonly BrevetThemeId[] = [
@@ -20,6 +48,8 @@ export const BREVET_THEMES: readonly BrevetThemeId[] = [
 
 export const ALL_THEMES: readonly ThemeId[] = [
   ...BAC_THEMES,
+  ...PREMIERE_GEN_THEMES,
+  ...PREMIERE_TECHNO_THEMES,
   ...BREVET_THEMES,
 ];
 
@@ -28,6 +58,14 @@ export const THEME_WEIGHTS: Record<ThemeId, number> = {
   analyse: 35,
   probabilites: 20,
   espace: 20,
+  pgen_suites: 25,
+  pgen_analyse: 35,
+  pgen_probas: 20,
+  pgen_trigo_geo: 20,
+  ptech_automatismes: 30,
+  ptech_suites: 25,
+  ptech_analyse: 25,
+  ptech_probas: 20,
   nombres: 25,
   donnees_fonctions: 25,
   geometrie: 30,
@@ -35,10 +73,18 @@ export const THEME_WEIGHTS: Record<ThemeId, number> = {
 };
 
 export const THEME_LABELS: Record<ThemeId, string> = {
-  suites: 'Suites numériques',
-  analyse: 'Fonctions & Analyse',
-  probabilites: 'Probabilités & Dénombrement',
-  espace: "Géométrie dans l'espace",
+  suites: 'Suites numériques (Term Spé)',
+  analyse: 'Fonctions & Analyse (Term Spé)',
+  probabilites: 'Probabilités & Dénombrement (Term Spé)',
+  espace: "Géométrie dans l'espace (Term Spé)",
+  pgen_suites: 'Suites & Évolutions (1ère G)',
+  pgen_analyse: 'Dérivation & Second degré (1ère G)',
+  pgen_probas: 'Probabilités & Variables aléatoires (1ère G)',
+  pgen_trigo_geo: 'Trigonométrie & Produit scalaire (1ère G)',
+  ptech_automatismes: 'Automatismes & Proportions (1ère Techno)',
+  ptech_suites: 'Suites arithmétiques & géométriques (1ère Techno)',
+  ptech_analyse: 'Fonctions & Dérivation (1ère Techno)',
+  ptech_probas: 'Probabilités & Statistiques (1ère Techno)',
   nombres: 'Nombres & Calculs (3e)',
   donnees_fonctions: 'Données, Probas & Fonctions (3e)',
   geometrie: 'Géométrie & Grandeurs (3e)',
@@ -46,22 +92,45 @@ export const THEME_LABELS: Record<ThemeId, string> = {
 };
 
 export function getThemeLevel(theme: ThemeId): ExamLevel {
-  return BREVET_THEMES.includes(theme as BrevetThemeId) ? 'brevet' : 'bac';
+  if (BREVET_THEMES.includes(theme as BrevetThemeId)) return 'brevet';
+  if (PREMIERE_GEN_THEMES.includes(theme as PremiereGenThemeId)) return 'premiere_gen';
+  if (PREMIERE_TECHNO_THEMES.includes(theme as PremiereTechnoThemeId)) {
+    return 'premiere_techno';
+  }
+  return 'bac';
 }
 
 export function getClassroomLevel(
   cls?: { code?: string; name?: string; level?: ExamLevel } | null,
 ): ExamLevel {
-  if (cls?.level === 'bac' || cls?.level === 'brevet') {
+  if (
+    cls?.level === 'bac' ||
+    cls?.level === 'premiere_gen' ||
+    cls?.level === 'premiere_techno' ||
+    cls?.level === 'brevet'
+  ) {
     return cls.level;
   }
   const code = (cls?.code ?? '').trim();
   const name = (cls?.name ?? '').trim();
+  const combined = `${code} ${name}`;
   if (
     /^(3E|3ÈME|BREVET|DNB)/i.test(code) ||
-    /\b(3e|3ème|troisi[eè]me|brevet|dnb)\b/i.test(`${code} ${name}`)
+    /\b(3e|3ème|troisi[eè]me|brevet|dnb)\b/i.test(combined)
   ) {
     return 'brevet';
+  }
+  if (
+    /^(1T|1TECH|1STMG|1STI|1ST2S|1STL)/i.test(code) ||
+    /\b(premi[eè]re\s*tech|stmg|sti2d|st2s|stl|1[eè]re\s*t)\b/i.test(combined)
+  ) {
+    return 'premiere_techno';
+  }
+  if (
+    /^(1G|1GEN|1SPE|PREM)/i.test(code) ||
+    /\b(premi[eè]re|1[eè]re)\b/i.test(combined)
+  ) {
+    return 'premiere_gen';
   }
   return 'bac';
 }

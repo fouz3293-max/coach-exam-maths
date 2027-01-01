@@ -1,4 +1,5 @@
 import {
+  ALL_THEMES,
   THEME_WEIGHTS,
   type Archetype,
   type ArchetypeMastery,
@@ -156,26 +157,10 @@ export function computeStudentStats(
     (m) => m.attemptsCount > 0,
   );
 
-  const themes: ThemeId[] = [
-    'suites',
-    'analyse',
-    'probabilites',
-    'espace',
-    'nombres',
-    'donnees_fonctions',
-    'geometrie',
-    'algo',
-  ];
-  const themeAverages: Record<ThemeId, number | null> = {
-    suites: null,
-    analyse: null,
-    probabilites: null,
-    espace: null,
-    nombres: null,
-    donnees_fonctions: null,
-    geometrie: null,
-    algo: null,
-  };
+  const themes: readonly ThemeId[] = ALL_THEMES;
+  const themeAverages = Object.fromEntries(
+    ALL_THEMES.map((t) => [t, null]),
+  ) as Record<ThemeId, number | null>;
 
   let weightedThemeSum = 0;
   let activeThemeWeight = 0;

@@ -8,6 +8,8 @@ import {
   ALL_THEMES,
   BAC_THEMES,
   BREVET_THEMES,
+  PREMIERE_GEN_THEMES,
+  PREMIERE_TECHNO_THEMES,
   THEME_LABELS,
   type Archetype,
   type ArchetypeMastery,
@@ -45,19 +47,23 @@ export function MasteryMap({
 }: MasteryMapProps) {
   const [level, setLevel] = useState<ExamLevel | 'all'>(lockedLevel ?? defaultLevel);
   const effectiveLevel = lockedLevel ?? level;
-  const [openThemes, setOpenThemes] = useState<Record<ThemeId, boolean>>({
-    suites: true,
-    analyse: false,
-    probabilites: false,
-    espace: false,
-    nombres: true,
-    donnees_fonctions: false,
-    geometrie: false,
-    algo: false,
-  });
+  const [openThemes, setOpenThemes] = useState<Record<ThemeId, boolean>>(
+    () =>
+      Object.fromEntries(
+        ALL_THEMES.map((t) => [t, t === 'suites' || t === 'nombres' || t === 'pgen_suites' || t === 'ptech_automatismes']),
+      ) as Record<ThemeId, boolean>,
+  );
 
   const visibleThemes: readonly ThemeId[] =
-    effectiveLevel === 'bac' ? BAC_THEMES : effectiveLevel === 'brevet' ? BREVET_THEMES : ALL_THEMES;
+    effectiveLevel === 'bac'
+      ? BAC_THEMES
+      : effectiveLevel === 'premiere_gen'
+        ? PREMIERE_GEN_THEMES
+        : effectiveLevel === 'premiere_techno'
+          ? PREMIERE_TECHNO_THEMES
+          : effectiveLevel === 'brevet'
+            ? BREVET_THEMES
+            : ALL_THEMES;
 
   const firstUnitByArchetype = new Map<string, string>();
   const totalUnitsByArchetype = new Map<string, number>();
@@ -77,11 +83,13 @@ export function MasteryMap({
     <div className="space-y-3">
       {!lockedLevel && (
         <div className="flex flex-wrap items-center justify-end gap-1">
-          <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+          <div className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
             {([
-              ['all', 'Bac & Brevet'],
-              ['bac', 'Bac Terminale'],
-              ['brevet', 'Brevet 3ème'],
+              ['all', 'Tous les niveaux'],
+              ['brevet', '3ème Brevet'],
+              ['premiere_gen', '1ère Générale'],
+              ['premiere_techno', '1ère Techno'],
+              ['bac', 'Terminale Spé'],
             ] as const).map(([val, label]) => (
               <button
                 key={val}

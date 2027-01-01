@@ -79,11 +79,13 @@ export default function TeacherRubricsPage() {
           </p>
         </div>
 
-        <div className="inline-flex rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+        <div className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
           {([
             ['all', 'Toutes'],
-            ['bac', 'Bac Terminale'],
-            ['brevet', 'Brevet 3ème'],
+            ['brevet', '3ème Brevet'],
+            ['premiere_gen', '1ère Générale'],
+            ['premiere_techno', '1ère Techno'],
+            ['bac', 'Terminale Spé'],
           ] as const).map(([val, label]) => (
             <button
               key={val}

@@ -54,17 +54,17 @@ export default function HomePage() {
           <div className="space-y-6 lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/15 px-3.5 py-1 text-xs font-semibold text-blue-200">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              Terminale Spécialité &amp; Troisième Brevet · Sessions 2022–2026
+              Terminale Spé · 1ère Générale · 1ère Techno · 3ème Brevet
             </div>
 
             <h1 className="font-editorial text-4xl leading-[1.08] font-semibold tracking-tight text-white sm:text-5xl lg:text-[3.5rem]">
-              Maîtrise les maths du Bac et du Brevet par archétypes.
+              Maîtrise les maths du Brevet au Bac par archétypes.
             </h1>
 
             <p className="max-w-xl text-base leading-relaxed text-slate-300">
-              Accède librement à toute la banque d’exercices Terminale Spécialité et Brevet 3ème
-              classée sur 56 archétypes de méthode. Rédige en ligne, au stylet sur iPad ou scanne
-              ta copie papier pour obtenir une correction immédiate.
+              Accède librement à toute la banque d’exercices (Troisième Brevet, Première Générale,
+              Première Technologique et Terminale Spécialité) classée sur 80 archétypes de méthode.
+              Rédige en ligne, au stylet sur iPad ou scanne ta copie papier pour obtenir une correction immédiate.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -88,19 +88,19 @@ export default function HomePage() {
               <div>
                 <dt className="text-xs text-slate-400">Sujets d’entraînement</dt>
                 <dd className="mt-0.5 font-mono text-2xl font-bold tabular-nums text-white">
-                  379
+                  693
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-slate-400">Questions corrigées</dt>
                 <dd className="mt-0.5 font-mono text-2xl font-bold tabular-nums text-white">
-                  584
+                  898
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-slate-400">Archétypes ciblés</dt>
                 <dd className="mt-0.5 font-mono text-2xl font-bold tabular-nums text-white">
-                  56
+                  80
                 </dd>
               </div>
             </dl>
@@ -108,59 +108,66 @@ export default function HomePage() {
 
           {/* Right Bento Showcase Panel */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="rounded-2xl border border-white/15 bg-[#131e3d]/90 p-5 shadow-2xl backdrop-blur-sm">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-500/20 px-2.5 py-0.5 text-xs font-semibold text-blue-200">
-                  Terminale Spécialité
-                </span>
-                <span className="font-mono text-xs tabular-nums text-slate-400">
-                  234 ex. · 28 archétypes
-                </span>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+              <div className="rounded-2xl border border-white/15 bg-[#131e3d]/90 p-4 shadow-xl backdrop-blur-sm">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-blue-500/20 px-2.5 py-0.5 text-xs font-semibold text-blue-200">
+                    Terminale Spécialité
+                  </span>
+                  <span className="font-mono text-xs tabular-nums text-slate-400">
+                    234 ex. · 28 archétypes
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  Suites &amp; récurrences, convexité, log/exp, intégrales &amp; IPP, lois binomiales,
+                  Bienaymé-Tchebychev et géométrie dans l’espace.
+                </p>
               </div>
-              <h2 className="mt-2.5 font-editorial text-xl font-semibold text-white">
-                Baccalauréat Général
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                Les 3 types de récurrence, suites auxiliaires, TVI, convexité, équations
-                différentielles, IPP, Bienaymé-Tchebychev et géométrie dans l’espace.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-blue-100">
-                <span className="rounded-md bg-white/10 px-2 py-0.5">Suites</span>
-                <span className="rounded-md bg-white/10 px-2 py-0.5">Analyse &amp; IPP</span>
-                <span className="rounded-md bg-white/10 px-2 py-0.5">Probabilités</span>
-                <span className="rounded-md bg-white/10 px-2 py-0.5">Espace</span>
-              </div>
-            </div>
 
-            <div className="rounded-2xl border border-white/15 bg-[#131e3d]/90 p-5 shadow-2xl backdrop-blur-sm">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-500/20 px-2.5 py-0.5 text-xs font-semibold text-teal-200">
-                  Troisième · DNB 2026
-                </span>
-                <span className="font-mono text-xs tabular-nums text-slate-400">
-                  145 ex. · 28 archétypes
-                </span>
+              <div className="rounded-2xl border border-white/15 bg-[#131e3d]/90 p-4 shadow-xl backdrop-blur-sm">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-indigo-500/20 px-2.5 py-0.5 text-xs font-semibold text-indigo-200">
+                    Première Générale (Épreuve anticipée)
+                  </span>
+                  <span className="font-mono text-xs tabular-nums text-slate-400">
+                    235 ex. · 14 archétypes
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  Automatismes, second degré, dérivation, exponentielle, suites &amp; Python,
+                  probabilités conditionnelles, trigonométrie et produit scalaire.
+                </p>
               </div>
-              <h2 className="mt-2.5 font-editorial text-xl font-semibold text-white">
-                Diplôme National du Brevet
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                Nouveaux sujets Automatismes sans calculatrice, arithmétique PGCD, calcul littéral,
-                fonctions &amp; tableur, Pythagore, Thalès, trigonométrie et Scratch.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-1.5 text-[11px] font-medium text-teal-100">
-                <span className="rounded-md bg-white/10 px-2 py-0.5">Nombres</span>
-                <span className="rounded-md bg-white/10 px-2 py-0.5">Fonctions &amp; Probas</span>
-                <span className="rounded-md bg-white/10 px-2 py-0.5">Géométrie</span>
-                <span className="rounded-md bg-white/10 px-2 py-0.5">Scratch &amp; Auto</span>
-              </div>
-            </div>
 
-            <div className="flex items-center justify-between rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-xs text-slate-300">
-              <span className="inline-flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-amber-300" />
-                Cloisonnement strict : chaque élève ne voit que son niveau
-              </span>
+              <div className="rounded-2xl border border-white/15 bg-[#131e3d]/90 p-4 shadow-xl backdrop-blur-sm">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-amber-500/20 px-2.5 py-0.5 text-xs font-semibold text-amber-200">
+                    Première Technologique (Épreuve anticipée)
+                  </span>
+                  <span className="font-mono text-xs tabular-nums text-slate-400">
+                    79 ex. · 10 archétypes
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  Automatismes (proportions &amp; évolutions), suites &amp; tableur, polynômes degré 2/3,
+                  dérivation, tableaux croisés, arbres pondérés et stats.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-white/15 bg-[#131e3d]/90 p-4 shadow-xl backdrop-blur-sm">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-teal-500/20 px-2.5 py-0.5 text-xs font-semibold text-teal-200">
+                    Troisième · DNB
+                  </span>
+                  <span className="font-mono text-xs tabular-nums text-slate-400">
+                    145 ex. · 28 archétypes
+                  </span>
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-slate-300">
+                  Automatismes sans calculatrice, arithmétique PGCD, calcul littéral,
+                  fonctions, Pythagore, Thalès, trigonométrie et Scratch.
+                </p>
+              </div>
             </div>
           </div>
         </section>
