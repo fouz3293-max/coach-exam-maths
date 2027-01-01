@@ -149,35 +149,67 @@ function MathProseTokens({ content }: { readonly content: string }) {
   );
 }
 
+type RichBlock =
+  | { readonly type: 'text'; readonly value: string }
+  | { readonly type: 'code'; readonly code: string; readonly lang: string }
+  | { readonly type: 'variation-table'; readonly spec: Parameters<typeof VariationTableView>[0]['spec'] }
+  | { readonly type: 'probability-tree'; readonly spec: Parameters<typeof ProbabilityTreeView>[0]['spec'] };
+
+function splitCodeFences(input: string): RichBlock[] {
+  if (!input.includes('```')) {
+    return [{ type: 'text', value: input }];
+  }
+  const out: RichBlock[] = [];
+  const regex = /```([a-zA-Z0-9_-]*)\n([\s\S]*?)```/g;
+  let lastIdx = 0;
+  for (const match of input.matchAll(regex)) {
+    const idx = match.index ?? 0;
+    if (idx > lastIdx) {
+      out.push({ type: 'text', value: input.slice(lastIdx, idx) });
+    }
+    out.push({
+      type: 'code',
+      lang: match[1] || 'python',
+      code: match[2].replace(/\n$/, ''),
+    });
+    lastIdx = idx + match[0].length;
+  }
+  if (lastIdx < input.length) {
+    out.push({ type: 'text', value: input.slice(lastIdx) });
+  }
+  return out;
+}
+
 export function MathText({ content, className, inline = false }: MathTextProps) {
   const blocks = useMemo(() => {
     if (
       inline ||
       (!content.includes(VARIATION_TABLE_START) &&
-        !content.includes(PROBABILITY_TREE_START))
+        !content.includes(PROBABILITY_TREE_START) &&
+        !content.includes('```'))
     ) {
       return null;
     }
 
-    // First split by variation tables, then split remaining text segments by probability trees
+    // First split by variation tables, then probability trees, then fenced code blocks
     const rawSegments = extractVariationTableBlocks(content) ?? [
       { type: 'text' as const, value: content },
     ];
-    const expanded: Array<
-      | { readonly type: 'text'; readonly value: string }
-      | { readonly type: 'variation-table'; readonly spec: Parameters<typeof VariationTableView>[0]['spec'] }
-      | { readonly type: 'probability-tree'; readonly spec: Parameters<typeof ProbabilityTreeView>[0]['spec'] }
-    > = [];
+    const expanded: RichBlock[] = [];
 
     for (const seg of rawSegments) {
       if (seg.type === 'variation-table') {
         expanded.push(seg);
       } else {
-        const treeSegs = extractProbabilityTreeBlocks(seg.value);
-        if (treeSegs) {
-          expanded.push(...treeSegs);
-        } else {
-          expanded.push(seg);
+        const treeSegs = extractProbabilityTreeBlocks(seg.value) ?? [
+          { type: 'text' as const, value: seg.value },
+        ];
+        for (const tseg of treeSegs) {
+          if (tseg.type === 'probability-tree') {
+            expanded.push(tseg);
+          } else {
+            expanded.push(...splitCodeFences(tseg.value));
+          }
         }
       }
     }
@@ -201,6 +233,13 @@ export function MathText({ content, className, inline = false }: MathTextProps) 
             <VariationTableView key={idx} spec={seg.spec} />
           ) : seg.type === 'probability-tree' ? (
             <ProbabilityTreeView key={idx} spec={seg.spec} />
+          ) : seg.type === 'code' ? (
+            <pre
+              key={idx}
+              className="my-3 overflow-x-auto rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 font-mono text-[13px] leading-6 text-slate-900 shadow-2xs"
+            >
+              <code>{seg.code}</code>
+            </pre>
           ) : (
             <MathProseTokens key={idx} content={seg.value} />
           ),

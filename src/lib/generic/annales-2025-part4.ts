@@ -41,7 +41,7 @@ export const ANNALES_2025_PART4: readonly Exercise[] = [
         orderIndex: 1,
         label: '3–4. Limite de (u_n) et algorithme Python de seuil',
         prompt:
-          "1) Exprimer $u_n$ en fonction de $a_n$ et en déduire $\\lim_{n\\to +\\infty} u_n$.\n2) Que renvoient `n` et `u` dans le script Python `while u - 1 > p: u = (2*u+1)/(u+2); n = n+1` ?",
+          "1) Exprimer $u_n$ en fonction de $a_n$ et en déduire $\\lim_{n\\to +\\infty} u_n$.\n2) Que renvoient `n` et `u` dans le script Python ci-dessous ?\n```python\ndef seuil(p):\n    n = 0\n    u = 2\n    while u - 1 > p:\n        u = (2 * u + 1) / (u + 2)\n        n = n + 1\n    return n, u\n```",
         admittedPrerequisites: '$\\lim_{n\\to +\\infty} a_n = +\\infty$ et $(u_n)$ décroissante.',
         primaryArchetypeId: 'suites_python',
         maxPoints: 2,

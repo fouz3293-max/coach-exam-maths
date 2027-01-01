@@ -104,7 +104,7 @@ export const ANNALES_2026: readonly Exercise[] = [
         maxPoints: 2.0,
         hints: ['Tant que `f(n) < 19`, on fait `n = n + 1`.'],
         officialSolution:
-          'On initialise `n = 0` et on boucle `while 20 - 15 * exp(-0.5 * n) < 19: n += 1`. La boucle se termine car $\\lim_{n\\to+\\infty} f(n) = 20 > 19$ et renvoie $n = 6$ (car $2\\ln(15) \\approx 5{,}42$).',
+          "On initialise `n = 0` et on utilise une boucle `while` :\n```python\ndef seuil():\n    n = 0\n    while 20 - 15 * exp(-0.5 * n) < 19:\n        n = n + 1\n    return n\n```\nLa boucle se termine car $\\lim_{n\\to+\\infty} f(n) = 20 > 19$ et renvoie $n = 6$ (car $2\\ln(15) \\approx 5{,}42$).",
       },
     ],
     createdAt: CREATED,

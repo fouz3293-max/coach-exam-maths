@@ -283,7 +283,7 @@ export const ANNALES_2025_PART3: readonly Exercise[] = [
         orderIndex: 0,
         label: 'Partie B Q2 : Correction du script Python',
         prompt:
-          "Dans le script Python :\n`U = 30; W = 45; for i in range(1, n+1): U = U/2 + 10; W = W/2 + U/2 + 7`\nPourquoi `suite(1)` ne renvoie-t-il pas $w_1 = 44{,}5$ ? Comment corriger le script ?",
+          "Dans le script Python ci-dessous :\n```python\ndef suite(n):\n    U = 30\n    W = 45\n    for i in range(1, n + 1):\n        U = U / 2 + 10\n        W = W / 2 + U / 2 + 7\n    return W\n```\nPourquoi `suite(1)` ne renvoie-t-il pas $w_1 = 44{,}5$ ? Comment corriger le script ?",
         admittedPrerequisites: '$w_{n+1} = \\frac{1}{2}w_n + \\frac{1}{2}u_n + 7$.',
         primaryArchetypeId: 'suites_python',
         maxPoints: 2,
