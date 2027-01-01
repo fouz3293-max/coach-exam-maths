@@ -268,8 +268,8 @@ export default function TeacherClassesPage() {
               >
                 <div className="flex items-start justify-between">
                   <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wide text-indigo-600">
-                      Coach Bac Maths · {selectedClass.name}
+                    <div className="text-[11px] font-bold uppercase tracking-wide text-blue-600">
+                      Coach Maths · {selectedClass.name}
                     </div>
                     <Link
                       href={`/prof/eleves/${encodeURIComponent(s.id)}`}
@@ -288,23 +288,25 @@ export default function TeacherClassesPage() {
                   </button>
                 </div>
 
-                <div className="mt-3 grid grid-cols-3 gap-2 rounded-lg bg-slate-50 p-2.5 text-xs">
-                  <div>
-                    <div className="text-[10px] uppercase text-slate-500">Classe</div>
-                    <div className="font-mono font-bold text-slate-900">
-                      {selectedClass.code}
+                <div className="mt-3 space-y-2 rounded-lg bg-slate-50 p-2.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[10px] uppercase text-slate-500">Classe</div>
+                      <div className="font-mono font-bold text-slate-900">
+                        {selectedClass.code}
+                      </div>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <div className="text-[10px] uppercase text-slate-500">PIN</div>
+                      <div className="font-mono text-sm font-extrabold text-blue-700">
+                        {s.pin}
+                      </div>
                     </div>
                   </div>
-                  <div>
+                  <div className="border-t border-slate-200/80 pt-1.5">
                     <div className="text-[10px] uppercase text-slate-500">Identifiant</div>
-                    <div className="font-mono font-bold text-slate-900">
+                    <div className="break-all font-mono font-bold text-slate-900">
                       {s.identifier}
-                    </div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase text-slate-500">PIN</div>
-                    <div className="font-mono text-sm font-extrabold text-indigo-700">
-                      {s.pin}
                     </div>
                   </div>
                 </div>
