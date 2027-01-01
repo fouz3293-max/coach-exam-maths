@@ -151,7 +151,12 @@ export default function TeacherAssignmentsPage() {
         {classes.length > 0 && (
           <select
             value={selectedClassId}
-            onChange={(e) => void loadData(e.target.value)}
+            onChange={(e) => {
+              const nextId = e.target.value;
+              setSelectedClassId(nextId);
+              setMessage(null);
+              void loadData(nextId);
+            }}
             className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold"
           >
             {classes.map((c) => (

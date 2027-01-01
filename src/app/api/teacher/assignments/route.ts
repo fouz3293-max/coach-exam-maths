@@ -24,12 +24,19 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
 
   const store = getDataStore();
   const classes = await store.listClassesByTeacher(auth.session.teacherId);
-  const classId = req.nextUrl.searchParams.get('classId') ?? classes[0]?.id;
-  if (!classId) {
-    return NextResponse.json({ classes, assignments: [] });
+  if (classes.length === 0) {
+    return NextResponse.json({
+      classes: [],
+      selectedClass: null,
+      students: [],
+      assignments: [],
+    });
   }
-  const cls = classes.find((c) => c.id === classId);
-  if (!cls) return jsonError('Classe introuvable.', 404);
+  const requestedClassId = req.nextUrl.searchParams.get('classId');
+  const cls =
+    (requestedClassId
+      ? classes.find((c) => c.id === requestedClassId)
+      : undefined) ?? classes[0];
 
   const [assignments, students, attempts] = await Promise.all([
     store.listAssignmentsByClass(cls.id),
