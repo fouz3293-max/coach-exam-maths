@@ -388,6 +388,7 @@ export default function StudentDashboardPage() {
           themeAverages={data.stats.themeAverages}
           exercises={data.exercises}
           defaultLevel={levelFilter}
+          lockedLevel={data.student?.level}
         />
       </section>
 
@@ -419,31 +420,33 @@ export default function StudentDashboardPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
-              {([
-                ['all', 'Tous les niveaux'],
-                ['brevet', '3ème Brevet'],
-                ['premiere_gen', '1ère Générale'],
-                ['premiere_techno', '1ère Techno'],
-                ['bac', 'Terminale Spé'],
-              ] as const).map(([val, label]) => (
-                <button
-                  key={val}
-                  type="button"
-                  onClick={() => {
-                    setLevelFilter(val);
-                    setThemeFilter('all');
-                  }}
-                  className={`rounded-md px-2.5 py-1 ${
-                    levelFilter === val
-                      ? 'bg-white text-blue-700 shadow-2xs'
-                      : 'text-slate-600'
-                  }`}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+            {!data.student?.level && (
+              <div className="inline-flex flex-wrap rounded-lg border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+                {([
+                  ['all', 'Tous les niveaux'],
+                  ['brevet', '3ème Brevet'],
+                  ['premiere_gen', '1ère Générale'],
+                  ['premiere_techno', '1ère Techno'],
+                  ['bac', 'Terminale Spé'],
+                ] as const).map(([val, label]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => {
+                      setLevelFilter(val);
+                      setThemeFilter('all');
+                    }}
+                    className={`rounded-md px-2.5 py-1 ${
+                      levelFilter === val
+                        ? 'bg-white text-blue-700 shadow-2xs'
+                        : 'text-slate-600'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <select
               value={themeFilter}

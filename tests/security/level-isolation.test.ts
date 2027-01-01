@@ -26,14 +26,16 @@ function makeReq(
   });
 }
 
-describe('Unified Student Access (Bac & Brevet without level lock)', () => {
+describe('Student Level Isolation (3ème, 1ère G, 1ère Techno, Terminale Spé)', () => {
   let tempDir: string;
   let store: LocalJsonDataStore;
   let bacStudentCookie: string;
+  let pgenStudentCookie: string;
+  let ptechStudentCookie: string;
   let brevetStudentCookie: string;
 
   beforeEach(async () => {
-    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'coach-level-open-'));
+    tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'coach-level-iso-'));
     store = new LocalJsonDataStore(
       path.join(tempDir, 'store.json'),
       path.join(tempDir, 'uploads'),
@@ -41,9 +43,13 @@ describe('Unified Student Access (Bac & Brevet without level lock)', () => {
     setDataStoreForTests(store);
 
     const bacClass = await store.createClass('teacher-demo-1', 'Terminale Spé Test', 20);
+    const pgenClass = await store.createClass('teacher-demo-1', 'Première Générale Test', 20);
+    const ptechClass = await store.createClass('teacher-demo-1', 'Première Techno STMG', 20);
     const brevetClass = await store.createClass('teacher-demo-1', '3ème Brevet A', 20);
 
     const [bacStudent] = await store.bulkCreateStudents(bacClass.id, ['Alice Term']);
+    const [pgenStudent] = await store.bulkCreateStudents(pgenClass.id, ['Clara 1G']);
+    const [ptechStudent] = await store.bulkCreateStudents(ptechClass.id, ['Inès 1T']);
     const [brevetStudent] = await store.bulkCreateStudents(brevetClass.id, ['Léo 3e']);
 
     bacStudentCookie = createSessionToken({
@@ -51,6 +57,18 @@ describe('Unified Student Access (Bac & Brevet without level lock)', () => {
       studentId: bacStudent.id,
       classId: bacClass.id,
       displayName: bacStudent.displayName,
+    });
+    pgenStudentCookie = createSessionToken({
+      role: 'student',
+      studentId: pgenStudent.id,
+      classId: pgenClass.id,
+      displayName: pgenStudent.displayName,
+    });
+    ptechStudentCookie = createSessionToken({
+      role: 'student',
+      studentId: ptechStudent.id,
+      classId: ptechClass.id,
+      displayName: ptechStudent.displayName,
     });
     brevetStudentCookie = createSessionToken({
       role: 'student',
@@ -65,13 +83,17 @@ describe('Unified Student Access (Bac & Brevet without level lock)', () => {
     fs.rmSync(tempDir, { recursive: true, force: true });
   });
 
-  it('returns both Bac and Brevet exercises/archetypes to 3ème and Terminale students', async () => {
-    for (const [cookie, expectedDefault] of [
-      [brevetStudentCookie, 'brevet'],
-      [bacStudentCookie, 'bac'],
-    ] as const) {
+  it('returns only matching level exercises & archetypes on dashboard and /api/exercises', async () => {
+    const cases = [
+      { cookie: brevetStudentCookie, level: 'brevet', archCount: 28 },
+      { cookie: pgenStudentCookie, level: 'premiere_gen', archCount: 14 },
+      { cookie: ptechStudentCookie, level: 'premiere_techno', archCount: 10 },
+      { cookie: bacStudentCookie, level: 'bac', archCount: 29 },
+    ] as const;
+
+    for (const c of cases) {
       const dashRes = await getStudentDashboard(
-        makeReq('http://localhost/api/student/dashboard', { cookie }),
+        makeReq('http://localhost/api/student/dashboard', { cookie: c.cookie }),
       );
       expect(dashRes.status).toBe(200);
       const dash = (await dashRes.json()) as {
@@ -79,21 +101,23 @@ describe('Unified Student Access (Bac & Brevet without level lock)', () => {
         exercises: Exercise[];
         archetypes: Archetype[];
       };
-      expect(dash.student.level).toBe(expectedDefault);
-      expect(dash.archetypes).toHaveLength(81);
-      expect(dash.exercises.some((e) => getThemeLevel(e.theme) === 'bac')).toBe(true);
-      expect(dash.exercises.some((e) => getThemeLevel(e.theme) === 'brevet')).toBe(true);
+      expect(dash.student.level).toBe(c.level);
+      expect(dash.archetypes).toHaveLength(c.archCount);
+      expect(dash.exercises.length).toBeGreaterThan(20);
+      expect(dash.exercises.every((e) => getThemeLevel(e.theme) === c.level)).toBe(true);
+      expect(dash.archetypes.every((a) => getThemeLevel(a.theme) === c.level)).toBe(true);
 
       const exRes = await getExercises(
-        makeReq('http://localhost/api/exercises', { cookie }),
+        makeReq('http://localhost/api/exercises', { cookie: c.cookie }),
       );
       expect(exRes.status).toBe(200);
       const exJson = (await exRes.json()) as { exercises: Exercise[]; archetypes: Archetype[] };
-      expect(exJson.archetypes).toHaveLength(81);
+      expect(exJson.exercises.every((e) => getThemeLevel(e.theme) === c.level)).toBe(true);
+      expect(exJson.archetypes.every((a) => getThemeLevel(a.theme) === c.level)).toBe(true);
     }
   });
 
-  it('allows cross-level submissions (3ème -> Bac and Terminale -> Brevet)', async () => {
+  it('blocks cross-level submissions with HTTP 403', async () => {
     const all = await store.listExercises();
     const bacEx = all.find((e) => getThemeLevel(e.theme) === 'bac');
     const brevetEx = all.find((e) => getThemeLevel(e.theme) === 'brevet');
@@ -108,11 +132,11 @@ describe('Unified Student Access (Bac & Brevet without level lock)', () => {
           exerciseId: bacEx!.id,
           mode: 'step_by_step',
           modality: 'online',
-          onlineAnswer: 'Tentative libre sur un exercice du Bac',
+          onlineAnswer: 'Tentative sur un exercice du Bac',
         },
       }),
     );
-    expect(r1.status).toBe(201);
+    expect(r1.status).toBe(403);
 
     const r2 = await submitAttempt(
       makeReq('http://localhost/api/submissions', {
@@ -122,10 +146,10 @@ describe('Unified Student Access (Bac & Brevet without level lock)', () => {
           exerciseId: brevetEx!.id,
           mode: 'step_by_step',
           modality: 'online',
-          onlineAnswer: 'Tentative libre sur un exercice du Brevet',
+          onlineAnswer: 'Tentative sur un exercice du Brevet',
         },
       }),
     );
-    expect(r2.status).toBe(201);
+    expect(r2.status).toBe(403);
   });
 });

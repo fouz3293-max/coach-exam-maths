@@ -1,5 +1,6 @@
 import { after, NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { getClassroomLevel, getThemeLevel } from '@/domain/types';
 import { getDataStore } from '@/lib/storage';
 import { requireStudent, jsonError } from '@/lib/api/guards';
 import {
@@ -68,9 +69,19 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const store = getDataStore();
   const { studentId, classId } = auth.session;
 
-  const targetExercise = await store.getExerciseById(input.exerciseId);
+  const [targetExercise, studentClass] = await Promise.all([
+    store.getExerciseById(input.exerciseId),
+    store.getClassById(classId),
+  ]);
   if (!targetExercise) {
     return jsonError('Exercice introuvable.', 404);
+  }
+  const studentLevel = getClassroomLevel(studentClass);
+  if (getThemeLevel(targetExercise.theme) !== studentLevel) {
+    return jsonError(
+      'Accès interdit : cet exercice ne correspond pas au niveau de votre classe.',
+      403,
+    );
   }
 
   if (input.modality === 'online' && !input.onlineAnswer?.trim()) {
