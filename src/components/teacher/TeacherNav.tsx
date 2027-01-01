@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -10,6 +10,7 @@ import {
   Sliders,
   FileUp,
   LogOut,
+  Shield,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -23,6 +24,28 @@ const NAV_ITEMS = [
 export function TeacherNav() {
   const pathname = usePathname();
   const router = useRouter();
+  const [canReturnToAdmin, setCanReturnToAdmin] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/auth/me')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { canReturnToAdmin?: boolean } | null) => {
+        if (json?.canReturnToAdmin) setCanReturnToAdmin(true);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleReturnToAdmin = async () => {
+    const res = await fetch('/api/admin/impersonate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: 'admin' }),
+    });
+    if (res.ok) {
+      router.push('/admin');
+      router.refresh();
+    }
+  };
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -66,14 +89,26 @@ export function TeacherNav() {
           </nav>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void handleLogout()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Déconnexion
-        </button>
+        <div className="flex items-center gap-2">
+          {canReturnToAdmin && (
+            <button
+              type="button"
+              onClick={() => void handleReturnToAdmin()}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-[#0b132b] transition hover:bg-amber-400"
+            >
+              <Shield className="h-3.5 w-3.5" />
+              Retour Admin
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Déconnexion
+          </button>
+        </div>
       </div>
     </header>
   );

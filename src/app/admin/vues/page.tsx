@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { User, UserCircle, GraduationCap } from 'lucide-react';
 import type { Classroom, Student } from '@/domain/types';
 
@@ -17,10 +18,35 @@ interface ClassWithStudents extends Classroom {
 }
 
 export default function AdminViewsPage() {
+  const router = useRouter();
   const [mode, setMode] = useState<ViewMode>('classes');
   const [classes, setClasses] = useState<ClassWithStudents[]>([]);
   const [loading, setLoading] = useState(true);
+  const [switching, setSwitching] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const handleImpersonate = async (
+    payload: { target: 'teacher'; teacherId?: string } | { target: 'student'; studentId: string },
+  ) => {
+    setSwitching(true);
+    setError(null);
+    try {
+      const res = await fetch('/api/admin/impersonate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = (await res.json()) as { redirectTo?: string; error?: string };
+      if (!res.ok || !json.redirectTo) {
+        throw new Error(json.error || 'Impossible de basculer de vue.');
+      }
+      router.push(json.redirectTo);
+      router.refresh();
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Erreur réseau.');
+      setSwitching(false);
+    }
+  };
 
   useEffect(() => {
     fetch('/api/admin/classes')
@@ -258,12 +284,14 @@ export default function AdminViewsPage() {
                               {s.attemptsCount}
                             </td>
                             <td className="px-4 py-3 text-right">
-                              <Link
-                                href={`/eleve?as=${s.id}&class=${s.classId}`}
-                                className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100"
+                              <button
+                                type="button"
+                                disabled={switching}
+                                onClick={() => void handleImpersonate({ target: 'student', studentId: s.id })}
+                                className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
                               >
-                                Voir comme élève
-                              </Link>
+                                Ouvrir vue élève
+                              </button>
                             </td>
                           </tr>
                         ))}
@@ -331,12 +359,14 @@ export default function AdminViewsPage() {
                             {c.hourlyQuotaPerStudent} h
                           </td>
                           <td className="px-4 py-3 text-right">
-                            <Link
-                              href={`/prof/classes?asAdmin=1&class=${c.id}`}
-                              className="rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-[11px] font-bold text-indigo-700 hover:bg-indigo-100"
+                            <button
+                              type="button"
+                              disabled={switching}
+                              onClick={() => void handleImpersonate({ target: 'teacher', teacherId: c.teacherId })}
+                              className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700 hover:bg-blue-100 disabled:opacity-50"
                             >
-                              Voir comme enseignant
-                            </Link>
+                              Ouvrir vue enseignant
+                            </button>
                           </td>
                         </tr>
                       ))}

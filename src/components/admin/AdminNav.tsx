@@ -11,6 +11,7 @@ import {
   LogOut,
   UserCircle,
   Maximize,
+  GraduationCap,
 } from 'lucide-react';
 
 const NAV_ITEMS = [
@@ -28,6 +29,19 @@ export function AdminNav() {
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/');
+  };
+
+  const handleOpenTeacherView = async () => {
+    const res = await fetch('/api/admin/impersonate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target: 'teacher' }),
+    });
+    if (res.ok) {
+      const json = (await res.json()) as { redirectTo: string };
+      router.push(json.redirectTo);
+      router.refresh();
+    }
   };
 
   return (
@@ -62,14 +76,24 @@ export function AdminNav() {
           </nav>
         </div>
 
-        <button
-          type="button"
-          onClick={() => void handleLogout()}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Déconnexion
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => void handleOpenTeacherView()}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-500"
+          >
+            <GraduationCap className="h-3.5 w-3.5" />
+            Vue Prof
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 transition hover:bg-white/10 hover:text-white"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Déconnexion
+          </button>
+        </div>
       </div>
     </header>
   );

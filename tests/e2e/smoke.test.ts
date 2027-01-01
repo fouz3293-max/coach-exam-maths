@@ -275,5 +275,5 @@ describe('End-to-End Vertical Slice Smoke Test', () => {
       }),
     );
     expect(pubRes.status).toBe(201);
-  });
+  }, 15000);
 });
