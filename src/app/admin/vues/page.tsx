@@ -278,7 +278,7 @@ export default function AdminViewsPage() {
                               {s.pin}
                             </td>
                             <td className="px-4 py-3 text-right text-slate-600">
-                              {s.classId}
+                              {s.className}
                             </td>
                             <td className="px-4 py-3 text-right text-slate-600">
                               {s.attemptsCount}

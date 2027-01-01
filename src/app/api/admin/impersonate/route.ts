@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
+import { getClassroomLevel } from '@/domain/types';
 import { getDataStore } from '@/lib/storage';
 import {
   SESSION_COOKIE_NAME,
@@ -19,6 +20,7 @@ const ImpersonateSchema = z.discriminatedUnion('target', [
   z.object({
     target: z.literal('student'),
     studentId: z.string().optional(),
+    level: z.enum(['brevet', 'premiere_gen', 'premiere_techno', 'bac']).optional(),
   }),
   z.object({
     target: z.literal('admin'),
@@ -110,9 +112,26 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return res;
   }
 
-  const student = input.studentId
+  let student = input.studentId
     ? await store.getStudentById(input.studentId)
-    : (await store.listAllStudents())[0];
+    : undefined;
+
+  if (!student && input.level) {
+    const [allClasses, allStudents] = await Promise.all([
+      store.listAllClasses(),
+      store.listAllStudents(),
+    ]);
+    const matchingClassIds = new Set(
+      allClasses
+        .filter((c) => getClassroomLevel(c) === input.level)
+        .map((c) => c.id),
+    );
+    student = allStudents.find((s) => matchingClassIds.has(s.classId));
+  }
+
+  if (!student) {
+    student = (await store.listAllStudents())[0];
+  }
   if (!student) {
     return jsonError('Aucun élève disponible dans la base.', 404);
   }

@@ -133,6 +133,22 @@ function createInitialDemoState(): LocalDatabaseState {
       pin: '2222',
       createdAt: twoDaysAgo,
     },
+    {
+      id: 'stu-1g-1',
+      classId: 'cls-demo-3',
+      identifier: 'clara1g',
+      displayName: 'Clara M. (1ère G)',
+      pin: '1234',
+      createdAt: twoDaysAgo,
+    },
+    {
+      id: 'stu-1t-1',
+      classId: 'cls-demo-4',
+      identifier: 'ines1t',
+      displayName: 'Inès T. (1ère Techno)',
+      pin: '1234',
+      createdAt: twoDaysAgo,
+    },
   ];
 
   // Realistic initial attempts so teacher heatmap & student dashboard are immediately rich
@@ -358,6 +374,22 @@ function createInitialDemoState(): LocalDatabaseState {
         hourlyQuotaPerStudent: 20,
         createdAt: twoDaysAgo,
       },
+      {
+        id: 'cls-demo-3',
+        teacherId,
+        name: 'Première Générale 1',
+        code: '1G-1',
+        hourlyQuotaPerStudent: 20,
+        createdAt: twoDaysAgo,
+      },
+      {
+        id: 'cls-demo-4',
+        teacherId,
+        name: 'Première Techno STMG',
+        code: '1T-STMG',
+        hourlyQuotaPerStudent: 20,
+        createdAt: twoDaysAgo,
+      },
     ],
     students,
     archetypes: [...DEFAULT_ARCHETYPES],
@@ -445,6 +477,19 @@ export class LocalJsonDataStore implements DataStore {
         const missing = SEED_EXERCISES.filter((e) => !existingIds.has(e.id));
         if (missing.length > 0) {
           current.exercises.push(...missing);
+        }
+        const demo = createInitialDemoState();
+        const existingClassIds = new Set(current.classes.map((c) => c.id));
+        for (const cls of demo.classes) {
+          if (!existingClassIds.has(cls.id)) {
+            current.classes.push(cls);
+          }
+        }
+        const existingStudentIds = new Set(current.students.map((s) => s.id));
+        for (const stu of demo.students) {
+          if (!existingStudentIds.has(stu.id)) {
+            current.students.push(stu);
+          }
         }
         this.writeStateToDisk(current);
       }
