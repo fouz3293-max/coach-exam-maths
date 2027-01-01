@@ -6,8 +6,11 @@ import Link from 'next/link';
 
 export default function TeacherLoginPage() {
   const router = useRouter();
+  const [tab, setTab] = useState<'login' | 'register'>('login');
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [inviteCode, setInviteCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -16,11 +19,18 @@ export default function TeacherLoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/teacher', {
+      const endpoint =
+        tab === 'login' ? '/api/auth/teacher' : '/api/auth/teacher/register';
+      const payload =
+        tab === 'login'
+          ? { email, password }
+          : { name, email, password, inviteCode };
+
+      const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify(payload),
       });
       const rawText = await res.text();
       let data: { error?: string; teacher?: unknown } | null = null;
@@ -32,19 +42,19 @@ export default function TeacherLoginPage() {
         data = null;
       }
       if (!res.ok) {
-        if (res.status === 404 || res.status === 405) {
+        if (res.status === 404 && tab === 'login') {
           throw new Error(
-            'Les routes API Next.js (/api/auth/teacher) ne répondent pas sur cet hébergement. Vérifiez que le déploiement supporte un serveur Next.js dynamique (ex. Vercel ou republier la dernière version sur Bolt).',
+            'Les routes API Next.js (/api/auth/teacher) ne répondent pas sur cet hébergement.',
           );
         }
         throw new Error(
           data?.error ||
-            `Connexion refusée (erreur serveur HTTP ${res.status}).`,
+            `Action refusée (erreur serveur HTTP ${res.status}).`,
         );
       }
       if (!data?.teacher) {
         throw new Error(
-          'Réponse invalide du serveur d’authentification (hébergement statique détecté sans routes API Next.js dynamiques).',
+          'Réponse invalide du serveur d’authentification.',
         );
       }
       router.push('/prof');
@@ -69,55 +79,123 @@ export default function TeacherLoginPage() {
         </div>
         <div className="p-7">
           <h1 className="font-editorial text-3xl font-semibold text-slate-900">
-            Connexion Enseignant
+            Espace Enseignant
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Accès réservé à l’équipe pédagogique (comptes sur invitation).
+            Connectez-vous ou créez un compte avec le code d’invitation de votre établissement.
           </p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Email enseignant
-            </label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="prenom.nom@lycee.fr"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
-            />
+          <div className="mt-5 grid grid-cols-2 rounded-xl border border-slate-200 bg-slate-100 p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => {
+                setTab('login');
+                setError(null);
+              }}
+              className={`rounded-lg py-2 transition ${
+                tab === 'login'
+                  ? 'bg-white text-[#0b132b] shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Se connecter
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setTab('register');
+                setError(null);
+              }}
+              className={`rounded-lg py-2 transition ${
+                tab === 'register'
+                  ? 'bg-white text-[#0b132b] shadow-2xs'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Créer un compte prof
+            </button>
           </div>
 
-          <div>
-            <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-              Mot de passe
-            </label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            {tab === 'register' && (
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  Nom complet
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="ex. Mme Martin"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+                />
+              </div>
+            )}
 
-          {error && (
-            <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
-              {error}
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Email enseignant
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="prenom.nom@lycee.fr"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+              />
             </div>
-          )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-[#0b132b] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-50"
-          >
-            {loading ? 'Connexion...' : 'Accéder au tableau de bord'}
-          </button>
-        </form>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                Mot de passe
+              </label>
+              <input
+                type="password"
+                required
+                minLength={tab === 'register' ? 6 : 4}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-slate-900 focus:outline-none"
+              />
+            </div>
+
+            {tab === 'register' && (
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                  Code d’invitation établissement
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder="Demandé à l’administrateur (ex. PROF-2026)"
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase focus:border-slate-900 focus:outline-none"
+                />
+              </div>
+            )}
+
+            {error && (
+              <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full rounded-xl bg-[#0b132b] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800 disabled:opacity-50"
+            >
+              {loading
+                ? 'Chargement...'
+                : tab === 'login'
+                  ? 'Accéder au tableau de bord'
+                  : 'Créer mon compte enseignant'}
+            </button>
+          </form>
         </div>
       </div>
     </main>

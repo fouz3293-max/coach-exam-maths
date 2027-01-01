@@ -115,6 +115,62 @@ export class SupabaseDataStore implements DataStore {
     };
   }
 
+  async listTeachers(): Promise<Teacher[]> {
+    const { data, error } = await this.admin
+      .from('teachers')
+      .select('id, email, name, created_at')
+      .order('created_at', { ascending: false });
+    if (error || !data) return [];
+    return data.map((r) => ({
+      id: r.id as string,
+      email: r.email as string,
+      name: r.name as string,
+      passwordHash: '',
+      createdAt: r.created_at as string,
+    }));
+  }
+
+  async createTeacher(email: string, name: string, password: string): Promise<Teacher> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const cleanName = name.trim();
+    const { data: existing } = await this.admin
+      .from('teachers')
+      .select('id')
+      .eq('email', normalizedEmail)
+      .maybeSingle();
+    if (existing) {
+      throw new Error('Un compte enseignant existe déjà avec cet email.');
+    }
+    const { data: authCreated, error: authErr } = await this.admin.auth.admin.createUser({
+      email: normalizedEmail,
+      password,
+      email_confirm: true,
+      user_metadata: { name: cleanName },
+    });
+    if (authErr || !authCreated.user) {
+      throw new Error(authErr?.message ?? 'Impossible de créer le compte enseignant.');
+    }
+    const { data, error } = await this.admin
+      .from('teachers')
+      .insert({
+        id: authCreated.user.id,
+        email: normalizedEmail,
+        name: cleanName,
+      })
+      .select('id, email, name, created_at')
+      .single();
+    if (error || !data) {
+      throw new Error(error?.message ?? 'Impossible de créer le compte enseignant.');
+    }
+    return {
+      id: data.id as string,
+      email: data.email as string,
+      name: data.name as string,
+      passwordHash: '',
+      createdAt: data.created_at as string,
+    };
+  }
+
   async listClassesByTeacher(teacherId: string): Promise<Classroom[]> {
     const { data } = await this.admin
       .from('classes')
@@ -245,6 +301,44 @@ export class SupabaseDataStore implements DataStore {
       pin: r.pin as string,
       createdAt: r.created_at as string,
     }));
+  }
+
+  async registerStudentWithPin(
+    classId: string,
+    displayName: string,
+    pin: string,
+  ): Promise<Student> {
+    const cleanName = displayName.trim();
+    const existing = await this.listStudentsByClass(classId);
+    const used = new Set(existing.map((s) => s.identifier.toLowerCase()));
+    const base = normalizeIdentifier(cleanName) || 'eleve';
+    let identifier = base;
+    let idx = 2;
+    while (used.has(identifier)) {
+      identifier = `${base}${idx}`;
+      idx += 1;
+    }
+    const { data, error } = await this.admin
+      .from('students')
+      .insert({
+        class_id: classId,
+        identifier,
+        display_name: cleanName,
+        pin,
+      })
+      .select('*')
+      .single();
+    if (error || !data) {
+      throw new Error(error?.message ?? 'Impossible de créer le compte élève.');
+    }
+    return {
+      id: data.id as string,
+      classId: data.class_id as string,
+      identifier: data.identifier as string,
+      displayName: data.display_name as string,
+      pin: data.pin as string,
+      createdAt: data.created_at as string,
+    };
   }
 
   async getStudentById(studentId: string): Promise<Student | null> {

@@ -574,6 +574,29 @@ export class LocalJsonDataStore implements DataStore {
     return this.readState().teachers.find((t) => t.id === id) ?? null;
   }
 
+  async listTeachers(): Promise<Teacher[]> {
+    return this.readState().teachers.map((t) => ({ ...t, passwordHash: '' }));
+  }
+
+  async createTeacher(email: string, name: string, password: string): Promise<Teacher> {
+    const normalizedEmail = email.trim().toLowerCase();
+    const cleanName = name.trim();
+    return this.mutate((state) => {
+      if (state.teachers.some((t) => t.email.toLowerCase() === normalizedEmail)) {
+        throw new Error('Un compte enseignant existe déjà avec cet email.');
+      }
+      const teacher: Teacher = {
+        id: `teacher-${crypto.randomUUID()}`,
+        email: normalizedEmail,
+        name: cleanName,
+        passwordHash: hashPassword(password),
+        createdAt: new Date().toISOString(),
+      };
+      state.teachers.push(teacher);
+      return { ...teacher, passwordHash: '' };
+    });
+  }
+
   async authenticateAdmin(email: string, password: string): Promise<Admin | null> {
     const state = this.readState();
     const normalized = email.trim().toLowerCase();
@@ -752,6 +775,38 @@ export class LocalJsonDataStore implements DataStore {
         created.push(student);
       }
       return created;
+    });
+  }
+
+  async registerStudentWithPin(
+    classId: string,
+    displayName: string,
+    pin: string,
+  ): Promise<Student> {
+    return this.mutate((state) => {
+      const cleanName = displayName.trim();
+      const existingIds = new Set(
+        state.students
+          .filter((s) => s.classId === classId)
+          .map((s) => s.identifier.toLowerCase()),
+      );
+      const base = normalizeIdentifier(cleanName) || 'eleve';
+      let identifier = base;
+      let suffix = 2;
+      while (existingIds.has(identifier)) {
+        identifier = `${base}${suffix}`;
+        suffix += 1;
+      }
+      const student: Student = {
+        id: `stu-${crypto.randomUUID()}`,
+        classId,
+        identifier,
+        displayName: cleanName,
+        pin,
+        createdAt: new Date().toISOString(),
+      };
+      state.students.push(student);
+      return student;
     });
   }
 

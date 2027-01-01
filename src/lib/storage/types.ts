@@ -25,6 +25,8 @@ export interface DataStore {
   // Teachers
   authenticateTeacher(email: string, password: string): Promise<Teacher | null>;
   getTeacherById(id: string): Promise<Teacher | null>;
+  listTeachers(): Promise<Teacher[]>;
+  createTeacher(email: string, name: string, password: string): Promise<Teacher>;
 
   // Admin
   authenticateAdmin(email: string, password: string): Promise<Admin | null>;
@@ -46,6 +48,7 @@ export interface DataStore {
   listStudentsByClass(classId: string): Promise<Student[]>;
   getStudentById(studentId: string): Promise<Student | null>;
   bulkCreateStudents(classId: string, names: readonly string[]): Promise<Student[]>;
+  registerStudentWithPin(classId: string, displayName: string, pin: string): Promise<Student>;
   resetStudentPin(studentId: string): Promise<Student | null>;
   authenticateStudent(classCode: string, identifier: string, pin: string): Promise<Student | null>;
 
