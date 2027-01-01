@@ -410,6 +410,7 @@ export class LocalJsonDataStore implements DataStore {
   private storePath: string;
   private uploadsDir: string;
   private memoryState: LocalDatabaseState | null = null;
+  private readonly useNetlifyBlobs: boolean;
   private readonly memoryUploads = new Map<
     string,
     { buffer: Buffer; mimeType: string }
@@ -418,12 +419,20 @@ export class LocalJsonDataStore implements DataStore {
   private writeLock: Promise<void> = Promise.resolve();
 
   constructor(dataDir?: string, fallbackDir?: string) {
+    this.useNetlifyBlobs =
+      !dataDir &&
+      (process.env.NETLIFY === 'true' || Boolean(process.env.NETLIFY_BLOBS_CONTEXT));
+
     const preferredBaseDir = dataDir ?? path.join(process.cwd(), '.local-data');
     const secondaryBaseDir =
       fallbackDir ?? path.join(os.tmpdir(), 'bac-maths-local-data');
 
     this.storePath = path.join(preferredBaseDir, 'store.json');
     this.uploadsDir = path.join(preferredBaseDir, 'uploads');
+
+    if (this.useNetlifyBlobs) {
+      return;
+    }
 
     if (!this.tryInitializeOnDisk(preferredBaseDir)) {
       if (!this.tryInitializeOnDisk(secondaryBaseDir)) {
@@ -513,6 +522,105 @@ export class LocalJsonDataStore implements DataStore {
     fs.renameSync(tmp, this.storePath);
   }
 
+  private mergeWithDefaults(partial: Partial<LocalDatabaseState>): LocalDatabaseState {
+    const demo = createInitialDemoState();
+    const teachers = [...(partial.teachers ?? [])];
+    const teacherIds = new Set(teachers.map((t) => t.id));
+    for (const t of demo.teachers) {
+      if (!teacherIds.has(t.id)) teachers.push(t);
+    }
+
+    const admins = [...(partial.admins ?? [])];
+    const adminIds = new Set(admins.map((a) => a.id));
+    for (const a of demo.admins) {
+      if (!adminIds.has(a.id)) admins.push(a);
+    }
+
+    const classes = [...(partial.classes ?? [])];
+    const classIds = new Set(classes.map((c) => c.id));
+    for (const c of demo.classes) {
+      if (!classIds.has(c.id)) classes.push(c);
+    }
+
+    const students = [...(partial.students ?? [])];
+    const studentIds = new Set(students.map((s) => s.id));
+    for (const s of demo.students) {
+      if (!studentIds.has(s.id)) students.push(s);
+    }
+
+    const customArchMap = new Map((partial.archetypes ?? []).map((a) => [a.id, a]));
+    const archetypes = DEFAULT_ARCHETYPES.map((a) => customArchMap.get(a.id) ?? a);
+
+    const seedExIds = new Set(SEED_EXERCISES.map((e) => e.id));
+    const customExercises = (partial.exercises ?? []).filter((e) => !seedExIds.has(e.id));
+    const exercises = [...SEED_EXERCISES, ...customExercises];
+
+    return {
+      teachers,
+      admins,
+      classes,
+      students,
+      archetypes,
+      exercises,
+      attempts: partial.attempts ?? demo.attempts,
+      gradingJobs: partial.gradingJobs ?? [],
+      remediationItems: partial.remediationItems ?? demo.remediationItems,
+      assignments: partial.assignments ?? demo.assignments,
+      qrTokens: partial.qrTokens ?? [],
+      jepEntries: partial.jepEntries ?? [],
+    };
+  }
+
+  private async readStateAsync(): Promise<LocalDatabaseState> {
+    if (this.useNetlifyBlobs) {
+      try {
+        const { getStore } = await import('@netlify/blobs');
+        const blobStore = getStore('coach-maths-db');
+        const raw = (await blobStore.get('state.json', {
+          type: 'json',
+        })) as Partial<LocalDatabaseState> | null;
+        if (!raw) {
+          const initial = createInitialDemoState();
+          await this.writeStateAsync(initial);
+          return initial;
+        }
+        return this.mergeWithDefaults(raw);
+      } catch (err) {
+        console.error('[local-store] Netlify Blobs read failed, falling back:', err);
+      }
+    }
+    return this.readState();
+  }
+
+  private async writeStateAsync(state: LocalDatabaseState): Promise<void> {
+    if (this.useNetlifyBlobs) {
+      try {
+        const { getStore } = await import('@netlify/blobs');
+        const blobStore = getStore('coach-maths-db');
+        const seedExIds = new Set(SEED_EXERCISES.map((e) => e.id));
+        const customExercises = state.exercises.filter((e) => !seedExIds.has(e.id));
+        // Store compact dynamic state (without huge static seed bank) so Blob stays fast & tiny
+        await blobStore.setJSON('state.json', {
+          teachers: state.teachers,
+          admins: state.admins,
+          classes: state.classes,
+          students: state.students,
+          exercises: customExercises,
+          attempts: state.attempts,
+          gradingJobs: state.gradingJobs,
+          remediationItems: state.remediationItems,
+          assignments: state.assignments,
+          qrTokens: state.qrTokens,
+          jepEntries: state.jepEntries,
+        });
+        return;
+      } catch (err) {
+        console.error('[local-store] Netlify Blobs write failed, falling back:', err);
+      }
+    }
+    this.writeState(state);
+  }
+
   private readState(): LocalDatabaseState {
     if (this.memoryState) {
       return this.memoryState;
@@ -539,10 +647,10 @@ export class LocalJsonDataStore implements DataStore {
 
   private async mutate<T>(fn: (state: LocalDatabaseState) => T): Promise<T> {
     let result!: T;
-    const next = this.writeLock.then(() => {
-      const state = this.readState();
+    const next = this.writeLock.then(async () => {
+      const state = await this.readStateAsync();
       result = fn(state);
-      this.writeState(state);
+      await this.writeStateAsync(state);
     });
     this.writeLock = next.catch(() => undefined);
     await next;
@@ -550,7 +658,7 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async authenticateTeacher(email: string, password: string): Promise<Teacher | null> {
-    const state = this.readState();
+    const state = await this.readStateAsync();
     const normalized = email.trim().toLowerCase();
     const expectedHash = hashPassword(password);
     const legacyHash = hashPasswordLegacy(password);
@@ -571,11 +679,11 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async getTeacherById(id: string): Promise<Teacher | null> {
-    return this.readState().teachers.find((t) => t.id === id) ?? null;
+    return (await this.readStateAsync()).teachers.find((t) => t.id === id) ?? null;
   }
 
   async listTeachers(): Promise<Teacher[]> {
-    return this.readState().teachers.map((t) => ({ ...t, passwordHash: '' }));
+    return (await this.readStateAsync()).teachers.map((t) => ({ ...t, passwordHash: '' }));
   }
 
   async createTeacher(email: string, name: string, password: string): Promise<Teacher> {
@@ -598,7 +706,7 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async authenticateAdmin(email: string, password: string): Promise<Admin | null> {
-    const state = this.readState();
+    const state = await this.readStateAsync();
     const normalized = email.trim().toLowerCase();
     const expectedHash = hashPassword(password);
     const legacyHash = hashPasswordLegacy(password);
@@ -619,36 +727,36 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async getAdminById(id: string): Promise<Admin | null> {
-    return this.readState().admins.find((a) => a.id === id) ?? null;
+    return (await this.readStateAsync()).admins.find((a) => a.id === id) ?? null;
   }
 
   async listAdmins(): Promise<Admin[]> {
-    return this.readState().admins;
+    return (await this.readStateAsync()).admins;
   }
 
   async listClassesByTeacher(teacherId: string): Promise<Classroom[]> {
-    return this.readState().classes.filter((c) => c.teacherId === teacherId);
+    return (await this.readStateAsync()).classes.filter((c) => c.teacherId === teacherId);
   }
 
   async listAllClasses(): Promise<Classroom[]> {
-    return this.readState().classes;
+    return (await this.readStateAsync()).classes;
   }
 
   async listAllStudents(): Promise<Student[]> {
-    return this.readState().students;
+    return (await this.readStateAsync()).students;
   }
 
   async listAllAttempts(): Promise<Attempt[]> {
-    return this.readState().attempts;
+    return (await this.readStateAsync()).attempts;
   }
 
   async getClassById(classId: string): Promise<Classroom | null> {
-    return this.readState().classes.find((c) => c.id === classId) ?? null;
+    return (await this.readStateAsync()).classes.find((c) => c.id === classId) ?? null;
   }
 
   async getClassByCode(code: string): Promise<Classroom | null> {
     const target = code.trim().toUpperCase();
-    return this.readState().classes.find((c) => c.code.toUpperCase() === target) ?? null;
+    return (await this.readStateAsync()).classes.find((c) => c.code.toUpperCase() === target) ?? null;
   }
 
   async createClass(
@@ -734,11 +842,11 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async listStudentsByClass(classId: string): Promise<Student[]> {
-    return this.readState().students.filter((s) => s.classId === classId);
+    return (await this.readStateAsync()).students.filter((s) => s.classId === classId);
   }
 
   async getStudentById(studentId: string): Promise<Student | null> {
-    return this.readState().students.find((s) => s.id === studentId) ?? null;
+    return (await this.readStateAsync()).students.find((s) => s.id === studentId) ?? null;
   }
 
   async bulkCreateStudents(
@@ -825,7 +933,7 @@ export class LocalJsonDataStore implements DataStore {
     identifier: string,
     pin: string,
   ): Promise<Student | null> {
-    const state = this.readState();
+    const state = await this.readStateAsync();
     const targetCode = classCode.trim().toUpperCase();
     const cls = state.classes.find((c) => c.code.toUpperCase() === targetCode);
     if (!cls) return null;
@@ -844,11 +952,11 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async listArchetypes(): Promise<Archetype[]> {
-    return this.readState().archetypes;
+    return (await this.readStateAsync()).archetypes;
   }
 
   async getArchetypeById(id: string): Promise<Archetype | null> {
-    return this.readState().archetypes.find((a) => a.id === id) ?? null;
+    return (await this.readStateAsync()).archetypes.find((a) => a.id === id) ?? null;
   }
 
   async updateArchetype(archetype: Archetype): Promise<Archetype> {
@@ -864,11 +972,11 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async listExercises(): Promise<Exercise[]> {
-    return this.readState().exercises;
+    return (await this.readStateAsync()).exercises;
   }
 
   async getExerciseById(id: string): Promise<Exercise | null> {
-    return this.readState().exercises.find((e) => e.id === id) ?? null;
+    return (await this.readStateAsync()).exercises.find((e) => e.id === id) ?? null;
   }
 
   async upsertExercise(exercise: Exercise): Promise<Exercise> {
@@ -900,15 +1008,15 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async getAttemptById(id: string): Promise<Attempt | null> {
-    return this.readState().attempts.find((a) => a.id === id) ?? null;
+    return (await this.readStateAsync()).attempts.find((a) => a.id === id) ?? null;
   }
 
   async listAttemptsByStudent(studentId: string): Promise<Attempt[]> {
-    return this.readState().attempts.filter((a) => a.studentId === studentId);
+    return (await this.readStateAsync()).attempts.filter((a) => a.studentId === studentId);
   }
 
   async listAttemptsByClass(classId: string): Promise<Attempt[]> {
-    return this.readState().attempts.filter((a) => a.classId === classId);
+    return (await this.readStateAsync()).attempts.filter((a) => a.classId === classId);
   }
 
   async updateAttemptGrading(
@@ -970,7 +1078,7 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async getGradingJobById(jobId: string): Promise<GradingJob | null> {
-    return this.readState().gradingJobs.find((j) => j.id === jobId) ?? null;
+    return (await this.readStateAsync()).gradingJobs.find((j) => j.id === jobId) ?? null;
   }
 
   async updateGradingJob(
@@ -995,13 +1103,13 @@ export class LocalJsonDataStore implements DataStore {
     sinceIso: string,
   ): Promise<number> {
     const since = new Date(sinceIso).getTime();
-    return this.readState().gradingJobs.filter(
+    return (await this.readStateAsync()).gradingJobs.filter(
       (j) => j.studentId === studentId && new Date(j.createdAt).getTime() >= since,
     ).length;
   }
 
   async listRemediationByStudent(studentId: string): Promise<RemediationItem[]> {
-    return this.readState().remediationItems.filter(
+    return (await this.readStateAsync()).remediationItems.filter(
       (r) => r.studentId === studentId,
     );
   }
@@ -1034,11 +1142,11 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async listAssignmentsByClass(classId: string): Promise<Assignment[]> {
-    return this.readState().assignments.filter((a) => a.classId === classId);
+    return (await this.readStateAsync()).assignments.filter((a) => a.classId === classId);
   }
 
   async getAssignmentById(id: string): Promise<Assignment | null> {
-    return this.readState().assignments.find((a) => a.id === id) ?? null;
+    return (await this.readStateAsync()).assignments.find((a) => a.id === id) ?? null;
   }
 
   async createAssignment(input: NewAssignmentInput): Promise<Assignment> {
@@ -1092,6 +1200,23 @@ export class LocalJsonDataStore implements DataStore {
         : 'jpg';
     const safeStudent = params.studentId.replace(/[^a-zA-Z0-9_-]/g, '');
     const fileName = `${safeStudent}_${Date.now()}_${crypto.randomBytes(4).toString('hex')}.${ext}`;
+    if (this.useNetlifyBlobs) {
+      try {
+        const { getStore } = await import('@netlify/blobs');
+        const uploadsStore = getStore('coach-maths-uploads');
+        await uploadsStore.set(
+          fileName,
+          params.buffer.buffer.slice(
+            params.buffer.byteOffset,
+            params.buffer.byteOffset + params.buffer.byteLength,
+          ) as ArrayBuffer,
+          { metadata: { mimeType: params.mimeType } },
+        );
+        return `/api/uploads/${fileName}`;
+      } catch (err) {
+        console.error('[local-store] Netlify Blobs upload failed:', err);
+      }
+    }
     if (this.memoryState) {
       this.storeUploadInMemory(fileName, params.buffer, params.mimeType);
       return `/api/uploads/${fileName}`;
@@ -1110,6 +1235,21 @@ export class LocalJsonDataStore implements DataStore {
   ): Promise<{ buffer: Buffer; mimeType: string } | null> {
     const fileName = path.basename(photoUrl);
     if (!fileName || fileName.includes('..')) return null;
+    if (this.useNetlifyBlobs) {
+      try {
+        const { getStore } = await import('@netlify/blobs');
+        const uploadsStore = getStore('coach-maths-uploads');
+        const ab = await uploadsStore.get(fileName, { type: 'arrayBuffer' });
+        if (ab) {
+          const ext = path.extname(fileName).toLowerCase();
+          const mimeType =
+            ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+          return { buffer: Buffer.from(ab), mimeType };
+        }
+      } catch (err) {
+        console.error('[local-store] Netlify Blobs read upload failed:', err);
+      }
+    }
     const inMem = this.memoryUploads.get(fileName);
     if (inMem) return inMem;
     if (this.memoryState) return null;
@@ -1129,7 +1269,7 @@ export class LocalJsonDataStore implements DataStore {
   }
 
   async getQrToken(token: string): Promise<QrUploadToken | null> {
-    return this.readState().qrTokens.find((q) => q.token === token) ?? null;
+    return (await this.readStateAsync()).qrTokens.find((q) => q.token === token) ?? null;
   }
 
   async updateQrToken(
@@ -1178,7 +1318,7 @@ export class LocalJsonDataStore implements DataStore {
 
   // JEP (Journal d'Erreurs et de Progrès)
   async listJepEntriesByStudent(studentId: string): Promise<JepEntry[]> {
-    const state = this.readState();
+    const state = await this.readStateAsync();
     const entries = state.jepEntries ?? [];
     return entries
       .filter((e) => e.studentId === studentId)

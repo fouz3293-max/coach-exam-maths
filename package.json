@@ -10,6 +10,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "@netlify/plugin-nextjs": "^5.16.14",
     "@supabase/supabase-js": "^2.49.1",
     "katex": "^0.16.21",
