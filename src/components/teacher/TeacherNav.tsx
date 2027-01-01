@@ -10,8 +10,8 @@ import {
   Sliders,
   FileUp,
   LogOut,
-  Shield,
 } from 'lucide-react';
+import { AdminSpaceSwitcher } from '@/components/admin/AdminSpaceSwitcher';
 
 const NAV_ITEMS = [
   { href: '/prof', label: 'Analytique & Matrice', icon: BarChart3 },
@@ -34,18 +34,6 @@ export function TeacherNav() {
       })
       .catch(() => {});
   }, []);
-
-  const handleReturnToAdmin = async () => {
-    const res = await fetch('/api/admin/impersonate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ target: 'admin' }),
-    });
-    if (res.ok) {
-      router.push('/admin');
-      router.refresh();
-    }
-  };
 
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
@@ -89,17 +77,8 @@ export function TeacherNav() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
-          {canReturnToAdmin && (
-            <button
-              type="button"
-              onClick={() => void handleReturnToAdmin()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3 py-1.5 text-xs font-bold text-[#0b132b] transition hover:bg-amber-400"
-            >
-              <Shield className="h-3.5 w-3.5" />
-              Retour Admin
-            </button>
-          )}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {canReturnToAdmin && <AdminSpaceSwitcher activeSpace="teacher" />}
           <button
             type="button"
             onClick={() => void handleLogout()}

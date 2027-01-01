@@ -11,8 +11,8 @@ import {
   LogOut,
   UserCircle,
   Maximize,
-  GraduationCap,
 } from 'lucide-react';
+import { AdminSpaceSwitcher } from './AdminSpaceSwitcher';
 
 const NAV_ITEMS = [
   { href: '/admin', label: 'Vue d’ensemble', icon: BarChart3 },
@@ -29,19 +29,6 @@ export function AdminNav() {
   const handleLogout = async () => {
     await fetch('/api/auth/logout', { method: 'POST' });
     router.push('/');
-  };
-
-  const handleOpenTeacherView = async () => {
-    const res = await fetch('/api/admin/impersonate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ target: 'teacher' }),
-    });
-    if (res.ok) {
-      const json = (await res.json()) as { redirectTo: string };
-      router.push(json.redirectTo);
-      router.refresh();
-    }
   };
 
   return (
@@ -76,15 +63,8 @@ export function AdminNav() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void handleOpenTeacherView()}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-teal-500"
-          >
-            <GraduationCap className="h-3.5 w-3.5" />
-            Vue Prof
-          </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <AdminSpaceSwitcher activeSpace="admin" />
           <button
             type="button"
             onClick={() => void handleLogout()}

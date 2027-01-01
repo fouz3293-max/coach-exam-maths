@@ -7,7 +7,7 @@ import {
   isRequestSecure,
   verifySessionToken,
 } from '@/lib/auth/session';
-import { jsonError, requireAdmin } from '@/lib/api/guards';
+import { getSessionFromRequest, jsonError } from '@/lib/api/guards';
 
 const ADMIN_RETURN_COOKIE_NAME = 'coach_admin_return';
 
@@ -18,7 +18,7 @@ const ImpersonateSchema = z.discriminatedUnion('target', [
   }),
   z.object({
     target: z.literal('student'),
-    studentId: z.string().min(1),
+    studentId: z.string().optional(),
   }),
   z.object({
     target: z.literal('admin'),
@@ -35,14 +35,33 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const secure = isRequestSecure(req);
   const input = parsed.data;
 
+  const currentSession = getSessionFromRequest(req);
+  const returnToken = req.cookies.get(ADMIN_RETURN_COOKIE_NAME)?.value;
+  const returnAdminSession = verifySessionToken(returnToken);
+  const isCurrentAdmin = currentSession?.role === 'admin';
+  const hasValidReturnAdmin = returnAdminSession?.role === 'admin';
+
+  if (!isCurrentAdmin && !hasValidReturnAdmin) {
+    return jsonError('Accès réservé aux administrateurs.', 403);
+  }
+
+  const adminTokenToPreserve = isCurrentAdmin
+    ? req.cookies.get(SESSION_COOKIE_NAME)?.value
+    : returnToken;
+  const adminEmail =
+    currentSession?.role === 'admin'
+      ? currentSession.email
+      : returnAdminSession?.role === 'admin'
+        ? returnAdminSession.email
+        : '';
+
+  if (!adminTokenToPreserve) {
+    return jsonError('Jeton administrateur manquant.', 401);
+  }
+
   if (input.target === 'admin') {
-    const returnToken = req.cookies.get(ADMIN_RETURN_COOKIE_NAME)?.value;
-    const adminSession = verifySessionToken(returnToken);
-    if (!adminSession || adminSession.role !== 'admin') {
-      return jsonError('Session administrateur de retour introuvable.', 403);
-    }
     const res = NextResponse.json({ ok: true, redirectTo: '/admin' });
-    res.cookies.set(SESSION_COOKIE_NAME, returnToken!, {
+    res.cookies.set(SESSION_COOKIE_NAME, adminTokenToPreserve, {
       httpOnly: true,
       sameSite: 'lax',
       path: '/',
@@ -59,14 +78,6 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return res;
   }
 
-  const auth = requireAdmin(req);
-  if (!auth.ok) return auth.response;
-
-  const currentAdminToken = req.cookies.get(SESSION_COOKIE_NAME)?.value;
-  if (!currentAdminToken) {
-    return jsonError('Jeton administrateur manquant.', 401);
-  }
-
   const store = getDataStore();
 
   if (input.target === 'teacher') {
@@ -77,12 +88,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const teacherToken = createSessionToken({
       role: 'teacher',
       teacherId: targetTeacherId,
-      name: `Admin → Vue Enseignant`,
-      email: auth.session.email,
+      name: 'Admin → Vue Enseignant',
+      email: adminEmail,
     });
 
     const res = NextResponse.json({ ok: true, redirectTo: '/prof' });
-    res.cookies.set(ADMIN_RETURN_COOKIE_NAME, currentAdminToken, {
+    res.cookies.set(ADMIN_RETURN_COOKIE_NAME, adminTokenToPreserve, {
       httpOnly: true,
       sameSite: 'lax',
       path: '/',
@@ -99,9 +110,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return res;
   }
 
-  const student = await store.getStudentById(input.studentId);
+  const student = input.studentId
+    ? await store.getStudentById(input.studentId)
+    : (await store.listAllStudents())[0];
   if (!student) {
-    return jsonError('Élève introuvable.', 404);
+    return jsonError('Aucun élève disponible dans la base.', 404);
   }
 
   const studentToken = createSessionToken({
@@ -112,7 +125,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   });
 
   const res = NextResponse.json({ ok: true, redirectTo: '/eleve' });
-  res.cookies.set(ADMIN_RETURN_COOKIE_NAME, currentAdminToken, {
+  res.cookies.set(ADMIN_RETURN_COOKIE_NAME, adminTokenToPreserve, {
     httpOnly: true,
     sameSite: 'lax',
     path: '/',
