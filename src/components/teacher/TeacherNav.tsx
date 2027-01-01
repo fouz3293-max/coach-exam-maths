@@ -41,15 +41,18 @@ export function TeacherNav() {
   };
 
   return (
-    <header className="no-print border-b border-white/10 bg-[#0b132b] text-white">
+    <header className="no-print border-b border-[#272e3f] bg-[#111827] text-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <div className="flex flex-wrap items-center gap-6">
-          <Link href="/prof" className="flex items-baseline gap-2.5">
-            <span className="font-editorial text-xl font-bold tracking-tight text-white">
+          <Link href="/prof" className="flex items-center gap-2.5">
+            <span className="flex h-7 w-7 items-center justify-center rounded-md border border-white/20 bg-white/10 font-editorial text-sm font-semibold text-white">
+              ∫
+            </span>
+            <span className="font-editorial text-lg font-semibold tracking-tight text-white">
               Coach Maths
             </span>
-            <span className="rounded-md bg-blue-500/20 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-blue-300">
-              Professeur
+            <span className="rounded-md bg-white/10 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+              Enseignant
             </span>
           </Link>
           <nav className="flex flex-wrap items-center gap-1.5">

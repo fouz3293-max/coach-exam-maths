@@ -67,13 +67,13 @@ export default function TeacherLoginPage() {
   };
 
   return (
-    <main className="bg-dot-matrix flex min-h-screen flex-col items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-        <div className="bg-atelier-hero flex items-center justify-between px-7 py-5 text-white">
-          <Link href="/" className="text-xs font-semibold text-blue-200 hover:text-white">
-            ← Retour à l’accueil
+    <main className="bg-graph-paper flex min-h-screen flex-col items-center justify-center px-4 py-12">
+      <div className="paper-surface w-full max-w-md overflow-hidden">
+        <div className="flex items-center justify-between border-b border-[#e4e1d8] bg-[#111827] px-7 py-4 text-white">
+          <Link href="/" className="text-xs font-medium text-slate-300 hover:text-white">
+            Retour à l’accueil
           </Link>
-          <span className="rounded-md bg-teal-500/20 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-teal-200">
+          <span className="rounded-md bg-teal-500/20 px-2.5 py-0.5 font-mono text-[11px] font-medium text-teal-200">
             Enseignant
           </span>
         </div>
