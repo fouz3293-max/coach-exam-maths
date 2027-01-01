@@ -4,8 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 
 export default function AdminLoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [email, setEmail] = useState('admin@lycee.fr');
+  const [password, setPassword] = useState('admin1234');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 

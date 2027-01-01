@@ -45,6 +45,12 @@ export default function HomePage() {
               >
                 Espace Enseignant
               </Link>
+              <Link
+                href="/admin/connexion"
+                className="rounded-lg border border-amber-400/30 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-200 transition hover:bg-amber-500/25"
+              >
+                Administration
+              </Link>
             </nav>
           </div>
         </header>
