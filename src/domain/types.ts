@@ -2,6 +2,7 @@ export type ExamLevel = 'bac' | 'premiere_gen' | 'premiere_techno' | 'brevet';
 
 export type BacThemeId = 'suites' | 'analyse' | 'probabilites' | 'espace';
 export type PremiereGenThemeId =
+  | 'pgen_automatismes'
   | 'pgen_suites'
   | 'pgen_analyse'
   | 'pgen_probas'
@@ -26,6 +27,7 @@ export const BAC_THEMES: readonly BacThemeId[] = [
 ];
 
 export const PREMIERE_GEN_THEMES: readonly PremiereGenThemeId[] = [
+  'pgen_automatismes',
   'pgen_suites',
   'pgen_analyse',
   'pgen_probas',
@@ -58,10 +60,11 @@ export const THEME_WEIGHTS: Record<ThemeId, number> = {
   analyse: 35,
   probabilites: 20,
   espace: 20,
-  pgen_suites: 25,
-  pgen_analyse: 35,
-  pgen_probas: 20,
-  pgen_trigo_geo: 20,
+  pgen_automatismes: 30,
+  pgen_suites: 20,
+  pgen_analyse: 25,
+  pgen_probas: 15,
+  pgen_trigo_geo: 10,
   ptech_automatismes: 30,
   ptech_suites: 25,
   ptech_analyse: 25,
@@ -77,6 +80,7 @@ export const THEME_LABELS: Record<ThemeId, string> = {
   analyse: 'Fonctions & Analyse (Term Spé)',
   probabilites: 'Probabilités & Dénombrement (Term Spé)',
   espace: "Géométrie dans l'espace (Term Spé)",
+  pgen_automatismes: 'Automatismes sans calculatrice (1ère G)',
   pgen_suites: 'Suites & Évolutions (1ère G)',
   pgen_analyse: 'Dérivation & Second degré (1ère G)',
   pgen_probas: 'Probabilités & Variables aléatoires (1ère G)',

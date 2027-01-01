@@ -143,7 +143,7 @@ export const PREMIERE_GEN_ARCHETYPES: readonly Archetype[] = [
   },
   {
     id: 'pgen_automatismes',
-    theme: 'pgen_analyse',
+    theme: 'pgen_automatismes',
     title: 'Automatismes Première Générale (calcul sans calculatrice)',
     shortTitle: 'Automatismes (1G)',
     typicalPoints: 6,

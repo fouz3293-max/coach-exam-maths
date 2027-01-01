@@ -50,7 +50,7 @@ export function MasteryMap({
   const [openThemes, setOpenThemes] = useState<Record<ThemeId, boolean>>(
     () =>
       Object.fromEntries(
-        ALL_THEMES.map((t) => [t, t === 'suites' || t === 'nombres' || t === 'pgen_suites' || t === 'ptech_automatismes']),
+        ALL_THEMES.map((t) => [t, t === 'suites' || t === 'nombres' || t === 'pgen_automatismes' || t === 'pgen_suites' || t === 'ptech_automatismes']),
       ) as Record<ThemeId, boolean>,
   );
 
