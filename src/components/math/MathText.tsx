@@ -102,6 +102,17 @@ function renderStyledProse(text: string): React.ReactNode {
   });
 }
 
+function normalizeMathForKatex(expr: string): string {
+  return expr
+    .replace(/\\Oijk(?:\{\})?/g, '(O ; \\vec{i}, \\vec{j}, \\vec{k})')
+    .replace(/\\Oij(?:\{\})?/g, '(O ; \\vec{i}, \\vec{j})')
+    .replace(/\\vect\{/g, '\\overrightarrow{')
+    .replace(/\\R\b/g, '\\mathbb{R}')
+    .replace(/\\N\b/g, '\\mathbb{N}')
+    .replace(/\\Z\b/g, '\\mathbb{Z}')
+    .replace(/(\d),(\d)/g, '$1{,}$2');
+}
+
 function MathProseTokens({ content }: { readonly content: string }) {
   const renderedParts = useMemo(() => {
     const tokens = tokenizeMath(content);
@@ -110,7 +121,7 @@ function MathProseTokens({ content }: { readonly content: string }) {
         return { key: idx, type: 'text' as const, value: token.value };
       }
       try {
-        const html = katex.renderToString(token.value, {
+        const html = katex.renderToString(normalizeMathForKatex(token.value), {
           displayMode: token.type === 'display',
           throwOnError: false,
           strict: false,
