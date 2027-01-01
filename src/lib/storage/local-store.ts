@@ -406,11 +406,20 @@ function createInitialDemoState(): LocalDatabaseState {
 const MAX_MEMORY_UPLOAD_ENTRIES = 32;
 const MAX_MEMORY_UPLOAD_BYTES = 64 * 1024 * 1024;
 
+function withTimeout<T>(promise: Promise<T>, ms: number): Promise<T> {
+  return Promise.race([
+    promise,
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error(`Timeout after ${ms}ms`)), ms),
+    ),
+  ]);
+}
+
 export class LocalJsonDataStore implements DataStore {
   private storePath: string;
   private uploadsDir: string;
   private memoryState: LocalDatabaseState | null = null;
-  private readonly useNetlifyBlobs: boolean;
+  private useNetlifyBlobs: boolean;
   private readonly memoryUploads = new Map<
     string,
     { buffer: Buffer; mimeType: string }
@@ -419,9 +428,7 @@ export class LocalJsonDataStore implements DataStore {
   private writeLock: Promise<void> = Promise.resolve();
 
   constructor(dataDir?: string, fallbackDir?: string) {
-    this.useNetlifyBlobs =
-      !dataDir &&
-      (process.env.NETLIFY === 'true' || Boolean(process.env.NETLIFY_BLOBS_CONTEXT));
+    this.useNetlifyBlobs = !dataDir && Boolean(process.env.NETLIFY_BLOBS_CONTEXT);
 
     const preferredBaseDir = dataDir ?? path.join(process.cwd(), '.local-data');
     const secondaryBaseDir =
@@ -429,10 +436,6 @@ export class LocalJsonDataStore implements DataStore {
 
     this.storePath = path.join(preferredBaseDir, 'store.json');
     this.uploadsDir = path.join(preferredBaseDir, 'uploads');
-
-    if (this.useNetlifyBlobs) {
-      return;
-    }
 
     if (!this.tryInitializeOnDisk(preferredBaseDir)) {
       if (!this.tryInitializeOnDisk(secondaryBaseDir)) {
@@ -576,9 +579,10 @@ export class LocalJsonDataStore implements DataStore {
       try {
         const { getStore } = await import('@netlify/blobs');
         const blobStore = getStore('coach-maths-db');
-        const raw = (await blobStore.get('state.json', {
-          type: 'json',
-        })) as Partial<LocalDatabaseState> | null;
+        const raw = (await withTimeout(
+          blobStore.get('state.json', { type: 'json' }),
+          2500,
+        )) as Partial<LocalDatabaseState> | null;
         if (!raw) {
           const initial = createInitialDemoState();
           await this.writeStateAsync(initial);
@@ -587,6 +591,7 @@ export class LocalJsonDataStore implements DataStore {
         return this.mergeWithDefaults(raw);
       } catch (err) {
         console.error('[local-store] Netlify Blobs read failed, falling back:', err);
+        this.useNetlifyBlobs = false;
       }
     }
     return this.readState();
@@ -600,22 +605,26 @@ export class LocalJsonDataStore implements DataStore {
         const seedExIds = new Set(SEED_EXERCISES.map((e) => e.id));
         const customExercises = state.exercises.filter((e) => !seedExIds.has(e.id));
         // Store compact dynamic state (without huge static seed bank) so Blob stays fast & tiny
-        await blobStore.setJSON('state.json', {
-          teachers: state.teachers,
-          admins: state.admins,
-          classes: state.classes,
-          students: state.students,
-          exercises: customExercises,
-          attempts: state.attempts,
-          gradingJobs: state.gradingJobs,
-          remediationItems: state.remediationItems,
-          assignments: state.assignments,
-          qrTokens: state.qrTokens,
-          jepEntries: state.jepEntries,
-        });
+        await withTimeout(
+          blobStore.setJSON('state.json', {
+            teachers: state.teachers,
+            admins: state.admins,
+            classes: state.classes,
+            students: state.students,
+            exercises: customExercises,
+            attempts: state.attempts,
+            gradingJobs: state.gradingJobs,
+            remediationItems: state.remediationItems,
+            assignments: state.assignments,
+            qrTokens: state.qrTokens,
+            jepEntries: state.jepEntries,
+          }),
+          2500,
+        );
         return;
       } catch (err) {
         console.error('[local-store] Netlify Blobs write failed, falling back:', err);
+        this.useNetlifyBlobs = false;
       }
     }
     this.writeState(state);
