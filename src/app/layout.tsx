@@ -5,7 +5,7 @@ import './globals.css';
 export const metadata: Metadata = {
   title: 'Coach Maths — Bac Terminale & Brevet 3ème',
   description:
-    'Entraînement adaptatif au Brevet (3ème), aux épreuves anticipées de Première (Générale & Technologique) et au Baccalauréat (Terminale Spé), avec correction détaillée et ardoise stylet.',
+    'Entraînement adaptatif au Brevet (3ème), aux épreuves anticipées de Première (Générale & Technologique) et au Baccalauréat (Terminale Spé), correction IA et ardoise stylet.',
 };
 
 export default function RootLayout({
@@ -23,7 +23,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#f7f6f2] text-[#111827] antialiased selection:bg-[#1d4ed8] selection:text-white">
+      <body className="min-h-screen bg-[#f4f7fb] text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
         {children}
       </body>
     </html>
