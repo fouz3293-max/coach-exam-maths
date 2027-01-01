@@ -461,6 +461,7 @@ const GENERATED_MP4_ARCHETYPE_IDS: ReadonlySet<string> = new Set([
   'suites_conv_monotone',
   'suites_comparaison_gendarmes',
   'suites_seuil_algo',
+  'suites_python',
   'analyse_variations_limites',
   'analyse_tvi',
   'analyse_convexite',

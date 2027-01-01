@@ -285,7 +285,7 @@ export const ANNALES_2025_PART3: readonly Exercise[] = [
         prompt:
           "Dans le script Python :\n`U = 30; W = 45; for i in range(1, n+1): U = U/2 + 10; W = W/2 + U/2 + 7`\nPourquoi `suite(1)` ne renvoie-t-il pas $w_1 = 44{,}5$ ? Comment corriger le script ?",
         admittedPrerequisites: '$w_{n+1} = \\frac{1}{2}w_n + \\frac{1}{2}u_n + 7$.',
-        primaryArchetypeId: 'analyse_lecture_algo',
+        primaryArchetypeId: 'suites_python',
         maxPoints: 2,
         hints: [
           'Regarde l’ordre de mise à jour de `U` et `W` dans la boucle.',

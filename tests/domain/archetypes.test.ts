@@ -27,13 +27,14 @@ describe('4-Level Archetypes & Theme Weights (3e, 1ère G, 1ère Techno, Term Sp
     expect(brevetTotal).toBe(100);
   });
 
-  it('provides all 80 archetypes across the 4 levels with valid rubrics', () => {
-    expect(BAC_ARCHETYPES).toHaveLength(28);
+  it('provides all 81 archetypes across the 4 levels with valid rubrics', () => {
+    expect(BAC_ARCHETYPES).toHaveLength(29);
     expect(PREMIERE_GEN_ARCHETYPES).toHaveLength(14);
     expect(PREMIERE_TECHNO_ARCHETYPES).toHaveLength(10);
     expect(BREVET_ARCHETYPES).toHaveLength(28);
-    expect(DEFAULT_ARCHETYPES).toHaveLength(80);
+    expect(DEFAULT_ARCHETYPES).toHaveLength(81);
     expect(getArchetypeById('suites_rec_type1')).toBeDefined();
+    expect(getArchetypeById('suites_python')).toBeDefined();
     expect(getArchetypeById('pgen_second_degre_discriminant')).toBeDefined();
     expect(getArchetypeById('ptech_auto_proportions_evolutions')).toBeDefined();
     expect(getArchetypeById('geom_pythagore_direct')).toBeDefined();

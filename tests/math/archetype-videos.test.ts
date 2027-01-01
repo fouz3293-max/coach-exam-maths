@@ -44,7 +44,7 @@ describe('Archetype Explanatory Video Lessons', () => {
 
   it('provides a valid multi-scene interactive lesson and existing MP4 + chapters JSON for all 28 official Bac archetypes', () => {
     const publicDir = path.resolve(process.cwd(), 'public');
-    expect(DEFAULT_ARCHETYPES.length).toBe(80);
+    expect(DEFAULT_ARCHETYPES.length).toBe(81);
     for (const arch of BAC_ARCHETYPES) {
       const lesson = getVideoLessonForArchetype(arch);
       expect(lesson.archetypeId).toBe(arch.id);

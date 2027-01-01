@@ -80,7 +80,7 @@ describe('Unified Student Access (Bac & Brevet without level lock)', () => {
         archetypes: Archetype[];
       };
       expect(dash.student.level).toBe(expectedDefault);
-      expect(dash.archetypes).toHaveLength(80);
+      expect(dash.archetypes).toHaveLength(81);
       expect(dash.exercises.some((e) => getThemeLevel(e.theme) === 'bac')).toBe(true);
       expect(dash.exercises.some((e) => getThemeLevel(e.theme) === 'brevet')).toBe(true);
 
@@ -89,7 +89,7 @@ describe('Unified Student Access (Bac & Brevet without level lock)', () => {
       );
       expect(exRes.status).toBe(200);
       const exJson = (await exRes.json()) as { exercises: Exercise[]; archetypes: Archetype[] };
-      expect(exJson.archetypes).toHaveLength(80);
+      expect(exJson.archetypes).toHaveLength(81);
     }
   });
 

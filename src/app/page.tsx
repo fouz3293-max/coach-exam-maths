@@ -63,7 +63,7 @@ export default function HomePage() {
 
             <p className="max-w-xl text-base leading-relaxed text-slate-300">
               Accède librement à toute la banque d’exercices (Troisième Brevet, Première Générale,
-              Première Technologique et Terminale Spécialité) classée sur 80 archétypes de méthode.
+              Première Technologique et Terminale Spécialité) classée sur 81 archétypes de méthode.
               Rédige en ligne, au stylet sur iPad ou scanne ta copie papier pour obtenir une correction immédiate.
             </p>
 
@@ -100,7 +100,7 @@ export default function HomePage() {
               <div>
                 <dt className="text-xs text-slate-400">Archétypes ciblés</dt>
                 <dd className="mt-0.5 font-mono text-2xl font-bold tabular-nums text-white">
-                  80
+                  81
                 </dd>
               </div>
             </dl>
@@ -115,7 +115,7 @@ export default function HomePage() {
                     Terminale Spécialité
                   </span>
                   <span className="font-mono text-xs tabular-nums text-slate-400">
-                    234 ex. · 28 archétypes
+                    234 ex. · 29 archétypes
                   </span>
                 </div>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-300">

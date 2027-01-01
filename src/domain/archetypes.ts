@@ -164,6 +164,27 @@ export const BAC_ARCHETYPES: readonly Archetype[] = [
       { code: 'PYTHON_WHILE_CONDITION', label: 'Condition de boucle while inversée', reminder: 'La boucle while continue TANT QUE l’objectif n’est PAS encore atteint.' },
     ],
   },
+  {
+    id: 'suites_python',
+    theme: 'suites',
+    title: 'Algorithme Python sur les suites (while, for, trace & correction)',
+    shortTitle: 'Python & suites',
+    typicalPoints: 1.5,
+    description:
+      'Compléter, exécuter pas à pas (tableau de trace), corriger ou interpréter un script Python calculant un terme u_n, une somme S_n ou un seuil (boucle while / for).',
+    scaffoldTemplate:
+      "1) Initialisation : n = 0, u = u_0 (ou S = u_0).\n2) Boucle : while (condition de continuation) : mise à jour de u puis n = n + 1.\n3) Trace / interprétation : le script renvoie ...",
+    criteria: [
+      { id: 'c1', label: 'Initialisation et condition de boucle (while / range) exactes', weight: 35, blocking: true },
+      { id: 'c2', label: 'Ordre et formules de mise à jour des variables corrects', weight: 40, blocking: true },
+      { id: 'c3', label: 'Trace d’exécution ou interprétation de la valeur renvoyée exacte', weight: 25, blocking: false },
+    ],
+    errorCodes: [
+      { code: 'PYTHON_WHILE_CONDITION', label: 'Condition de boucle while inversée', reminder: 'Une boucle while s’exécute TANT QUE la condition est vraie : pour dépasser S, on écrit while u < S (ou while u <= S).' },
+      { code: 'PYTHON_VAR_ORDER', label: 'Ordre de mise à jour de variables couplées erroné', reminder: 'Si w_{n+1} dépend de u_n, mets à jour W AVANT de modifier U (ou utilise une variable temporaire).' },
+      { code: 'PYTHON_RANGE_OFF_BY_ONE', label: 'Décalage d’indice dans range(1, n+1)', reminder: 'En Python, range(1, n+1) parcourt 1, 2, ..., n (la borne supérieure est exclue).' },
+    ],
+  },
 
   // ===================== FONCTIONS & ANALYSE (9) =====================
   {

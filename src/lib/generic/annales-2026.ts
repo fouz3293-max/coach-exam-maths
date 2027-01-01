@@ -100,7 +100,7 @@ export const ANNALES_2026: readonly Exercise[] = [
         label: 'Question 3 (Algorithme de seuil sur fonction)',
         prompt: 'On cherche le premier entier $n$ tel que $f(n) \\ge 19$ via une boucle `while`. Écrire la condition et interpréter la sortie.',
         admittedPrerequisites: '$f(x) = 20 - 15e^{-0{,}5x}$ croissante de limite $20$.',
-        primaryArchetypeId: 'analyse_lecture_algo',
+        primaryArchetypeId: 'suites_python',
         maxPoints: 2.0,
         hints: ['Tant que `f(n) < 19`, on fait `n = n + 1`.'],
         officialSolution:
