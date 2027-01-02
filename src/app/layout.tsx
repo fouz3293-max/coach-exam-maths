@@ -4,7 +4,7 @@ import './globals.css';
 import { AccessibilityMenu } from '@/components/AccessibilityMenu';
 
 export const metadata: Metadata = {
-  title: 'Coach Maths — Bac Terminale & Brevet 3ème',
+  title: 'EXAMATH — Bac Terminale & Brevet 3ème',
   description:
     'Entraînement adaptatif au Brevet (3ème), aux épreuves anticipées de Première (Générale & Technologique) et au Baccalauréat (Terminale Spé), correction IA et ardoise stylet.',
 };

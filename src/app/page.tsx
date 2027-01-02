@@ -58,7 +58,7 @@ export default function HomePage() {
               </div>
               <div>
                 <div className="font-editorial text-xl font-semibold tracking-tight text-white">
-                  Coach Maths
+                  EXAMATH
                 </div>
                 <div className="text-[11px] font-medium text-slate-400">
                   Troisième · Première · Terminale
