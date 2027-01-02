@@ -7,6 +7,7 @@ import {
   isRequestSecure,
 } from '@/lib/auth/session';
 import { jsonError } from '@/lib/api/guards';
+import { sendTeacherCredentialsEmail } from '@/lib/email/resend';
 
 const TeacherRegisterSchema = z.object({
   name: z.string().trim().min(2, 'Nom complet requis.').max(80),
@@ -48,6 +49,12 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
+  const emailResult = await sendTeacherCredentialsEmail({
+    email: teacher.email,
+    name: teacher.name,
+    teacherId: teacher.id,
+  });
+
   const token = createSessionToken({
     role: 'teacher',
     teacherId: teacher.id,
@@ -62,6 +69,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         name: teacher.name,
         email: teacher.email,
       },
+      emailSent: emailResult.sent,
     },
     { status: 201 },
   );

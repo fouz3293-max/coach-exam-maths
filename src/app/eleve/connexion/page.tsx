@@ -10,6 +10,7 @@ export default function StudentLoginPage() {
   const [classCode, setClassCode] = useState('');
   const [identifier, setIdentifier] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
   const [pin, setPin] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -18,6 +19,7 @@ export default function StudentLoginPage() {
     classCode: string;
     className: string;
     pin: string;
+    emailSent?: boolean;
   } | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -30,7 +32,7 @@ export default function StudentLoginPage() {
       const payload =
         tab === 'login'
           ? { classCode, identifier, pin }
-          : { classCode, displayName, pin };
+          : { classCode, displayName, pin, email: email.trim() || undefined };
 
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -41,6 +43,7 @@ export default function StudentLoginPage() {
       const rawText = await res.text();
       type StudentAuthResponse = {
         error?: string;
+        emailSent?: boolean;
         student?: {
           identifier: string;
           classCode: string;
@@ -75,6 +78,7 @@ export default function StudentLoginPage() {
           classCode: data.student.classCode,
           className: data.student.className,
           pin,
+          emailSent: data.emailSent,
         });
       } else {
         router.push('/eleve');
@@ -103,7 +107,7 @@ export default function StudentLoginPage() {
             Espace Élève
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Aucun email demandé (connexion par code classe et PIN à 4 chiffres).
+            Connexion par code classe et PIN à 4 chiffres (email optionnel pour recevoir tes codes).
           </p>
 
           {!createdInfo && (
@@ -158,6 +162,11 @@ export default function StudentLoginPage() {
                   Code PIN : <strong>{createdInfo.pin}</strong>
                 </div>
               </div>
+              {createdInfo.emailSent && (
+                <p className="text-xs font-medium text-emerald-800">
+                  Un email récapitulatif avec ton identifiant et ton PIN vient d’être envoyé.
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => {
@@ -200,19 +209,33 @@ export default function StudentLoginPage() {
                   />
                 </div>
               ) : (
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                    Ton Prénom et Nom
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={displayName}
-                    onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="ex. Sofia Benali"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
-                  />
-                </div>
+                <>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      Ton Prénom et Nom
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={displayName}
+                      onChange={(e) => setDisplayName(e.target.value)}
+                      placeholder="ex. Sofia Benali"
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                      Email (optionnel — pour recevoir tes codes)
+                    </label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="prenom.nom@exemple.fr"
+                      className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                    />
+                  </div>
+                </>
               )}
 
               <div>

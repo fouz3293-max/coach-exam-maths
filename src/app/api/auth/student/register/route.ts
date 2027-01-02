@@ -7,11 +7,18 @@ import {
   isRequestSecure,
 } from '@/lib/auth/session';
 import { jsonError } from '@/lib/api/guards';
+import { sendStudentCredentialsEmail } from '@/lib/email/resend';
 
 const StudentRegisterSchema = z.object({
   classCode: z.string().trim().min(2, 'Code classe requis.').max(32),
   displayName: z.string().trim().min(2, 'Prénom et nom requis.').max(64),
   pin: z.string().regex(/^\d{4}$/, 'Choisis un code PIN à 4 chiffres.'),
+  email: z
+    .string()
+    .trim()
+    .email('Adresse email invalide.')
+    .optional()
+    .or(z.literal('')),
 });
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
@@ -39,6 +46,18 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     parsed.data.pin,
   );
 
+  const studentEmail = parsed.data.email?.trim() || '';
+  const emailResult = studentEmail
+    ? await sendStudentCredentialsEmail({
+        email: studentEmail,
+        displayName: student.displayName,
+        identifier: student.identifier,
+        classCode: cls.code,
+        className: cls.name,
+        pin: parsed.data.pin,
+      })
+    : { sent: false };
+
   const token = createSessionToken({
     role: 'student',
     studentId: student.id,
@@ -56,6 +75,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         classCode: cls.code,
         className: cls.name,
       },
+      emailSent: emailResult.sent,
     },
     { status: 201 },
   );
