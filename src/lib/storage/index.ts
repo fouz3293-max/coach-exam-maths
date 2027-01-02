@@ -12,7 +12,8 @@ export function getDataStore(): DataStore {
   }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const serviceKey =
+    process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.COACH_SERVICE_ROLE_KEY;
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (supabaseUrl && serviceKey && anonKey) {
@@ -37,7 +38,7 @@ export function setDataStoreForTests(store: DataStore | null): void {
 export function isLocalDemoMode(): boolean {
   return !(
     process.env.NEXT_PUBLIC_SUPABASE_URL &&
-    process.env.SUPABASE_SERVICE_ROLE_KEY &&
+    (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.COACH_SERVICE_ROLE_KEY) &&
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
   );
 }
