@@ -79,7 +79,7 @@ export const ANNALES_SUPPLEMENTAIRES: readonly Exercise[] = [
     exerciseNumber: 2,
     theme: 'suites',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, juin 2024, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -209,7 +209,7 @@ export const ANNALES_SUPPLEMENTAIRES: readonly Exercise[] = [
     exerciseNumber: 4,
     theme: 'suites',
     totalPoints: 3,
-    recommendedMinutes: 30,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, juin 2025, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -258,7 +258,7 @@ export const ANNALES_SUPPLEMENTAIRES: readonly Exercise[] = [
     exerciseNumber: 1,
     theme: 'analyse',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, juin 2025, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context: "La fonction $f$ est définie sur $\\mathbb{R}$ par $f(x) = (x - 1)e^{x}$.",
@@ -383,7 +383,7 @@ export const ANNALES_SUPPLEMENTAIRES: readonly Exercise[] = [
     exerciseNumber: 3,
     theme: 'suites',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Polynésie, juin 2025, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -446,7 +446,7 @@ export const ANNALES_SUPPLEMENTAIRES: readonly Exercise[] = [
     exerciseNumber: 1,
     theme: 'probabilites',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Centres étrangers, juin 2025, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -643,7 +643,7 @@ export const ANNALES_SUPPLEMENTAIRES: readonly Exercise[] = [
     exerciseNumber: 4,
     theme: 'analyse',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, juin 2026, J1)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context: "La fonction $f$ est définie sur $\\mathbb{R}$ par $f(x) = e^{x} - e^{-x}$ ; $C_f$ est sa courbe représentative dans le repère orthonormé $(O\\,;\\,\\vec{i}\\,;\\,\\vec{j})$.",
@@ -691,7 +691,7 @@ export const ANNALES_SUPPLEMENTAIRES: readonly Exercise[] = [
     exerciseNumber: 1,
     theme: 'suites',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Amérique du Nord, juin 2026, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -740,7 +740,7 @@ export const ANNALES_SUPPLEMENTAIRES: readonly Exercise[] = [
     exerciseNumber: 3,
     theme: 'probabilites',
     totalPoints: 3,
-    recommendedMinutes: 30,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Amérique du Sud, juin 2026, J1)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:

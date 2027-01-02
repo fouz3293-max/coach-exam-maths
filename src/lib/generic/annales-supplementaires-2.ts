@@ -147,7 +147,7 @@ export const ANNALES_SUPPLEMENTAIRES_2: readonly Exercise[] = [
     exerciseNumber: 1,
     theme: 'probabilites',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Polynésie, juin 2026, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -196,7 +196,7 @@ export const ANNALES_SUPPLEMENTAIRES_2: readonly Exercise[] = [
     exerciseNumber: 4,
     theme: 'suites',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, juin 2026, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -695,7 +695,7 @@ export const ANNALES_SUPPLEMENTAIRES_2: readonly Exercise[] = [
     exerciseNumber: 3,
     theme: 'suites',
     totalPoints: 4,
-    recommendedMinutes: 35,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Centres étrangers, juin 2026, J1)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -744,7 +744,7 @@ export const ANNALES_SUPPLEMENTAIRES_2: readonly Exercise[] = [
     exerciseNumber: 2,
     theme: 'probabilites',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Polynésie, juin 2025, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -809,7 +809,7 @@ export const ANNALES_SUPPLEMENTAIRES_2: readonly Exercise[] = [
     exerciseNumber: 4,
     theme: 'suites',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, juin 2025, J1)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
@@ -860,7 +860,7 @@ export const ANNALES_SUPPLEMENTAIRES_2: readonly Exercise[] = [
     exerciseNumber: 3,
     theme: 'analyse',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Centres étrangers, juin 2024, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context: "La fonction $f$ est définie sur $]0\\,;\\,+\\infty[$ par $f(x) = x - \\ln x$ ; $C_f$ est sa courbe représentative.",
@@ -922,7 +922,7 @@ export const ANNALES_SUPPLEMENTAIRES_2: readonly Exercise[] = [
     exerciseNumber: 1,
     theme: 'analyse',
     totalPoints: 4,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Antilles-Guyane, juin 2025, J2)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:

@@ -120,7 +120,7 @@ export const ANNALES_2025: readonly Exercise[] = [
     exerciseNumber: 3,
     theme: 'probabilites',
     totalPoints: 5,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Asie, juin 2025, J1)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:

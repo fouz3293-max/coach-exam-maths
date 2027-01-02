@@ -12,7 +12,7 @@ export const ANNALES_2025_PART2: readonly Exercise[] = [
     exerciseNumber: 1,
     theme: 'probabilites',
     totalPoints: 6,
-    recommendedMinutes: 25,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : APMEP — Baccalauréat Spécialité Maths (Centres étrangers, 12 juin 2025, Sujet 1)',
     genericUrl: 'https://www.apmep.fr/-Annee-2025-',
     context:
@@ -80,7 +80,7 @@ export const ANNALES_2025_PART2: readonly Exercise[] = [
     exerciseNumber: 2,
     theme: 'espace',
     totalPoints: 4,
-    recommendedMinutes: 18,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : APMEP — Baccalauréat Spécialité Maths (Centres étrangers, 12 juin 2025, Sujet 1)',
     genericUrl: 'https://www.apmep.fr/-Annee-2025-',
     context:
@@ -116,7 +116,7 @@ export const ANNALES_2025_PART2: readonly Exercise[] = [
     exerciseNumber: 4,
     theme: 'analyse',
     totalPoints: 4,
-    recommendedMinutes: 20,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : APMEP — Baccalauréat Spécialité Maths (Centres étrangers, 12 juin 2025, Sujet 1)',
     genericUrl: 'https://www.apmep.fr/-Annee-2025-',
     context:
@@ -167,7 +167,7 @@ export const ANNALES_2025_PART2: readonly Exercise[] = [
     exerciseNumber: 1,
     theme: 'espace',
     totalPoints: 5,
-    recommendedMinutes: 20,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : APMEP — Baccalauréat Spécialité Maths (Asie, 11 juin 2025, Sujet 1)',
     genericUrl: 'https://www.apmep.fr/-Annee-2025-',
     context:
@@ -219,7 +219,7 @@ export const ANNALES_2025_PART2: readonly Exercise[] = [
     exerciseNumber: 3,
     theme: 'suites',
     totalPoints: 5,
-    recommendedMinutes: 22,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : APMEP — Baccalauréat Spécialité Maths (Asie, 11 juin 2025, Sujet 1)',
     genericUrl: 'https://www.apmep.fr/-Annee-2025-',
     context:
@@ -271,7 +271,7 @@ export const ANNALES_2025_PART2: readonly Exercise[] = [
     exerciseNumber: 1,
     theme: 'analyse',
     totalPoints: 5,
-    recommendedMinutes: 22,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : APMEP — Baccalauréat Spécialité Maths (Métropole, 9 septembre 2025, Sujet 1)',
     genericUrl: 'https://www.apmep.fr/-Annee-2025-',
     context:
@@ -322,7 +322,7 @@ export const ANNALES_2025_PART2: readonly Exercise[] = [
     exerciseNumber: 2,
     theme: 'espace',
     totalPoints: 5,
-    recommendedMinutes: 22,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : APMEP — Baccalauréat Spécialité Maths (Métropole, 9 septembre 2025, Sujet 1)',
     genericUrl: 'https://www.apmep.fr/-Annee-2025-',
     context:
@@ -373,7 +373,7 @@ export const ANNALES_2025_PART2: readonly Exercise[] = [
     exerciseNumber: 4,
     theme: 'probabilites',
     totalPoints: 4,
-    recommendedMinutes: 18,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : APMEP — Baccalauréat Spécialité Maths (Métropole, 9 septembre 2025, Sujet 1)',
     genericUrl: 'https://www.apmep.fr/-Annee-2025-',
     context:
@@ -425,7 +425,7 @@ export const ANNALES_2025_PART2: readonly Exercise[] = [
     exerciseNumber: 1,
     theme: 'probabilites',
     totalPoints: 5,
-    recommendedMinutes: 20,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : APMEP — Baccalauréat Spécialité Maths (Polynésie, 2 septembre 2025, Sujet 1)',
     genericUrl: 'https://www.apmep.fr/-Annee-2025-',
     context:

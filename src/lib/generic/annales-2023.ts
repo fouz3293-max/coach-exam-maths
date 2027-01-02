@@ -128,7 +128,7 @@ export const ANNALES_2023: readonly Exercise[] = [
     exerciseNumber: 2,
     theme: 'probabilites',
     totalPoints: 5,
-    recommendedMinutes: 40,
+    recommendedMinutes: 60,
     genericSourceLabel: 'Source : Annales — Annales Terminale Générale (Centres étrangers, mars 2023, J1)',
     genericUrl: 'https://www.generic.fr/Annales-Terminale-Generale',
     context:
