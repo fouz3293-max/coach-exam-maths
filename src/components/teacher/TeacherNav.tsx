@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { ExamathLogo } from '@/components/ExamathLogo';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
@@ -45,12 +46,7 @@ export function TeacherNav() {
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <div className="flex flex-wrap items-center gap-6">
           <Link href="/prof" className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 font-editorial text-sm font-bold text-white shadow-xs">
-              ∫
-            </span>
-            <span className="font-editorial text-xl font-bold tracking-tight text-white">
-              Coach Maths
-            </span>
+            <ExamathLogo size="sm" />
             <span className="rounded-md bg-blue-500/20 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-blue-300">
               Professeur
             </span>

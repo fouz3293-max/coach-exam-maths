@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ExamathLogo } from '@/components/ExamathLogo';
 import {
   ArrowRight,
   BookOpen,
@@ -52,18 +53,8 @@ export default function HomePage() {
       <div className="bg-atelier-hero text-white">
         <header className="border-b border-white/10">
           <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-600 font-editorial text-lg font-bold text-white shadow-sm shadow-blue-950/50">
-                ∫
-              </div>
-              <div>
-                <div className="font-editorial text-xl font-semibold tracking-tight text-white">
-                  EXAMATH
-                </div>
-                <div className="text-[11px] font-medium text-slate-400">
-                  Troisième · Première · Terminale
-                </div>
-              </div>
+            <Link href="/" className="flex items-center">
+              <ExamathLogo size="md" showSubtitle />
             </Link>
 
             <nav className="flex items-center gap-2 sm:gap-3">

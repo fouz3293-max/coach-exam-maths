@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="examath-bg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1e3a8a" />
+      <stop offset="55%" stop-color="#2563eb" />
+      <stop offset="100%" stop-color="#0ea5e9" />
+    </linearGradient>
+    <linearGradient id="examath-stroke" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="100%" stop-color="#dbeafe" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#examath-bg)" />
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+  <!-- Subtle mathematical coordinate grid lines -->
+  <path d="M16 46H48M16 18V46" stroke="rgba(255,255,255,0.16)" stroke-width="1.5" stroke-linecap="round" />
+  <!-- Stylized Sigma / E monogram -->
+  <path
+    d="M44 19H21L33 32L21 45H44"
+    stroke="url(#examath-stroke)"
+    stroke-width="4.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Ascending curve / apex dot -->
+  <circle cx="45" cy="19" r="3.5" fill="#fbbf24" />
+</svg>

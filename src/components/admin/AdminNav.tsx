@@ -2,6 +2,7 @@
 
 import React from 'react';
 import Link from 'next/link';
+import { ExamathLogo } from '@/components/ExamathLogo';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   BarChart3,
@@ -39,11 +40,8 @@ export function AdminNav() {
     <header className="no-print border-b border-white/10 bg-[#0b132b] text-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
         <div className="flex items-center gap-6">
-          <Link href="/admin" className="flex items-center gap-2.5 font-editorial text-lg font-bold tracking-tight text-white">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-blue-600 font-editorial text-sm font-bold text-white shadow-xs">
-              ∫
-            </span>
-            <span>Coach Maths</span>
+          <Link href="/admin" className="flex items-center gap-2.5">
+            <ExamathLogo size="sm" />
             <span className="font-sans text-xs font-semibold uppercase tracking-wider text-blue-400">Admin</span>
           </Link>
           <nav className="flex flex-wrap items-center gap-1.5">
