@@ -1,17 +1,31 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus } from 'lucide-react';
-import type {
-  Archetype,
-  Assignment,
-  Classroom,
-  Exercise,
-  ExerciseMode,
-  Student,
+import { Check, Plus, Search, X } from 'lucide-react';
+import {
+  ALL_THEMES,
+  getClassroomLevel,
+  getThemeLevel,
+  THEME_LABELS,
+  type Archetype,
+  type Assignment,
+  type Classroom,
+  type ExamLevel,
+  type Exercise,
+  type ExerciseMode,
+  type Student,
+  type ThemeId,
 } from '@/domain/types';
 import { MathText } from '@/components/math/MathText';
+
+const LEVEL_OPTIONS: ReadonlyArray<{ id: ExamLevel | 'all'; label: string }> = [
+  { id: 'bac', label: 'Terminale Spé' },
+  { id: 'premiere_gen', label: '1ère Générale' },
+  { id: 'premiere_techno', label: '1ère Techno' },
+  { id: 'brevet', label: '3ème Brevet' },
+  { id: 'all', label: 'Tous les niveaux' },
+];
 
 interface AssignmentProgress {
   studentId: string;
@@ -45,6 +59,8 @@ export default function TeacherAssignmentsPage() {
     new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
   );
   const [blockAfterDueDate, setBlockAfterDueDate] = useState(false);
+  const [levelFilter, setLevelFilter] = useState<ExamLevel | 'all'>('bac');
+  const [catalogSearch, setCatalogSearch] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -67,6 +83,7 @@ export default function TeacherAssignmentsPage() {
       setClasses(asgJson.classes ?? []);
       if (asgJson.selectedClass?.id) {
         setSelectedClassId(asgJson.selectedClass.id);
+        setLevelFilter(getClassroomLevel(asgJson.selectedClass));
       }
       setStudents(asgJson.students ?? []);
       setAssignments(asgJson.assignments ?? []);
@@ -89,6 +106,66 @@ export default function TeacherAssignmentsPage() {
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
     );
   };
+
+  const toggleThemeArchetypes = (themeArchIds: string[]) => {
+    const allSelected = themeArchIds.every((id) => selectedArchetypes.includes(id));
+    if (allSelected) {
+      setSelectedArchetypes((prev) => prev.filter((id) => !themeArchIds.includes(id)));
+    } else {
+      setSelectedArchetypes((prev) => Array.from(new Set([...prev, ...themeArchIds])));
+    }
+  };
+
+  const normalizedSearch = catalogSearch.trim().toLowerCase();
+
+  const groupedArchetypes = useMemo(() => {
+    const groups: Array<{
+      theme: ThemeId;
+      label: string;
+      items: Archetype[];
+    }> = [];
+
+    for (const theme of ALL_THEMES) {
+      if (levelFilter !== 'all' && getThemeLevel(theme) !== levelFilter) {
+        continue;
+      }
+      const themeLabel = THEME_LABELS[theme] ?? theme;
+      const items = archetypes.filter((a) => {
+        if (a.theme !== theme) return false;
+        if (!normalizedSearch) return true;
+        return (
+          a.shortTitle.toLowerCase().includes(normalizedSearch) ||
+          a.title.toLowerCase().includes(normalizedSearch) ||
+          themeLabel.toLowerCase().includes(normalizedSearch)
+        );
+      });
+      if (items.length > 0) {
+        groups.push({ theme, label: themeLabel, items });
+      }
+    }
+    return groups;
+  }, [archetypes, levelFilter, normalizedSearch]);
+
+  const filteredExercises = useMemo(() => {
+    return exercises.filter((ex) => {
+      if (levelFilter !== 'all' && getThemeLevel(ex.theme) !== levelFilter) return false;
+      if (!normalizedSearch) return true;
+      return (
+        ex.title.toLowerCase().includes(normalizedSearch) ||
+        ex.center.toLowerCase().includes(normalizedSearch) ||
+        String(ex.year).includes(normalizedSearch)
+      );
+    });
+  }, [exercises, levelFilter, normalizedSearch]);
+
+  useEffect(() => {
+    if (
+      filteredExercises.length > 0 &&
+      !filteredExercises.some((ex) => ex.id === exerciseId)
+    ) {
+      setExerciseId(filteredExercises[0].id);
+    }
+  }, [filteredExercises, exerciseId]);
 
   const toggleStudent = (id: string) => {
     setSelectedStudentIds((prev) =>
@@ -338,36 +415,162 @@ export default function TeacherAssignmentsPage() {
           </label>
         </div>
 
-        {targetType === 'exercise' ? (
-          <select
-            value={exerciseId}
-            onChange={(e) => setExerciseId(e.target.value)}
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-          >
-            {exercises.map((ex) => (
-              <option key={ex.id} value={ex.id}>
-                {ex.title} ({ex.totalPoints} pts)
-              </option>
-            ))}
-          </select>
-        ) : (
-          <div className="flex flex-wrap gap-1.5">
-            {archetypes.map((arch) => (
-              <button
-                key={arch.id}
-                type="button"
-                onClick={() => toggleArch(arch.id)}
-                className={`rounded-full px-3 py-1 text-xs font-medium transition ${
-                  selectedArchetypes.includes(arch.id)
-                    ? 'bg-indigo-600 text-white'
-                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
-                }`}
-              >
-                <MathText inline content={arch.shortTitle} />
-              </button>
-            ))}
+        <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/60 p-4">
+          {/* Level Tabs & Search */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {LEVEL_OPTIONS.map((opt) => {
+                const active = levelFilter === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setLevelFilter(opt.id)}
+                    className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? 'bg-slate-900 text-white shadow-2xs'
+                        : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative min-w-[220px] flex-1 sm:max-w-xs">
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                value={catalogSearch}
+                onChange={(e) => setCatalogSearch(e.target.value)}
+                placeholder={
+                  targetType === 'archetypes'
+                    ? 'Filtrer un archétype ou thème…'
+                    : 'Filtrer une annale (ex. Polynésie 2025)…'
+                }
+                className="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none"
+              />
+              {catalogSearch && (
+                <button
+                  type="button"
+                  onClick={() => setCatalogSearch('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                  aria-label="Effacer la recherche"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
+            </div>
           </div>
-        )}
+
+          {targetType === 'exercise' ? (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between text-xs text-slate-600">
+                <span>
+                  {filteredExercises.length} exercice{filteredExercises.length > 1 ? 's' : ''} disponible{filteredExercises.length > 1 ? 's' : ''}
+                </span>
+              </div>
+              {filteredExercises.length > 0 ? (
+                <select
+                  value={exerciseId}
+                  onChange={(e) => setExerciseId(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                >
+                  {filteredExercises.map((ex) => (
+                    <option key={ex.id} value={ex.id}>
+                      {ex.title} ({ex.totalPoints} pts)
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <p className="rounded-lg border border-dashed border-slate-300 bg-white px-3 py-4 text-center text-xs text-slate-500">
+                  Aucun exercice ne correspond à ce filtre.
+                </p>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {/* Selection summary */}
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="font-semibold text-slate-700">
+                  {selectedArchetypes.length} archétype{selectedArchetypes.length > 1 ? 's' : ''} sélectionné{selectedArchetypes.length > 1 ? 's' : ''}
+                </span>
+                {selectedArchetypes.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedArchetypes([])}
+                    className="font-semibold text-slate-500 hover:text-rose-600 hover:underline"
+                  >
+                    Tout désélectionner
+                  </button>
+                )}
+              </div>
+
+              {groupedArchetypes.length === 0 ? (
+                <p className="rounded-lg border border-dashed border-slate-300 bg-white px-3 py-4 text-center text-xs text-slate-500">
+                  Aucun archétype ne correspond à cette recherche.
+                </p>
+              ) : (
+                <div className="grid gap-3 md:grid-cols-2">
+                  {groupedArchetypes.map((group) => {
+                    const groupIds = group.items.map((a) => a.id);
+                    const selectedInGroup = groupIds.filter((id) =>
+                      selectedArchetypes.includes(id),
+                    ).length;
+                    const allSelected = selectedInGroup === groupIds.length;
+
+                    return (
+                      <div
+                        key={group.theme}
+                        className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs"
+                      >
+                        <div className="mb-2.5 flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                          <div className="flex items-center gap-2">
+                            <h3 className="text-xs font-bold text-slate-900">
+                              {group.label}
+                            </h3>
+                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
+                              {selectedInGroup}/{group.items.length}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => toggleThemeArchetypes(groupIds)}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-indigo-600 hover:underline"
+                          >
+                            {allSelected ? 'Tout retirer' : 'Tout cocher'}
+                          </button>
+                        </div>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {group.items.map((arch) => {
+                            const active = selectedArchetypes.includes(arch.id);
+                            return (
+                              <button
+                                key={arch.id}
+                                type="button"
+                                onClick={() => toggleArch(arch.id)}
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium transition ${
+                                  active
+                                    ? 'bg-indigo-600 text-white shadow-2xs'
+                                    : 'border border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50/40'
+                                }`}
+                              >
+                                {active && <Check className="h-3 w-3 shrink-0" />}
+                                <MathText inline content={arch.shortTitle} />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
 
         <button
           type="submit"
