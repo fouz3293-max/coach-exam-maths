@@ -12,11 +12,13 @@ import {
   UserCircle,
   Maximize,
   GraduationCap,
+  Building2,
 } from 'lucide-react';
 import { AdminSpaceSwitcher } from './AdminSpaceSwitcher';
 
 const NAV_ITEMS = [
   { href: '/admin', label: 'Vue d’ensemble', icon: BarChart3 },
+  { href: '/admin/etablissements', label: 'Établissements & Licences', icon: Building2 },
   { href: '/admin/enseignants', label: 'Enseignants', icon: GraduationCap },
   { href: '/admin/classes', label: 'Toutes les classes', icon: Users },
   { href: '/admin/eleves', label: 'Tous les élèves', icon: UserCircle },

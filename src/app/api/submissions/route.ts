@@ -2,6 +2,10 @@ import { after, NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getClassroomLevel, getThemeLevel } from '@/domain/types';
 import { getDataStore } from '@/lib/storage';
+import {
+  getFreeArchetypeIdForLevel,
+  hasStudentFullAccess,
+} from '@/lib/billing/access';
 import { requireStudent, jsonError } from '@/lib/api/guards';
 import {
   enqueueSubmissionForGrading,
@@ -69,9 +73,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   const store = getDataStore();
   const { studentId, classId } = auth.session;
 
-  const [targetExercise, studentClass] = await Promise.all([
+  const [targetExercise, studentClass, student, allArchetypes] = await Promise.all([
     store.getExerciseById(input.exerciseId),
     store.getClassById(classId),
+    store.getStudentById(studentId),
+    store.listArchetypes(),
   ]);
   if (!targetExercise) {
     return jsonError('Exercice introuvable.', 404);
@@ -82,6 +88,27 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       'Accès interdit : cet exercice ne correspond pas au niveau de votre classe.',
       403,
     );
+  }
+
+  const teacher = studentClass ? await store.getTeacherById(studentClass.teacherId) : null;
+  const school = teacher?.schoolId ? await store.getSchoolById(teacher.schoolId) : null;
+  const fullAccess = hasStudentFullAccess(student, teacher, school);
+  if (!fullAccess) {
+    const levelArchetypes = allArchetypes.filter(
+      (a) => getThemeLevel(a.theme) === studentLevel,
+    );
+    const freeArchetypeId = getFreeArchetypeIdForLevel(studentLevel, levelArchetypes);
+    const targetUnit = input.unitId
+      ? targetExercise.units.find((u) => u.id === input.unitId)
+      : targetExercise.units[0];
+    const allowed =
+      Boolean(freeArchetypeId) && targetUnit?.primaryArchetypeId === freeArchetypeId;
+    if (!allowed) {
+      return jsonError(
+        'Essai gratuit limité au 1er archétype. Passe à l’abonnement sur /tarifs ou connecte-toi avec le code de ton établissement.',
+        402,
+      );
+    }
   }
 
   if (input.modality === 'online' && !input.onlineAnswer?.trim()) {

@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronRight, Lock } from 'lucide-react';
 import { MathText } from '@/components/math/MathText';
 import {
   ALL_THEMES,
@@ -25,6 +25,8 @@ interface MasteryMapProps {
   readonly exercises: readonly Exercise[];
   readonly defaultLevel?: ExamLevel | 'all';
   readonly lockedLevel?: ExamLevel;
+  readonly hasFullAccess?: boolean;
+  readonly freeArchetypeId?: string | null;
 }
 
 const STATUS_BADGE: Record<
@@ -44,6 +46,8 @@ export function MasteryMap({
   exercises,
   defaultLevel = 'all',
   lockedLevel,
+  hasFullAccess = true,
+  freeArchetypeId = null,
 }: MasteryMapProps) {
   const [level, setLevel] = useState<ExamLevel | 'all'>(lockedLevel ?? defaultLevel);
   const effectiveLevel = lockedLevel ?? level;
@@ -165,6 +169,7 @@ export function MasteryMap({
                   const badge = STATUS_BADGE[m.status];
                   const targetUnitId = firstUnitByArchetype.get(arch.id);
                   const totalExercisesInBank = totalUnitsByArchetype.get(arch.id) ?? 0;
+                  const unlocked = hasFullAccess || freeArchetypeId === arch.id;
 
                   return (
                     <div
@@ -179,6 +184,12 @@ export function MasteryMap({
                           <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600">
                             {totalExercisesInBank} annale(s) disponible(s)
                           </span>
+                          {!unlocked && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">
+                              <Lock className="h-3 w-3" />
+                              Abonnement requis
+                            </span>
+                          )}
                         </div>
                         <div className="mt-0.5 text-xs text-slate-500">
                           {m.attemptsCount > 0
@@ -192,14 +203,22 @@ export function MasteryMap({
                         >
                           {badge.label}
                         </span>
-                        {targetUnitId && (
+                        {unlocked && targetUnitId ? (
                           <Link
                             href={`/eleve/entrainement/${encodeURIComponent(targetUnitId)}`}
                             className="rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 transition hover:bg-blue-100"
                           >
                             S’entraîner ({totalExercisesInBank})
                           </Link>
-                        )}
+                        ) : !unlocked ? (
+                          <Link
+                            href="/tarifs"
+                            className="inline-flex items-center gap-1 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800 transition hover:bg-amber-100"
+                          >
+                            <Lock className="h-3 w-3" />
+                            Débloquer
+                          </Link>
+                        ) : null}
                       </div>
                     </div>
                   );

@@ -319,11 +319,49 @@ export interface Assignment {
   readonly createdAt: string;
 }
 
+export type SubscriptionStatus = 'active' | 'trialing' | 'past_due' | 'canceled' | 'none';
+export type BillingPlan =
+  | 'student_monthly'
+  | 'student_yearly'
+  | 'teacher_monthly'
+  | 'school_license';
+
+export interface School {
+  readonly id: string;
+  readonly name: string;
+  readonly city: string;
+  readonly contactEmail: string;
+  readonly inviteCode: string;
+  readonly licenseStatus: SubscriptionStatus;
+  readonly maxStudents: number;
+  readonly maxTeachers: number;
+  readonly expiresAt?: string;
+  readonly createdAt: string;
+}
+
+export interface SchoolQuoteRequest {
+  readonly id: string;
+  readonly schoolName: string;
+  readonly contactName: string;
+  readonly contactEmail: string;
+  readonly phone?: string;
+  readonly studentCount: number;
+  readonly notes?: string;
+  readonly status: 'new' | 'contacted' | 'activated';
+  readonly createdAt: string;
+}
+
 export interface Teacher {
   readonly id: string;
   readonly email: string;
   readonly name: string;
   readonly passwordHash: string;
+  readonly schoolId?: string;
+  readonly subscriptionStatus?: SubscriptionStatus;
+  readonly plan?: BillingPlan;
+  readonly stripeCustomerId?: string;
+  readonly stripeSubscriptionId?: string;
+  readonly currentPeriodEnd?: string;
   readonly createdAt: string;
 }
 
@@ -350,6 +388,14 @@ export interface Student {
   readonly identifier: string;
   readonly displayName: string;
   readonly pin: string;
+  readonly billingType?: 'school' | 'individual' | 'free_trial';
+  readonly subscriptionStatus?: SubscriptionStatus;
+  readonly plan?: BillingPlan;
+  readonly email?: string;
+  readonly level?: ExamLevel;
+  readonly stripeCustomerId?: string;
+  readonly stripeSubscriptionId?: string;
+  readonly currentPeriodEnd?: string;
   readonly createdAt: string;
 }
 

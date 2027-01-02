@@ -26,15 +26,16 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
+  const store = getDataStore();
+  const matchedSchool = await store.getSchoolByInviteCode(parsed.data.inviteCode);
   const expectedInvite = (process.env.TEACHER_INVITE_CODE?.trim() || 'PROF-2026').toUpperCase();
-  if (parsed.data.inviteCode.trim().toUpperCase() !== expectedInvite) {
+  if (!matchedSchool && parsed.data.inviteCode.trim().toUpperCase() !== expectedInvite) {
     return jsonError(
-      'Code d’invitation établissement invalide. Demandez-le à l’administrateur.',
+      'Code d’invitation établissement invalide. Demandez-le à votre établissement ou à l’administrateur.',
       403,
     );
   }
 
-  const store = getDataStore();
   let teacher;
   try {
     teacher = await store.createTeacher(
@@ -42,6 +43,15 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       parsed.data.name,
       parsed.data.password,
     );
+    if (matchedSchool) {
+      const updated = await store.updateTeacherBilling(teacher.id, {
+        schoolId: matchedSchool.id,
+        plan: 'school_license',
+        subscriptionStatus: matchedSchool.licenseStatus,
+        currentPeriodEnd: matchedSchool.expiresAt,
+      });
+      if (updated) teacher = updated;
+    }
   } catch (err) {
     return jsonError(
       err instanceof Error ? err.message : 'Impossible de créer le compte enseignant.',

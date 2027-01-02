@@ -20,6 +20,9 @@ import type {
   TeacherOverride,
   Admin,
   JepEntry,
+  School,
+  SchoolQuoteRequest,
+  ExamLevel,
 } from '@/domain/types';
 import type {
   DataStore,
@@ -42,6 +45,8 @@ interface LocalDatabaseState {
   assignments: Assignment[];
   qrTokens: QrUploadToken[];
   jepEntries?: JepEntry[];
+  schools?: School[];
+  schoolQuoteRequests?: SchoolQuoteRequest[];
 }
 
 export function hashPassword(password: string): string {
@@ -339,12 +344,29 @@ function createInitialDemoState(): LocalDatabaseState {
   ];
 
   return {
+    schools: [
+      {
+        id: 'school-demo-1',
+        name: 'Lycée Pilote Démo',
+        city: 'Paris',
+        contactEmail: 'direction@lycee.fr',
+        inviteCode: 'LYCEE-DEMO-26',
+        licenseStatus: 'active',
+        maxStudents: 500,
+        maxTeachers: 25,
+        createdAt: now,
+      },
+    ],
+    schoolQuoteRequests: [],
     teachers: [
       {
         id: teacherId,
         email: 'prof@lycee.fr',
         name: 'Prof. Mathématiques (Bac & Brevet)',
         passwordHash: hashPassword('demo1234'),
+        schoolId: 'school-demo-1',
+        subscriptionStatus: 'active',
+        plan: 'school_license',
         createdAt: now,
       },
     ],
@@ -1372,5 +1394,157 @@ export class LocalJsonDataStore implements DataStore {
       );
       return state.jepEntries.length < initialLength;
     });
+  }
+
+  async getTeacherByEmail(email: string): Promise<Teacher | null> {
+    const state = await this.readStateAsync();
+    const norm = email.trim().toLowerCase();
+    return state.teachers.find((t) => t.email.toLowerCase() === norm) ?? null;
+  }
+
+  async updateTeacherBilling(
+    teacherId: string,
+    patch: Partial<
+      Pick<
+        Teacher,
+        | 'schoolId'
+        | 'subscriptionStatus'
+        | 'plan'
+        | 'stripeCustomerId'
+        | 'stripeSubscriptionId'
+        | 'currentPeriodEnd'
+      >
+    >,
+  ): Promise<Teacher | null> {
+    return this.mutate((state) => {
+      const idx = state.teachers.findIndex((t) => t.id === teacherId);
+      if (idx === -1) return null;
+      const updated: Teacher = { ...state.teachers[idx], ...patch };
+      state.teachers[idx] = updated;
+      return updated;
+    });
+  }
+
+  async updateStudentBilling(
+    studentId: string,
+    patch: Partial<
+      Pick<
+        Student,
+        | 'billingType'
+        | 'subscriptionStatus'
+        | 'plan'
+        | 'email'
+        | 'level'
+        | 'stripeCustomerId'
+        | 'stripeSubscriptionId'
+        | 'currentPeriodEnd'
+      >
+    >,
+  ): Promise<Student | null> {
+    return this.mutate((state) => {
+      const idx = state.students.findIndex((s) => s.id === studentId);
+      if (idx === -1) return null;
+      const updated: Student = { ...state.students[idx], ...patch };
+      state.students[idx] = updated;
+      return updated;
+    });
+  }
+
+  async listSchools(): Promise<School[]> {
+    const state = await this.readStateAsync();
+    return [...(state.schools ?? [])].sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+    );
+  }
+
+  async getSchoolById(id: string): Promise<School | null> {
+    const state = await this.readStateAsync();
+    return (state.schools ?? []).find((s) => s.id === id) ?? null;
+  }
+
+  async getSchoolByInviteCode(code: string): Promise<School | null> {
+    const state = await this.readStateAsync();
+    const norm = code.trim().toUpperCase();
+    return (state.schools ?? []).find((s) => s.inviteCode.toUpperCase() === norm) ?? null;
+  }
+
+  async createSchool(input: Omit<School, 'id' | 'createdAt'>): Promise<School> {
+    return this.mutate((state) => {
+      if (!state.schools) state.schools = [];
+      const dup = state.schools.find(
+        (s) => s.inviteCode.toUpperCase() === input.inviteCode.trim().toUpperCase(),
+      );
+      if (dup) {
+        throw new Error('Ce code établissement est déjà utilisé.');
+      }
+      const created: School = {
+        ...input,
+        inviteCode: input.inviteCode.trim().toUpperCase(),
+        id: `school-${crypto.randomUUID()}`,
+        createdAt: new Date().toISOString(),
+      };
+      state.schools.push(created);
+      return created;
+    });
+  }
+
+  async updateSchoolLicense(
+    id: string,
+    patch: Partial<Pick<School, 'licenseStatus' | 'maxStudents' | 'maxTeachers' | 'expiresAt'>>,
+  ): Promise<School | null> {
+    return this.mutate((state) => {
+      if (!state.schools) return null;
+      const idx = state.schools.findIndex((s) => s.id === id);
+      if (idx === -1) return null;
+      const updated: School = { ...state.schools[idx], ...patch };
+      state.schools[idx] = updated;
+      return updated;
+    });
+  }
+
+  async ensureIndividualClassForLevel(level: ExamLevel): Promise<Classroom> {
+    const codeByLevel: Record<ExamLevel, { code: string; name: string }> = {
+      bac: { code: 'INDIV-TERM', name: 'Accès Individuel — Terminale Spé' },
+      premiere_gen: { code: 'INDIV-1G', name: 'Accès Individuel — 1ère Générale' },
+      premiere_techno: { code: 'INDIV-1T', name: 'Accès Individuel — 1ère Techno' },
+      brevet: { code: 'INDIV-3E', name: 'Accès Individuel — 3ème Brevet' },
+    };
+    const spec = codeByLevel[level];
+    return this.mutate((state) => {
+      const existing = state.classes.find((c) => c.code === spec.code);
+      if (existing) return existing;
+      const ownerId = state.teachers[0]?.id ?? 'teacher-demo-1';
+      const created: Classroom = {
+        id: `cls-indiv-${level}`,
+        teacherId: ownerId,
+        name: spec.name,
+        code: spec.code,
+        hourlyQuotaPerStudent: 40,
+        createdAt: new Date().toISOString(),
+      };
+      state.classes.push(created);
+      return created;
+    });
+  }
+
+  async createSchoolQuoteRequest(
+    input: Omit<SchoolQuoteRequest, 'id' | 'status' | 'createdAt'>,
+  ): Promise<SchoolQuoteRequest> {
+    return this.mutate((state) => {
+      if (!state.schoolQuoteRequests) state.schoolQuoteRequests = [];
+      const created: SchoolQuoteRequest = {
+        ...input,
+        id: `quote-${crypto.randomUUID()}`,
+        status: 'new',
+        createdAt: new Date().toISOString(),
+      };
+      state.schoolQuoteRequests.unshift(created);
+      return created;
+    });
+  }
+
+  async listSchoolQuoteRequests(): Promise<SchoolQuoteRequest[]> {
+    const state = await this.readStateAsync();
+    return [...(state.schoolQuoteRequests ?? [])];
   }
 }

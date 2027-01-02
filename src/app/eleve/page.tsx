@@ -55,6 +55,12 @@ interface DashboardPayload {
   remediationQueue: Array<RemediationItem & { isDueNow: boolean }>;
   assignments: Array<Assignment & { completed: boolean; nextUnitId?: string }>;
   recentAttempts?: Attempt[];
+  billing?: {
+    hasFullAccess: boolean;
+    freeArchetypeId: string | null;
+    billingType: string;
+    subscriptionStatus: string;
+  };
 }
 
 export default function StudentDashboardPage() {
@@ -206,6 +212,25 @@ export default function StudentDashboardPage() {
           </button>
         </div>
       </header>
+
+      {data.billing && !data.billing.hasFullAccess && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950 sm:flex-row sm:items-center">
+          <div>
+            <div className="font-semibold">
+              Mode essai gratuit (1er archétype de ton niveau débloqué)
+            </div>
+            <p className="mt-0.5 text-xs text-amber-800">
+              Pour débloquer tous les archétypes, les annales et la correction IA illimitée, active un abonnement élève (9,90 €/mois) ou connecte-toi avec le code classe de ton établissement.
+            </p>
+          </div>
+          <Link
+            href="/tarifs"
+            className="shrink-0 rounded-xl bg-amber-600 px-4 py-2 text-xs font-semibold text-white shadow-2xs transition hover:bg-amber-700"
+          >
+            Débloquer tout le programme →
+          </Link>
+        </div>
+      )}
 
       {/* KPI Strip */}
       <section className="grid gap-4 sm:grid-cols-3">
@@ -389,6 +414,8 @@ export default function StudentDashboardPage() {
           exercises={data.exercises}
           defaultLevel={levelFilter}
           lockedLevel={data.student?.level}
+          hasFullAccess={data.billing?.hasFullAccess ?? true}
+          freeArchetypeId={data.billing?.freeArchetypeId ?? null}
         />
       </section>
 

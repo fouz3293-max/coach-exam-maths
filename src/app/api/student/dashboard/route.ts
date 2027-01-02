@@ -3,6 +3,10 @@ import { computeStudentStats } from '@/domain/mastery';
 import { getClassroomLevel, getThemeLevel } from '@/domain/types';
 import { getDataStore } from '@/lib/storage';
 import { requireStudent } from '@/lib/api/guards';
+import {
+  getFreeArchetypeIdForLevel,
+  hasStudentFullAccess,
+} from '@/lib/billing/access';
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
   const auth = requireStudent(req);
@@ -23,9 +27,13 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     ]);
 
   const studentLevel = getClassroomLevel(cls);
+  const teacher = cls ? await store.getTeacherById(cls.teacherId) : null;
+  const school = teacher?.schoolId ? await store.getSchoolById(teacher.schoolId) : null;
+  const fullAccess = hasStudentFullAccess(student, teacher, school);
   const archetypes = allArchetypes.filter(
     (a) => getThemeLevel(a.theme) === studentLevel,
   );
+  const freeArchetypeId = getFreeArchetypeIdForLevel(studentLevel, archetypes);
   const exercises = allExercises.filter(
     (ex) => getThemeLevel(ex.theme) === studentLevel,
   );
@@ -83,5 +91,11 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     remediationQueue: openRemediation,
     assignments: myAssignments,
     recentAttempts: attempts.slice(0, 15),
+    billing: {
+      hasFullAccess: fullAccess,
+      freeArchetypeId,
+      billingType: student?.billingType ?? 'school',
+      subscriptionStatus: student?.subscriptionStatus ?? 'none',
+    },
   });
 }

@@ -14,6 +14,9 @@ import type {
   TeacherOverride,
   Admin,
   JepEntry,
+  School,
+  SchoolQuoteRequest,
+  ExamLevel,
 } from '@/domain/types';
 
 export type NewAttemptInput = Omit<Attempt, 'id' | 'createdAt' | 'updatedAt'>;
@@ -27,6 +30,52 @@ export interface DataStore {
   getTeacherById(id: string): Promise<Teacher | null>;
   listTeachers(): Promise<Teacher[]>;
   createTeacher(email: string, name: string, password: string): Promise<Teacher>;
+  getTeacherByEmail(email: string): Promise<Teacher | null>;
+  updateTeacherBilling(
+    teacherId: string,
+    patch: Partial<
+      Pick<
+        Teacher,
+        | 'schoolId'
+        | 'subscriptionStatus'
+        | 'plan'
+        | 'stripeCustomerId'
+        | 'stripeSubscriptionId'
+        | 'currentPeriodEnd'
+      >
+    >,
+  ): Promise<Teacher | null>;
+  updateStudentBilling(
+    studentId: string,
+    patch: Partial<
+      Pick<
+        Student,
+        | 'billingType'
+        | 'subscriptionStatus'
+        | 'plan'
+        | 'email'
+        | 'level'
+        | 'stripeCustomerId'
+        | 'stripeSubscriptionId'
+        | 'currentPeriodEnd'
+      >
+    >,
+  ): Promise<Student | null>;
+
+  // Schools & Quotes
+  listSchools(): Promise<School[]>;
+  getSchoolById(id: string): Promise<School | null>;
+  getSchoolByInviteCode(code: string): Promise<School | null>;
+  createSchool(input: Omit<School, 'id' | 'createdAt'>): Promise<School>;
+  updateSchoolLicense(
+    id: string,
+    patch: Partial<Pick<School, 'licenseStatus' | 'maxStudents' | 'maxTeachers' | 'expiresAt'>>,
+  ): Promise<School | null>;
+  ensureIndividualClassForLevel(level: ExamLevel): Promise<Classroom>;
+  createSchoolQuoteRequest(
+    input: Omit<SchoolQuoteRequest, 'id' | 'status' | 'createdAt'>,
+  ): Promise<SchoolQuoteRequest>;
+  listSchoolQuoteRequests(): Promise<SchoolQuoteRequest[]>;
 
   // Admin
   authenticateAdmin(email: string, password: string): Promise<Admin | null>;

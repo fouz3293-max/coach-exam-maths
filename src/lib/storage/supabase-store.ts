@@ -17,6 +17,11 @@ import type {
   TeacherOverride,
   Admin,
   JepEntry,
+  School,
+  SchoolQuoteRequest,
+  ExamLevel,
+  SubscriptionStatus,
+  BillingPlan,
 } from '@/domain/types';
 import type {
   DataStore,
@@ -80,7 +85,7 @@ export class SupabaseDataStore implements DataStore {
 
     const { data: row, error: tableError } = await this.admin
       .from('teachers')
-      .select('id, email, name, created_at')
+      .select('*')
       .eq('id', data.user.id)
       .maybeSingle();
 
@@ -90,11 +95,40 @@ export class SupabaseDataStore implements DataStore {
       );
     }
     if (!row) return null;
+    return this.mapTeacher(row);
+  }
+
+  private mapTeacher(row: Record<string, unknown>): Teacher {
     return {
       id: row.id as string,
       email: row.email as string,
       name: row.name as string,
       passwordHash: '',
+      schoolId: (row.school_id as string | null) ?? undefined,
+      subscriptionStatus: (row.subscription_status as SubscriptionStatus | null) ?? 'none',
+      plan: (row.plan as BillingPlan | null) ?? undefined,
+      stripeCustomerId: (row.stripe_customer_id as string | null) ?? undefined,
+      stripeSubscriptionId: (row.stripe_subscription_id as string | null) ?? undefined,
+      currentPeriodEnd: (row.current_period_end as string | null) ?? undefined,
+      createdAt: row.created_at as string,
+    };
+  }
+
+  private mapStudent(row: Record<string, unknown>): Student {
+    return {
+      id: row.id as string,
+      classId: row.class_id as string,
+      identifier: row.identifier as string,
+      displayName: row.display_name as string,
+      pin: row.pin as string,
+      billingType: (row.billing_type as Student['billingType'] | null) ?? 'school',
+      subscriptionStatus: (row.subscription_status as SubscriptionStatus | null) ?? 'none',
+      plan: (row.plan as BillingPlan | null) ?? undefined,
+      email: (row.email as string | null) ?? undefined,
+      level: (row.level as ExamLevel | null) ?? undefined,
+      stripeCustomerId: (row.stripe_customer_id as string | null) ?? undefined,
+      stripeSubscriptionId: (row.stripe_subscription_id as string | null) ?? undefined,
+      currentPeriodEnd: (row.current_period_end as string | null) ?? undefined,
       createdAt: row.created_at as string,
     };
   }
@@ -102,32 +136,30 @@ export class SupabaseDataStore implements DataStore {
   async getTeacherById(id: string): Promise<Teacher | null> {
     const { data } = await this.admin
       .from('teachers')
-      .select('id, email, name, created_at')
+      .select('*')
       .eq('id', id)
       .maybeSingle();
     if (!data) return null;
-    return {
-      id: data.id as string,
-      email: data.email as string,
-      name: data.name as string,
-      passwordHash: '',
-      createdAt: data.created_at as string,
-    };
+    return this.mapTeacher(data);
+  }
+
+  async getTeacherByEmail(email: string): Promise<Teacher | null> {
+    const { data } = await this.admin
+      .from('teachers')
+      .select('*')
+      .eq('email', email.trim().toLowerCase())
+      .maybeSingle();
+    if (!data) return null;
+    return this.mapTeacher(data);
   }
 
   async listTeachers(): Promise<Teacher[]> {
     const { data, error } = await this.admin
       .from('teachers')
-      .select('id, email, name, created_at')
+      .select('*')
       .order('created_at', { ascending: false });
     if (error || !data) return [];
-    return data.map((r) => ({
-      id: r.id as string,
-      email: r.email as string,
-      name: r.name as string,
-      passwordHash: '',
-      createdAt: r.created_at as string,
-    }));
+    return data.map((r) => this.mapTeacher(r));
   }
 
   async createTeacher(email: string, name: string, password: string): Promise<Teacher> {
@@ -348,14 +380,7 @@ export class SupabaseDataStore implements DataStore {
       .eq('id', studentId)
       .maybeSingle();
     if (!data) return null;
-    return {
-      id: data.id as string,
-      classId: data.class_id as string,
-      identifier: data.identifier as string,
-      displayName: data.display_name as string,
-      pin: data.pin as string,
-      createdAt: data.created_at as string,
-    };
+    return this.mapStudent(data);
   }
 
   async bulkCreateStudents(
@@ -1276,5 +1301,254 @@ export class SupabaseDataStore implements DataStore {
 
   async listAllAttempts(): Promise<Attempt[]> {
     return [];
+  }
+
+  async updateTeacherBilling(
+    teacherId: string,
+    patch: Partial<
+      Pick<
+        Teacher,
+        | 'schoolId'
+        | 'subscriptionStatus'
+        | 'plan'
+        | 'stripeCustomerId'
+        | 'stripeSubscriptionId'
+        | 'currentPeriodEnd'
+      >
+    >,
+  ): Promise<Teacher | null> {
+    const payload: Record<string, unknown> = {};
+    if (patch.schoolId !== undefined) payload.school_id = patch.schoolId;
+    if (patch.subscriptionStatus !== undefined)
+      payload.subscription_status = patch.subscriptionStatus;
+    if (patch.plan !== undefined) payload.plan = patch.plan;
+    if (patch.stripeCustomerId !== undefined)
+      payload.stripe_customer_id = patch.stripeCustomerId;
+    if (patch.stripeSubscriptionId !== undefined)
+      payload.stripe_subscription_id = patch.stripeSubscriptionId;
+    if (patch.currentPeriodEnd !== undefined)
+      payload.current_period_end = patch.currentPeriodEnd;
+    const { data, error } = await this.admin
+      .from('teachers')
+      .update(payload)
+      .eq('id', teacherId)
+      .select('*')
+      .maybeSingle();
+    if (error || !data) return null;
+    return this.mapTeacher(data);
+  }
+
+  async updateStudentBilling(
+    studentId: string,
+    patch: Partial<
+      Pick<
+        Student,
+        | 'billingType'
+        | 'subscriptionStatus'
+        | 'plan'
+        | 'email'
+        | 'level'
+        | 'stripeCustomerId'
+        | 'stripeSubscriptionId'
+        | 'currentPeriodEnd'
+      >
+    >,
+  ): Promise<Student | null> {
+    const payload: Record<string, unknown> = {};
+    if (patch.billingType !== undefined) payload.billing_type = patch.billingType;
+    if (patch.subscriptionStatus !== undefined)
+      payload.subscription_status = patch.subscriptionStatus;
+    if (patch.plan !== undefined) payload.plan = patch.plan;
+    if (patch.email !== undefined) payload.email = patch.email;
+    if (patch.level !== undefined) payload.level = patch.level;
+    if (patch.stripeCustomerId !== undefined)
+      payload.stripe_customer_id = patch.stripeCustomerId;
+    if (patch.stripeSubscriptionId !== undefined)
+      payload.stripe_subscription_id = patch.stripeSubscriptionId;
+    if (patch.currentPeriodEnd !== undefined)
+      payload.current_period_end = patch.currentPeriodEnd;
+    const { data, error } = await this.admin
+      .from('students')
+      .update(payload)
+      .eq('id', studentId)
+      .select('*')
+      .maybeSingle();
+    if (error || !data) return null;
+    return this.mapStudent(data);
+  }
+
+  private mapSchool(row: Record<string, unknown>): School {
+    return {
+      id: row.id as string,
+      name: row.name as string,
+      city: (row.city as string | null) ?? '',
+      contactEmail: row.contact_email as string,
+      inviteCode: row.invite_code as string,
+      licenseStatus: (row.license_status as SubscriptionStatus) ?? 'active',
+      maxStudents: Number(row.max_students ?? 200),
+      maxTeachers: Number(row.max_teachers ?? 15),
+      expiresAt: (row.expires_at as string | null) ?? undefined,
+      createdAt: row.created_at as string,
+    };
+  }
+
+  async listSchools(): Promise<School[]> {
+    const { data, error } = await this.admin
+      .from('schools')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error || !data) return [];
+    return data.map((r) => this.mapSchool(r));
+  }
+
+  async getSchoolById(id: string): Promise<School | null> {
+    const { data } = await this.admin
+      .from('schools')
+      .select('*')
+      .eq('id', id)
+      .maybeSingle();
+    if (!data) return null;
+    return this.mapSchool(data);
+  }
+
+  async getSchoolByInviteCode(code: string): Promise<School | null> {
+    const { data } = await this.admin
+      .from('schools')
+      .select('*')
+      .ilike('invite_code', code.trim())
+      .maybeSingle();
+    if (!data) return null;
+    return this.mapSchool(data);
+  }
+
+  async createSchool(input: Omit<School, 'id' | 'createdAt'>): Promise<School> {
+    const { data, error } = await this.admin
+      .from('schools')
+      .insert({
+        name: input.name,
+        city: input.city,
+        contact_email: input.contactEmail,
+        invite_code: input.inviteCode.trim().toUpperCase(),
+        license_status: input.licenseStatus,
+        max_students: input.maxStudents,
+        max_teachers: input.maxTeachers,
+        expires_at: input.expiresAt ?? null,
+      })
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message ?? 'Impossible de créer l’établissement.');
+    return this.mapSchool(data);
+  }
+
+  async updateSchoolLicense(
+    id: string,
+    patch: Partial<Pick<School, 'licenseStatus' | 'maxStudents' | 'maxTeachers' | 'expiresAt'>>,
+  ): Promise<School | null> {
+    const payload: Record<string, unknown> = {};
+    if (patch.licenseStatus !== undefined) payload.license_status = patch.licenseStatus;
+    if (patch.maxStudents !== undefined) payload.max_students = patch.maxStudents;
+    if (patch.maxTeachers !== undefined) payload.max_teachers = patch.maxTeachers;
+    if (patch.expiresAt !== undefined) payload.expires_at = patch.expiresAt;
+    const { data, error } = await this.admin
+      .from('schools')
+      .update(payload)
+      .eq('id', id)
+      .select('*')
+      .maybeSingle();
+    if (error || !data) return null;
+    return this.mapSchool(data);
+  }
+
+  async ensureIndividualClassForLevel(level: ExamLevel): Promise<Classroom> {
+    const codeByLevel: Record<ExamLevel, { code: string; name: string }> = {
+      bac: { code: 'INDIV-TERM', name: 'Accès Individuel — Terminale Spé' },
+      premiere_gen: { code: 'INDIV-1G', name: 'Accès Individuel — 1ère Générale' },
+      premiere_techno: { code: 'INDIV-1T', name: 'Accès Individuel — 1ère Techno' },
+      brevet: { code: 'INDIV-3E', name: 'Accès Individuel — 3ème Brevet' },
+    };
+    const spec = codeByLevel[level];
+    const existing = await this.getClassByCode(spec.code);
+    if (existing) return existing;
+    const { data: teachers } = await this.admin
+      .from('teachers')
+      .select('id')
+      .limit(1);
+    let ownerId = teachers?.[0]?.id as string | undefined;
+    if (!ownerId) {
+      const createdTeacher = await this.createTeacher(
+        'system-indiv@examath.org',
+        'Coach Maths — Accès Individuel',
+        crypto.randomUUID(),
+      );
+      ownerId = createdTeacher.id;
+    }
+    const { data, error } = await this.admin
+      .from('classes')
+      .insert({
+        teacher_id: ownerId,
+        name: spec.name,
+        code: spec.code,
+        level,
+        hourly_quota_per_student: 40,
+      })
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message ?? 'Failed to ensure individual class');
+    return {
+      id: data.id as string,
+      teacherId: data.teacher_id as string,
+      name: data.name as string,
+      code: data.code as string,
+      hourlyQuotaPerStudent: Number(data.hourly_quota_per_student),
+      createdAt: data.created_at as string,
+    };
+  }
+
+  async createSchoolQuoteRequest(
+    input: Omit<SchoolQuoteRequest, 'id' | 'status' | 'createdAt'>,
+  ): Promise<SchoolQuoteRequest> {
+    const { data, error } = await this.admin
+      .from('school_quote_requests')
+      .insert({
+        school_name: input.schoolName,
+        contact_name: input.contactName,
+        contact_email: input.contactEmail,
+        phone: input.phone ?? null,
+        student_count: input.studentCount,
+        notes: input.notes ?? null,
+      })
+      .select('*')
+      .single();
+    if (error || !data) throw new Error(error?.message ?? 'Failed to create quote request');
+    return {
+      id: data.id as string,
+      schoolName: data.school_name as string,
+      contactName: data.contact_name as string,
+      contactEmail: data.contact_email as string,
+      phone: (data.phone as string | null) ?? undefined,
+      studentCount: Number(data.student_count),
+      notes: (data.notes as string | null) ?? undefined,
+      status: data.status as SchoolQuoteRequest['status'],
+      createdAt: data.created_at as string,
+    };
+  }
+
+  async listSchoolQuoteRequests(): Promise<SchoolQuoteRequest[]> {
+    const { data, error } = await this.admin
+      .from('school_quote_requests')
+      .select('*')
+      .order('created_at', { ascending: false });
+    if (error || !data) return [];
+    return data.map((r) => ({
+      id: r.id as string,
+      schoolName: r.school_name as string,
+      contactName: r.contact_name as string,
+      contactEmail: r.contact_email as string,
+      phone: (r.phone as string | null) ?? undefined,
+      studentCount: Number(r.student_count),
+      notes: (r.notes as string | null) ?? undefined,
+      status: r.status as SchoolQuoteRequest['status'],
+      createdAt: r.created_at as string,
+    }));
   }
 }
