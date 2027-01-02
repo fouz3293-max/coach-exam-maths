@@ -220,7 +220,7 @@ export const BREVET_2022_2026_PART4: readonly Exercise[] = [
           'Compare $\\frac{SN}{SO} = \\frac{1}{2}$ et $\\frac{SU}{SD} = \\frac{5}{5+6}$.',
         ],
         officialSolution:
-          "$\n\\frac{SN}{SO} = \\frac{1}{2} = 0{,}5$ alors que $\\frac{SU}{SD} = \\frac{5}{11} \\approx 0{,}45$.\nComme $\\frac{SN}{SO} \\neq \\frac{SU}{SD}$, d'après la contraposée du théorème de Thalès, les droites $(NU)$ et $(OD)$ ne sont pas parallèles (Affirmation fausse).",
+          "$\\frac{SN}{SO} = \\frac{1}{2} = 0{,}5$ alors que $\\frac{SU}{SD} = \\frac{5}{11} \\approx 0{,}45$.\nComme $\\frac{SN}{SO} \\neq \\frac{SU}{SD}$, d'après la contraposée du théorème de Thalès, les droites $(NU)$ et $(OD)$ ne sont pas parallèles (Affirmation fausse).",
       },
       {
         id: 'dnb-2024-asie-ex2-u2',

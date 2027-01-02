@@ -102,14 +102,48 @@ function renderStyledProse(text: string): React.ReactNode {
   });
 }
 
-function normalizeMathForKatex(expr: string): string {
+export function normalizeMathForKatex(expr: string): string {
   return expr
     .replace(/\\Oijk(?:\{\})?/g, '(O ; \\vec{i}, \\vec{j}, \\vec{k})')
     .replace(/\\Oij(?:\{\})?/g, '(O ; \\vec{i}, \\vec{j})')
     .replace(/\\vect\{/g, '\\overrightarrow{')
+    .replace(/\\vect\s+([A-Za-z]+)/g, '\\overrightarrow{$1}')
+    .replace(/\\vv(?=\s*\{)/g, '\\overrightarrow')
+    .replace(/\\overbar(?=\s*\{)/g, '\\overline')
+    .replace(/\\widearc(?=\s*\{)/g, '\\widehat')
+    .replace(/\\wideparen(?=\s*\{)/g, '\\widehat')
+    .replace(/\\strut\b/g, '')
+    .replace(/\\mbox\b/g, '\\text')
+    .replace(/\\mathstrut([A-Za-z]?)/g, ' $1')
+    .replace(/\\(dots|cdots|bullet|infty)([A-Za-z])/g, '\\$1 $2')
+    .replace(/\\dotfill\b/g, '\\ldots')
+    .replace(/\\ieme\b/g, '^{\\text{ème}}')
+    .replace(/\\unboldmath\b/g, '')
+    .replace(/\\rule(?:\[[^\]]*\])?\{[^}]*\}\{[^}]*\}/g, '')
+    .replace(/\\psCancel(?:\[[^\]]*\])?\{([^{}]*)\}/g, '$1')
+    .replace(/\\e\b/g, '\\mathrm{e}')
+    .replace(/\\lne\b/g, '\\ln\\mathrm{e}')
+    .replace(/\\d\b/g, '\\mathrm{d}')
+    .replace(/\\degres?\b/g, '^{\\circ}')
+    .replace(/\\ang\{([^{}]*)\}/g, '$1^{\\circ}')
+    .replace(/\\np\[([^\]]*)\]\{([^{}]*)\}/g, '$2\\,\\mathrm{$1}')
+    .replace(/\\np\{([^{}]*)\}/g, '$1')
+    .replace(/\\num\{([^{}]*)\}/g, '$1')
+    .replace(/\\diagbox\{([^{}]*)\}\{([^{}]*)\}/g, '$1 / $2')
+    .replace(/\\vline\b/g, '|')
+    .replace(/\\up\{([^{}]*)\}/g, '^{\\text{$1}}')
+    .replace(/\\interval\{([^{}]*)\}\{([^{}]*)\}/g, '[$1 ; $2]')
+    .replace(/\\vectt\s*\{((?:[^{}]|\{[^{}]*\})*)\}\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g, '\\begin{pmatrix}$1 \\\\ $2\\end{pmatrix}')
+    .replace(/\\vectt\{/g, '\\overrightarrow{')
+    .replace(/\\vvt\{/g, '\\overrightarrow{')
+    .replace(/\\begin\{cases\}\s*\\begin\{array\}\{[^}]*\}/g, '\\begin{cases}')
+    .replace(/\\end\{array\}\s*\\end\{cases\}/g, '\\end{cases}')
+    .replace(/>\{[^{}]*\}/g, '')
     .replace(/\\R\b/g, '\\mathbb{R}')
     .replace(/\\N\b/g, '\\mathbb{N}')
     .replace(/\\Z\b/g, '\\mathbb{Z}')
+    .replace(/\\C\b/g, '\\mathbb{C}')
+    .replace(/\\Q\b/g, '\\mathbb{Q}')
     .replace(/(\d),(\d)/g, '$1{,}$2');
 }
 
