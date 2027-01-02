@@ -330,6 +330,7 @@ export interface School {
   readonly id: string;
   readonly name: string;
   readonly city: string;
+  readonly rne?: string;
   readonly contactEmail: string;
   readonly inviteCode: string;
   readonly licenseStatus: SubscriptionStatus;
@@ -357,6 +358,7 @@ export interface Teacher {
   readonly name: string;
   readonly passwordHash: string;
   readonly schoolId?: string;
+  readonly isSchoolAdmin?: boolean;
   readonly subscriptionStatus?: SubscriptionStatus;
   readonly plan?: BillingPlan;
   readonly stripeCustomerId?: string;
@@ -388,6 +390,8 @@ export interface Student {
   readonly identifier: string;
   readonly displayName: string;
   readonly pin: string;
+  readonly passwordHash?: string;
+  readonly mustChangePassword?: boolean;
   readonly billingType?: 'school' | 'individual' | 'free_trial';
   readonly subscriptionStatus?: SubscriptionStatus;
   readonly plan?: BillingPlan;

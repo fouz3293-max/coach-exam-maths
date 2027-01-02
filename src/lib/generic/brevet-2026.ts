@@ -230,7 +230,7 @@ export const BREVET_2026: readonly Exercise[] = [
   },
   {
     id: 'dnb-2026-metropole-ex4',
-    title: 'Métropole 2026 — Exercice 4 : Sachets de bonbons (Facteurs premiers & PGCD)',
+    title: 'Métropole 2026 — Exercice 4 : Sachets de bonbons (Facteurs premiers & diviseurs communs)',
     year: 2026,
     center: 'Métropole',
     day: 'Juin',
@@ -247,7 +247,7 @@ export const BREVET_2026: readonly Exercise[] = [
         id: 'dnb-2026-metro-ex4-u1',
         exerciseId: 'dnb-2026-metropole-ex4',
         orderIndex: 0,
-        label: 'Questions 1–3 (Divisibilité, facteurs premiers, PGCD)',
+        label: 'Questions 1–3 (Divisibilité, facteurs premiers, partage maximal)',
         prompt:
           "1) Peut-on constituer $16$ sachets ?\n2) La décomposition en facteurs premiers de $112$ est $2^4 \\times 7$. Quelle est celle de $140$ ?\n3) Quel nombre maximal de sachets pourra-t-on constituer et quelle sera la composition de chaque sachet ?",
         admittedPrerequisites: '$112 = 2^4 \\times 7$.',
@@ -255,10 +255,10 @@ export const BREVET_2026: readonly Exercise[] = [
         maxPoints: 2,
         hints: [
           'Teste si $16$ divise à la fois $112$ et $140$.',
-          'Pour le PGCD, prends les facteurs premiers communs avec le plus petit exposant entre $2^4 \\times 7$ et $2^2 \\times 5 \\times 7$.',
+          'Pour trouver le plus grand diviseur commun, prends les facteurs premiers communs avec le plus petit exposant entre $2^4 \\times 7$ et $2^2 \\times 5 \\times 7$.',
         ],
         officialSolution:
-          "1) $140 = 16 \\times 8 + 12$ : $16$ ne divise pas $140$, donc on ne peut pas faire $16$ sachets.\n2) $140 = 2^2 \\times 5 \\times 7$.\n3) $\\text{PGCD}(112 ; 140) = 2^2 \\times 7 = 28$. On peut faire au maximum $28$ sachets, contenant chacun $112 \\div 28 = 4$ bonbons à la fraise et $140 \\div 28 = 5$ bonbons au caramel.",
+          "1) $140 = 16 \\times 8 + 12$ : $16$ ne divise pas $140$, donc on ne peut pas faire $16$ sachets.\n2) $140 = 2^2 \\times 5 \\times 7$.\n3) Le plus grand diviseur commun à $112$ et $140$ est $2^2 \\times 7 = 28$. On peut faire au maximum $28$ sachets, contenant chacun $112 \\div 28 = 4$ bonbons à la fraise et $140 \\div 28 = 5$ bonbons au caramel.",
       },
     ],
     createdAt: CREATED,

@@ -160,7 +160,7 @@ export const BREVET_2026_PART2: readonly Exercise[] = [
   },
   {
     id: 'dnb-2026-sujet0b-ex4',
-    title: 'Sujet 0B 2026 — Exercice 4 : Équipes mixtes (Arithmétique & PGCD 91 et 77)',
+    title: 'Sujet 0B 2026 — Exercice 4 : Équipes mixtes (Facteurs premiers & diviseurs communs)',
     year: 2026,
     center: 'Sujet Zéro B',
     day: 'Sujet 0',
@@ -200,7 +200,7 @@ export const BREVET_2026_PART2: readonly Exercise[] = [
         primaryArchetypeId: 'nombres_arithmetique_pgcd',
         maxPoints: 2,
         hints: [
-          'Le nombre maximal d’équipes est le PGCD de $91$ et $77$.',
+          'Le nombre maximal d’équipes est le plus grand diviseur commun à $91$ et $77$.',
         ],
         officialSolution:
           "Le plus grand diviseur commun à $91$ et $77$ est $7$.\nOn peut donc constituer au maximum $7$ équipes.\nChaque équipe sera composée de $\\frac{91}{7} = 13$ filles et $\\frac{77}{7} = 11$ garçons (soit $24$ participants par équipe).",

@@ -143,7 +143,7 @@ export const BREVET_2025_SUITE: readonly Exercise[] = [
   },
   {
     id: 'dnb-2025-asie-ex5',
-    title: 'Asie 2025 — Exercice 5 : Lots de poissons (Facteurs premiers & PGCD)',
+    title: 'Asie 2025 — Exercice 5 : Lots de poissons (Facteurs premiers & diviseurs communs)',
     year: 2025,
     center: 'Asie',
     day: 'Juin',
@@ -160,7 +160,7 @@ export const BREVET_2025_SUITE: readonly Exercise[] = [
         id: 'dnb-2025-asie-ex5-u1',
         exerciseId: 'dnb-2025-asie-ex5',
         orderIndex: 0,
-        label: 'Décomposition en facteurs premiers, PGCD & composition des lots',
+        label: 'Décomposition en facteurs premiers, plus grand diviseur commun & composition des lots',
         prompt:
           "1) Décomposer $350$ et $300$ en produits de facteurs premiers.\n2) Quel nombre maximal de lots identiques le magasin peut-il réaliser ? Quelle sera la composition de chaque lot ?",
         admittedPrerequisites: 'Partage maximal équitable.',
@@ -168,7 +168,7 @@ export const BREVET_2025_SUITE: readonly Exercise[] = [
         maxPoints: 23,
         hints: ['$350 = 2 \\times 5^2 \\times 7$ et $300 = 2^2 \\times 3 \\times 5^2$.'],
         officialSolution:
-          "1) $350 = 2 \\times 5^2 \\times 7$ et $300 = 2^2 \\times 3 \\times 5^2$.\n2) $\\text{PGCD}(350 ; 300) = 2 \\times 5^2 = 50$. On peut réaliser au maximum $50$ lots contenant chacun $350 \\div 50 = 7$ poissons A et $300 \\div 50 = 6$ poissons B.",
+          "1) $350 = 2 \\times 5^2 \\times 7$ et $300 = 2^2 \\times 3 \\times 5^2$.\n2) Le plus grand diviseur commun à $350$ et $300$ est $2 \\times 5^2 = 50$. On peut réaliser au maximum $50$ lots contenant chacun $350 \\div 50 = 7$ poissons A et $300 \\div 50 = 6$ poissons B.",
       },
     ],
     createdAt: CREATED,

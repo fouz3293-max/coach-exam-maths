@@ -93,7 +93,7 @@ export const BREVET_2022_2026_PART5: readonly Exercise[] = [
   },
   {
     id: 'dnb-2022-poly-sept-ex1',
-    title: 'Polynésie Sept. 2022 — Exercice 1 : 6 Questions (Fractions, PGCD, Périmètre, +12 %)',
+    title: 'Polynésie Sept. 2022 — Exercice 1 : 6 Questions (Fractions, Facteurs premiers, Périmètre, +12 %)',
     year: 2022,
     center: 'Polynésie',
     day: 'Septembre',

@@ -20,7 +20,6 @@ export default function TarifsPage() {
   const [studentLevel, setStudentLevel] = useState<ExamLevel>('bac');
   const [studentName, setStudentName] = useState('');
   const [studentEmail, setStudentEmail] = useState('');
-  const [studentPin, setStudentPin] = useState('');
   const [studentLoading, setStudentLoading] = useState(false);
   const [studentError, setStudentError] = useState<string | null>(null);
 
@@ -54,7 +53,6 @@ export default function TarifsPage() {
           level: studentLevel,
           displayName: studentName,
           email: studentEmail,
-          pin: studentPin || undefined,
         }),
       });
       const data = await res.json();
@@ -263,7 +261,7 @@ export default function TarifsPage() {
                 </div>
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    Email (pour recevoir tes codes)
+                    Email (pour recevoir ton mot de passe provisoire)
                   </label>
                   <input
                     type="email"
@@ -271,22 +269,6 @@ export default function TarifsPage() {
                     value={studentEmail}
                     onChange={(e) => setStudentEmail(e.target.value)}
                     placeholder="lucas.martin@exemple.fr"
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-semibold uppercase tracking-wide text-slate-500">
-                    Code PIN souhaité (4 chiffres)
-                  </label>
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={4}
-                    value={studentPin}
-                    onChange={(e) =>
-                      setStudentPin(e.target.value.replace(/\D/g, '').slice(0, 4))
-                    }
-                    placeholder="ex. 1234"
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
                   />
                 </div>

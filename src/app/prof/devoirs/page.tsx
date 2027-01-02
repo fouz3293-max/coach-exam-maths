@@ -400,6 +400,18 @@ export default function TeacherAssignmentsPage() {
                       Classe entière
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url = `${window.location.origin}/eleve/connexion`;
+                      void navigator.clipboard?.writeText(
+                        `${asg.title} — Connexion élève : ${url}`,
+                      );
+                    }}
+                    className="rounded-lg border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-semibold text-slate-700 hover:bg-slate-100"
+                  >
+                    Copier lien Cahier de texte
+                  </button>
                 </div>
                 <div className="text-xs text-slate-500">
                   Échéance : {new Date(asg.dueAt).toLocaleDateString('fr-FR')} ·{' '}

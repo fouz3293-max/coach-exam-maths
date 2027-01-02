@@ -1,6 +1,8 @@
+import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getDataStore } from '@/lib/storage';
+import { hashPassword } from '@/lib/storage/local-store';
 import {
   buildSessionCookieHeader,
   createSessionToken,
@@ -12,14 +14,18 @@ import { sendStudentCredentialsEmail } from '@/lib/email/resend';
 const StudentRegisterSchema = z.object({
   classCode: z.string().trim().min(2, 'Code classe requis.').max(32),
   displayName: z.string().trim().min(2, 'Prénom et nom requis.').max(64),
-  pin: z.string().regex(/^\d{4}$/, 'Choisis un code PIN à 4 chiffres.'),
-  email: z
-    .string()
-    .trim()
-    .email('Adresse email invalide.')
-    .optional()
-    .or(z.literal('')),
+  email: z.string().trim().email('Adresse email valide requise pour recevoir ton mot de passe provisoire.'),
+  pin: z.string().regex(/^\d{4}$/).optional(),
 });
+
+function generateTemporaryPassword(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+  let out = '';
+  for (let i = 0; i < 8; i += 1) {
+    out += alphabet[crypto.randomInt(0, alphabet.length)];
+  }
+  return out;
+}
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const body = await req.json().catch(() => null);
@@ -40,23 +46,31 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
+  const fallbackPin = parsed.data.pin ?? String(crypto.randomInt(1000, 10000));
   const student = await store.registerStudentWithPin(
     cls.id,
     parsed.data.displayName,
-    parsed.data.pin,
+    fallbackPin,
   );
 
-  const studentEmail = parsed.data.email?.trim() || '';
-  const emailResult = studentEmail
-    ? await sendStudentCredentialsEmail({
-        email: studentEmail,
-        displayName: student.displayName,
-        identifier: student.identifier,
-        classCode: cls.code,
-        className: cls.name,
-        pin: parsed.data.pin,
-      })
-    : { sent: false };
+  const temporaryPassword = generateTemporaryPassword();
+  await store.updateStudentPassword(
+    student.id,
+    hashPassword(temporaryPassword),
+    true,
+  );
+  await store.updateStudentBilling(student.id, {
+    email: parsed.data.email.trim().toLowerCase(),
+  });
+
+  const emailResult = await sendStudentCredentialsEmail({
+    email: parsed.data.email.trim().toLowerCase(),
+    displayName: student.displayName,
+    identifier: student.identifier,
+    classCode: cls.code,
+    className: cls.name,
+    temporaryPassword,
+  });
 
   const token = createSessionToken({
     role: 'student',
@@ -74,6 +88,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         classId: cls.id,
         classCode: cls.code,
         className: cls.name,
+        mustChangePassword: true,
       },
       emailSent: emailResult.sent,
     },

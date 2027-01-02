@@ -39,8 +39,8 @@ const LEVEL_CARDS = [
   {
     badge: 'Troisième · DNB',
     title: 'Diplôme National du Brevet',
-    count: '145 ex. · 28 archétypes',
-    summary: 'Automatismes, arithmétique PGCD, calcul littéral, fonctions, Pythagore, Thalès et Scratch.',
+    count: '170 ex. · 28 archétypes',
+    summary: 'Automatismes, facteurs premiers, calcul littéral, fonctions, Pythagore, Thalès et Scratch.',
     pillClass: 'bg-teal-500/20 text-teal-200 border-teal-400/20',
   },
 ] as const;

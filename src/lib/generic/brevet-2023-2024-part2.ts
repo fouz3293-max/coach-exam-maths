@@ -5,7 +5,7 @@ const CREATED = '2026-12-31T18:50:00.000Z';
 export const BREVET_2023_2024_PART2: readonly Exercise[] = [
   {
     id: 'dnb-2024-polynesie-ex1',
-    title: 'Polynésie Juin 2024 — Exercice 1 : QCM (Pythagore, ratio 10:6:2, PGCD 408 et 168)',
+    title: 'Polynésie Juin 2024 — Exercice 1 : QCM (Pythagore, ratio 10:6:2, diviseurs communs 408 et 168)',
     year: 2024,
     center: 'Polynésie',
     day: 'Juin',
@@ -16,16 +16,16 @@ export const BREVET_2023_2024_PART2: readonly Exercise[] = [
     genericSourceLabel: 'Source : APMEP — DNB Série générale (Polynésie, 27 juin 2024)',
     genericUrl: 'https://www.apmep.fr/Brevets-2024',
     context:
-      "Questionnaire à choix multiples portant sur la réciproque du théorème de Pythagore, la proportionnalité (ratio) et le PGCD.",
+      "Questionnaire à choix multiples portant sur la réciproque du théorème de Pythagore, la proportionnalité (ratio) et les diviseurs communs.",
     units: [
       {
         id: 'dnb-2024-poly-ex1-u1',
         exerciseId: 'dnb-2024-polynesie-ex1',
         orderIndex: 0,
-        label: 'Questions 1, 4 et 5 (Triangle 20-21-29, ratio cocktail, PGCD 408/168)',
+        label: 'Questions 1, 4 et 5 (Triangle 20-21-29, ratio cocktail, diviseur commun 408/168)',
         prompt:
           "1) $ABC$ est un triangle tel que $AB = 20\\text{ cm}$, $BC = 21\\text{ cm}$ et $AC = 29\\text{ cm}$. Est-il rectangle, et en quel sommet ?\n2) Le cocktail Bora-Bora contient ananas, passion et citron dans le ratio $10 : 6 : 2$. Pour $90\\text{ cL}$ de cocktail, quel volume de jus de fruit de la passion faut-il ?\n3) Un maraîcher veut répartir $408$ pommes et $168$ poires en sacs identiques. Quel est le plus grand nombre de sacs possible ?",
-        admittedPrerequisites: 'Réciproque de Pythagore, ratio et PGCD.',
+        admittedPrerequisites: 'Réciproque de Pythagore, ratio et décomposition en facteurs premiers.',
         primaryArchetypeId: 'algo_qcm_multi_themes',
         maxPoints: 20,
         hints: [
@@ -33,7 +33,7 @@ export const BREVET_2023_2024_PART2: readonly Exercise[] = [
           'Somme des parts du ratio : $10 + 6 + 2 = 18$.',
         ],
         officialSolution:
-          "1) $AB^2 + BC^2 = 400 + 441 = 841 = 29^2 = AC^2$. D'après la réciproque de Pythagore, $ABC$ est rectangle en $B$.\n2) $10 + 6 + 2 = 18$ parts ; $90 \\div 18 = 5\\text{ cL}$ par part, donc $6 \\times 5 = 30\\text{ cL}$ de jus de passion.\n3) $408 = 24 \\times 17$ et $168 = 24 \\times 7$, donc $\\text{PGCD}(408, 168) = 24$ sacs.",
+          "1) $AB^2 + BC^2 = 400 + 441 = 841 = 29^2 = AC^2$. D'après la réciproque de Pythagore, $ABC$ est rectangle en $B$.\n2) $10 + 6 + 2 = 18$ parts ; $90 \\div 18 = 5\\text{ cL}$ par part, donc $6 \\times 5 = 30\\text{ cL}$ de jus de passion.\n3) $408 = 24 \\times 17$ et $168 = 24 \\times 7$, donc le plus grand diviseur commun à $408$ et $168$ est $24$ sacs.",
       },
     ],
     createdAt: CREATED,

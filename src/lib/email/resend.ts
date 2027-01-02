@@ -132,14 +132,19 @@ export async function sendStudentCredentialsEmail(input: {
   identifier: string;
   classCode: string;
   className: string;
-  pin: string;
+  temporaryPassword?: string;
+  pin?: string;
 }): Promise<EmailSendResult> {
   const loginUrl = `${getAppBaseUrl()}/eleve/connexion`;
   const safeName = escapeHtml(input.displayName);
   const safeIdentifier = escapeHtml(input.identifier);
   const safeClassCode = escapeHtml(input.classCode);
   const safeClassName = escapeHtml(input.className);
-  const safePin = escapeHtml(input.pin);
+  const secretValue = input.temporaryPassword ?? input.pin ?? '';
+  const safeSecret = escapeHtml(secretValue);
+  const secretLabel = input.temporaryPassword
+    ? 'Mot de passe provisoire (à changer après connexion)'
+    : 'Code PIN';
   const safeUrl = escapeHtml(loginUrl);
 
   const html = `
@@ -153,8 +158,13 @@ export async function sendStudentCredentialsEmail(input: {
         <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; font-family: monospace; font-size: 13px; line-height: 1.7;">
           <div>Code classe : <strong>${safeClassCode}</strong></div>
           <div>Nom d'utilisateur / Identifiant : <strong>${safeIdentifier}</strong></div>
-          <div>Code PIN : <strong>${safePin}</strong></div>
+          <div>${secretLabel} : <strong>${safeSecret}</strong></div>
         </div>
+        ${
+          input.temporaryPassword
+            ? '<p style="font-size: 12px; color: #475569;">À ta première connexion, il te sera demandé de choisir un nouveau mot de passe personnel.</p>'
+            : ''
+        }
         <p style="margin-top: 20px;">
           <a href="${safeUrl}" style="display: inline-block; background: #2563eb; color: #ffffff; text-decoration: none; padding: 10px 18px; border-radius: 8px; font-weight: 600;">
             Accéder à mon entraînement →
@@ -170,7 +180,7 @@ export async function sendStudentCredentialsEmail(input: {
     `Ton accès à la classe ${input.className} sur Coach Maths est prêt :`,
     `Code classe : ${input.classCode}`,
     `Nom d'utilisateur / Identifiant : ${input.identifier}`,
-    `Code PIN : ${input.pin}`,
+    `${secretLabel} : ${secretValue}`,
     `Connexion : ${loginUrl}`,
   ].join('\n');
 

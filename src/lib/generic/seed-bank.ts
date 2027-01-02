@@ -26,6 +26,7 @@ import { BREVET_2022_2025_PART3 } from './brevet-2022-2025-part3';
 import { BREVET_2022_2026_PART4 } from './brevet-2022-2026-part4';
 import { BREVET_2022_2026_PART5 } from './brevet-2022-2026-part5';
 import { BREVET_COMPLET } from './brevet-complet';
+import { BREVET_2026_SUPPLEMENT } from './brevet-2026-supplement';
 import { PREMIERE_GEN_COMPLET } from './premiere-gen-complet';
 import { PREMIERE_TECHNO_COMPLET } from './premiere-techno-complet';
 
@@ -1402,6 +1403,7 @@ export const SEED_EXERCISES: readonly Exercise[] = [
   ...BREVET_2022_2026_PART4,
   ...BREVET_2022_2026_PART5,
   ...BREVET_COMPLET,
+  ...BREVET_2026_SUPPLEMENT,
   ...PREMIERE_GEN_COMPLET,
   ...PREMIERE_TECHNO_COMPLET,
 ];

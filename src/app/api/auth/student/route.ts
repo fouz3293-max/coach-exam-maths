@@ -13,11 +13,16 @@ import {
 } from '@/lib/auth/rate-limit';
 import { jsonError } from '@/lib/api/guards';
 
-const StudentLoginSchema = z.object({
-  classCode: z.string().min(2).max(32),
-  identifier: z.string().min(1).max(64),
-  pin: z.string().regex(/^\d{4}$/, 'Le code PIN doit comporter 4 chiffres.'),
-});
+const StudentLoginSchema = z
+  .object({
+    classCode: z.string().min(2).max(32),
+    identifier: z.string().min(1).max(64),
+    password: z.string().min(4).max(128).optional(),
+    pin: z.string().min(4).max(128).optional(),
+  })
+  .refine((d) => Boolean(d.password || d.pin), {
+    message: 'Mot de passe requis.',
+  });
 
 function formatAuthBackendError(err: unknown): { message: string; status: number } {
   const raw = err instanceof Error ? err.message : String(err);
@@ -60,13 +65,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     );
   }
 
+  const secret = (parsed.data.password ?? parsed.data.pin ?? '').trim();
   let student;
   try {
     const store = getDataStore();
     student = await store.authenticateStudent(
       parsed.data.classCode,
       parsed.data.identifier,
-      parsed.data.pin,
+      secret,
     );
   } catch (err) {
     const formatted = formatAuthBackendError(err);
@@ -76,7 +82,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   if (!student) {
     recordAuthFailure(rateKey);
     return jsonError(
-      'Code classe, identifiant ou PIN incorrect. Vérifie ta carte d’accès.',
+      'Code classe, identifiant ou mot de passe incorrect.',
       401,
     );
   }

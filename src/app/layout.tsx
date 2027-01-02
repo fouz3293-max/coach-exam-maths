@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import 'katex/dist/katex.min.css';
 import './globals.css';
+import { AccessibilityMenu } from '@/components/AccessibilityMenu';
 
 export const metadata: Metadata = {
   title: 'Coach Maths — Bac Terminale & Brevet 3ème',
@@ -25,6 +26,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen bg-[#f4f7fb] text-slate-900 antialiased selection:bg-blue-600 selection:text-white">
         {children}
+        <AccessibilityMenu />
       </body>
     </html>
   );

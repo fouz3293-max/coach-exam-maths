@@ -98,6 +98,11 @@ export interface DataStore {
   getStudentById(studentId: string): Promise<Student | null>;
   bulkCreateStudents(classId: string, names: readonly string[]): Promise<Student[]>;
   registerStudentWithPin(classId: string, displayName: string, pin: string): Promise<Student>;
+  updateStudentPassword(
+    studentId: string,
+    passwordHash: string,
+    mustChangePassword: boolean,
+  ): Promise<Student | null>;
   resetStudentPin(studentId: string): Promise<Student | null>;
   authenticateStudent(classCode: string, identifier: string, pin: string): Promise<Student | null>;
 

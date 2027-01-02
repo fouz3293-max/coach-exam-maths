@@ -83,6 +83,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
           className: cls?.name ?? 'Classe',
           classCode: cls?.code ?? '',
           level: studentLevel,
+          mustChangePassword: Boolean(student.mustChangePassword),
         }
       : null,
     stats,

@@ -48,6 +48,7 @@ interface DashboardPayload {
     className: string;
     classCode: string;
     level?: ExamLevel;
+    mustChangePassword?: boolean;
   } | null;
   stats: StudentStats;
   archetypes: Archetype[];
@@ -78,6 +79,42 @@ export default function StudentDashboardPage() {
   const [activeVideoArchetype, setActiveVideoArchetype] =
     useState<Archetype | null>(null);
   const [canReturnToAdmin, setCanReturnToAdmin] = useState(false);
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [pwError, setPwError] = useState<string | null>(null);
+  const [pwSaving, setPwSaving] = useState(false);
+
+  const handlePasswordChange = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPassword.length < 6) {
+      setPwError('Le mot de passe doit contenir au moins 6 caractères.');
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setPwError('Les deux mots de passe ne correspondent pas.');
+      return;
+    }
+    setPwSaving(true);
+    setPwError(null);
+    try {
+      const res = await fetch('/api/auth/student/password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ newPassword }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error || 'Erreur');
+      setData((prev) =>
+        prev && prev.student
+          ? { ...prev, student: { ...prev.student, mustChangePassword: false } }
+          : prev,
+      );
+    } catch (err) {
+      setPwError(err instanceof Error ? err.message : 'Erreur lors du changement.');
+    } finally {
+      setPwSaving(false);
+    }
+  };
 
   const loadJep = () => {
     fetch('/api/student/jep')
@@ -212,6 +249,62 @@ export default function StudentDashboardPage() {
           </button>
         </div>
       </header>
+
+      {data.student?.mustChangePassword && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/70 p-4 backdrop-blur-xs">
+          <form
+            onSubmit={handlePasswordChange}
+            className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
+          >
+            <h2 className="font-editorial text-2xl font-bold text-slate-900">
+              Choisis ton nouveau mot de passe
+            </h2>
+            <p className="mt-1 text-xs text-slate-600">
+              Tu es connecté avec un mot de passe provisoire. Définis maintenant ton mot de passe personnel (6 caractères minimum).
+            </p>
+            <div className="mt-4 space-y-3">
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Nouveau mot de passe
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-700">
+                  Confirmer le mot de passe
+                </label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                />
+              </div>
+              {pwError && (
+                <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+                  {pwError}
+                </p>
+              )}
+              <button
+                type="submit"
+                disabled={pwSaving}
+                className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+              >
+                {pwSaving ? 'Enregistrement...' : 'Enregistrer mon mot de passe →'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {data.billing && !data.billing.hasFullAccess && (
         <div className="flex flex-col justify-between gap-3 rounded-2xl border border-amber-300 bg-amber-50 px-5 py-4 text-sm text-amber-950 sm:flex-row sm:items-center">

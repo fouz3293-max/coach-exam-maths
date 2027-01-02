@@ -11,14 +11,13 @@ export default function StudentLoginPage() {
   const [identifier, setIdentifier] = useState('');
   const [displayName, setDisplayName] = useState('');
   const [email, setEmail] = useState('');
-  const [pin, setPin] = useState('');
+  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [createdInfo, setCreatedInfo] = useState<{
     identifier: string;
     classCode: string;
     className: string;
-    pin: string;
     emailSent?: boolean;
   } | null>(null);
 
@@ -31,8 +30,8 @@ export default function StudentLoginPage() {
         tab === 'login' ? '/api/auth/student' : '/api/auth/student/register';
       const payload =
         tab === 'login'
-          ? { classCode, identifier, pin }
-          : { classCode, displayName, pin, email: email.trim() || undefined };
+          ? { classCode, identifier, password }
+          : { classCode, displayName, email: email.trim() };
 
       const res = await fetch(endpoint, {
         method: 'POST',
@@ -77,7 +76,6 @@ export default function StudentLoginPage() {
           identifier: data.student.identifier,
           classCode: data.student.classCode,
           className: data.student.className,
-          pin,
           emailSent: data.emailSent,
         });
       } else {
@@ -107,7 +105,7 @@ export default function StudentLoginPage() {
             Espace Élève
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Connexion par code classe et PIN à 4 chiffres (email optionnel pour recevoir tes codes).
+            Connexion par code classe, identifiant et mot de passe (mot de passe provisoire envoyé par email à l’inscription).
           </p>
 
           {!createdInfo && (
@@ -149,7 +147,7 @@ export default function StudentLoginPage() {
                 Ton accès a bien été créé dans {createdInfo.className} !
               </div>
               <p className="text-xs text-emerald-800">
-                Note bien ces 3 informations pour tes prochaines connexions :
+                Note bien ces informations pour tes prochaines connexions :
               </p>
               <div className="space-y-1.5 rounded-lg border border-emerald-200 bg-white p-3 font-mono text-xs">
                 <div>
@@ -158,15 +156,12 @@ export default function StudentLoginPage() {
                 <div>
                   Identifiant : <strong>{createdInfo.identifier}</strong>
                 </div>
-                <div>
-                  Code PIN : <strong>{createdInfo.pin}</strong>
-                </div>
               </div>
-              {createdInfo.emailSent && (
-                <p className="text-xs font-medium text-emerald-800">
-                  Un email récapitulatif avec ton identifiant et ton PIN vient d’être envoyé.
-                </p>
-              )}
+              <p className="text-xs font-medium text-emerald-800">
+                {createdInfo.emailSent
+                  ? 'Un email avec ton identifiant et ton mot de passe provisoire vient d’être envoyé. Tu pourras le modifier dès ton entrée.'
+                  : 'Ton accès est prêt. Tu vas être invité à définir ton mot de passe personnel.'}
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -225,10 +220,11 @@ export default function StudentLoginPage() {
                   </div>
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                      Email (optionnel — pour recevoir tes codes)
+                      Email (pour recevoir ton mot de passe provisoire)
                     </label>
                     <input
                       type="email"
+                      required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="prenom.nom@exemple.fr"
@@ -238,23 +234,21 @@ export default function StudentLoginPage() {
                 </>
               )}
 
-              <div>
-                <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
-                  {tab === 'login'
-                    ? 'Code PIN (4 chiffres)'
-                    : 'Choisis ton Code PIN (4 chiffres)'}
-                </label>
-                <input
-                  type="password"
-                  inputMode="numeric"
-                  maxLength={4}
-                  required
-                  value={pin}
-                  onChange={(e) => setPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                  placeholder="••••"
-                  className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm tracking-widest focus:border-blue-600 focus:outline-none"
-                />
-              </div>
+              {tab === 'login' && (
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-slate-600">
+                    Mot de passe
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-blue-600 focus:outline-none"
+                  />
+                </div>
+              )}
 
               {error && (
                 <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-800">

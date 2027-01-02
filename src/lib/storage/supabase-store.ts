@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
+import { hashPassword } from './local-store';
 import type {
   AiEvaluation,
   Archetype,
@@ -121,6 +122,8 @@ export class SupabaseDataStore implements DataStore {
       identifier: row.identifier as string,
       displayName: row.display_name as string,
       pin: row.pin as string,
+      passwordHash: (row.password_hash as string | null) ?? undefined,
+      mustChangePassword: Boolean(row.must_change_password),
       billingType: (row.billing_type as Student['billingType'] | null) ?? 'school',
       subscriptionStatus: (row.subscription_status as SubscriptionStatus | null) ?? 'none',
       plan: (row.plan as BillingPlan | null) ?? undefined,
@@ -325,14 +328,7 @@ export class SupabaseDataStore implements DataStore {
         `Supabase students query failed (${error.code ?? 'unknown'}): ${error.message}`,
       );
     }
-    return (data ?? []).map((r) => ({
-      id: r.id as string,
-      classId: r.class_id as string,
-      identifier: r.identifier as string,
-      displayName: r.display_name as string,
-      pin: r.pin as string,
-      createdAt: r.created_at as string,
-    }));
+    return (data ?? []).map((r) => this.mapStudent(r));
   }
 
   async registerStudentWithPin(
@@ -453,14 +449,37 @@ export class SupabaseDataStore implements DataStore {
     const norm = normalizeIdentifier(identifier);
     const lower = identifier.trim().toLowerCase();
     return (
-      students.find(
-        (s) =>
-          s.pin === pin.trim() &&
-          (s.identifier.toLowerCase() === norm ||
-            s.identifier.toLowerCase() === lower ||
-            s.displayName.toLowerCase() === lower),
-      ) ?? null
+      students.find((s) => {
+        const idMatch =
+          s.identifier.toLowerCase() === norm ||
+          s.identifier.toLowerCase() === lower ||
+          s.displayName.toLowerCase() === lower;
+        if (!idMatch) return false;
+        const candidate = pin.trim();
+        if (s.passwordHash) {
+          return s.passwordHash === hashPassword(candidate);
+        }
+        return s.pin === candidate;
+      }) ?? null
     );
+  }
+
+  async updateStudentPassword(
+    studentId: string,
+    passwordHash: string,
+    mustChangePassword: boolean,
+  ): Promise<Student | null> {
+    const { data, error } = await this.admin
+      .from('students')
+      .update({
+        password_hash: passwordHash,
+        must_change_password: mustChangePassword,
+      })
+      .eq('id', studentId)
+      .select('*')
+      .maybeSingle();
+    if (error || !data) return null;
+    return this.mapStudent(data);
   }
 
   async listArchetypes(): Promise<Archetype[]> {
@@ -1382,6 +1401,7 @@ export class SupabaseDataStore implements DataStore {
       id: row.id as string,
       name: row.name as string,
       city: (row.city as string | null) ?? '',
+      rne: (row.rne as string | null) ?? undefined,
       contactEmail: row.contact_email as string,
       inviteCode: row.invite_code as string,
       licenseStatus: (row.license_status as SubscriptionStatus) ?? 'active',
@@ -1427,6 +1447,7 @@ export class SupabaseDataStore implements DataStore {
       .insert({
         name: input.name,
         city: input.city,
+        rne: input.rne ?? null,
         contact_email: input.contactEmail,
         invite_code: input.inviteCode.trim().toUpperCase(),
         license_status: input.licenseStatus,

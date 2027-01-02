@@ -12,6 +12,7 @@ export default function AdminSchoolsPage() {
 
   const [name, setName] = useState('');
   const [city, setCity] = useState('');
+  const [rne, setRne] = useState('');
   const [contactEmail, setContactEmail] = useState('');
   const [inviteCode, setInviteCode] = useState('');
   const [maxStudents, setMaxStudents] = useState(250);
@@ -48,6 +49,7 @@ export default function AdminSchoolsPage() {
         body: JSON.stringify({
           name,
           city,
+          rne: rne.trim() || undefined,
           contactEmail,
           inviteCode: inviteCode.trim() || undefined,
           maxStudents: Number(maxStudents) || 250,
@@ -58,6 +60,7 @@ export default function AdminSchoolsPage() {
       if (!res.ok) throw new Error(data?.error || 'Erreur création');
       setName('');
       setCity('');
+      setRne('');
       setContactEmail('');
       setInviteCode('');
       await loadData();
@@ -118,6 +121,13 @@ export default function AdminSchoolsPage() {
             onChange={(e) => setCity(e.target.value)}
             placeholder="Ville (ex. Doha / Paris)"
             className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          />
+          <input
+            type="text"
+            value={rne}
+            onChange={(e) => setRne(e.target.value.toUpperCase())}
+            placeholder="Code RNE (opt., ex. 0750654A)"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm uppercase"
           />
           <input
             type="email"

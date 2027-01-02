@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { computeStudentStats } from '@/domain/mastery';
 import { getDataStore } from '@/lib/storage';
-import { requireTeacher, jsonError } from '@/lib/api/guards';
+import { requireTeacher } from '@/lib/api/guards';
+import { hasTeacherFullAccess } from '@/lib/billing/access';
 
 function escapeCsvCell(value: string | number | null): string {
   const raw = value === null ? '' : String(value);
@@ -153,11 +154,40 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
     });
   }
 
+  const teacher = await store.getTeacherById(auth.session.teacherId);
+  const school = teacher?.schoolId
+    ? await store.getSchoolById(teacher.schoolId)
+    : null;
+  const teacherHasAccess = hasTeacherFullAccess(teacher, school);
+
   const studentNameById = new Map(students.map((s) => [s.id, s.displayName]));
   const recentAttempts = attempts.slice(0, 20).map((a) => ({
     ...a,
     studentDisplayName: studentNameById.get(a.studentId) ?? 'Élève',
   }));
+
+  // SACADO-inspired Needs Groups & At-Risk Alerts
+  const needsGroups = {
+    tres_satisfaisant: [] as Array<{ id: string; displayName: string; score: number }>,
+    satisfaisant: [] as Array<{ id: string; displayName: string; score: number }>,
+    fragile: [] as Array<{ id: string; displayName: string; score: number }>,
+    a_besoins: [] as Array<{ id: string; displayName: string; score: number }>,
+  };
+  const atRiskStudents: Array<{ id: string; displayName: string; score: number }> = [];
+
+  for (const r of studentRows) {
+    if (r.stats.estimatedBacScore === null) continue;
+    const pct = Math.round((r.stats.estimatedBacScore / 20) * 100);
+    const entry = { id: r.student.id, displayName: r.student.displayName, score: pct };
+    if (pct >= 80) needsGroups.tres_satisfaisant.push(entry);
+    else if (pct >= 65) needsGroups.satisfaisant.push(entry);
+    else if (pct >= 50) needsGroups.fragile.push(entry);
+    else needsGroups.a_besoins.push(entry);
+
+    if (pct < 55 && r.stats.totalGradedAttempts >= 2) {
+      atRiskStudents.push(entry);
+    }
+  }
 
   return NextResponse.json({
     classes,
@@ -172,5 +202,14 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
       activeStudentsLast7d,
     },
     recentAttempts,
+    needsGroups,
+    atRiskStudents,
+    billing: {
+      hasFullAccess: teacherHasAccess,
+      schoolName: school?.name ?? null,
+      schoolRne: school?.rne ?? null,
+      licenseStatus: school?.licenseStatus ?? teacher?.subscriptionStatus ?? 'none',
+      expiresAt: school?.expiresAt ?? teacher?.currentPeriodEnd ?? null,
+    },
   });
 }

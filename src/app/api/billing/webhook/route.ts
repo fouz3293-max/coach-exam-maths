@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { getDataStore } from '@/lib/storage';
+import { hashPassword } from '@/lib/storage/local-store';
 import { verifyStripeWebhookSignature } from '@/lib/billing/stripe';
 import {
   sendStudentCredentialsEmail,
@@ -99,10 +100,14 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
         });
       } else {
         const cls = await store.ensureIndividualClassForLevel(level);
-        const pin = meta.pin && /^\d{4}$/.test(meta.pin)
-          ? meta.pin
-          : String(crypto.randomInt(1000, 10000));
-        student = await store.registerStudentWithPin(cls.id, displayName, pin);
+        const fallbackPin = String(crypto.randomInt(1000, 10000));
+        const tempPassword = crypto.randomBytes(5).toString('base64url').slice(0, 8);
+        student = await store.registerStudentWithPin(cls.id, displayName, fallbackPin);
+        await store.updateStudentPassword(
+          student.id,
+          hashPassword(tempPassword),
+          true,
+        );
         await store.updateStudentBilling(student.id, {
           billingType: 'individual',
           subscriptionStatus: 'active',
@@ -119,7 +124,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
             identifier: student.identifier,
             classCode: cls.code,
             className: cls.name,
-            pin,
+            temporaryPassword: tempPassword,
           });
         }
       }

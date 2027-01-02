@@ -971,15 +971,38 @@ export class LocalJsonDataStore implements DataStore {
     const normInput = normalizeIdentifier(identifier);
     const trimmedInput = identifier.trim().toLowerCase();
     return (
-      state.students.find(
-        (s) =>
-          s.classId === cls.id &&
-          s.pin === pin.trim() &&
-          (s.identifier.toLowerCase() === normInput ||
-            s.identifier.toLowerCase() === trimmedInput ||
-            s.displayName.toLowerCase() === trimmedInput),
-      ) ?? null
+      state.students.find((s) => {
+        if (s.classId !== cls.id) return false;
+        const idMatch =
+          s.identifier.toLowerCase() === normInput ||
+          s.identifier.toLowerCase() === trimmedInput ||
+          s.displayName.toLowerCase() === trimmedInput;
+        if (!idMatch) return false;
+        const candidate = pin.trim();
+        if (s.passwordHash) {
+          return s.passwordHash === hashPassword(candidate);
+        }
+        return s.pin === candidate;
+      }) ?? null
     );
+  }
+
+  async updateStudentPassword(
+    studentId: string,
+    passwordHash: string,
+    mustChangePassword: boolean,
+  ): Promise<Student | null> {
+    return this.mutate((state) => {
+      const idx = state.students.findIndex((s) => s.id === studentId);
+      if (idx === -1) return null;
+      const updated: Student = {
+        ...state.students[idx],
+        passwordHash,
+        mustChangePassword,
+      };
+      state.students[idx] = updated;
+      return updated;
+    });
   }
 
   async listArchetypes(): Promise<Archetype[]> {

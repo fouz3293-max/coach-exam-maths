@@ -6,6 +6,7 @@ import { getDataStore } from '@/lib/storage';
 const CreateSchoolSchema = z.object({
   name: z.string().trim().min(2, 'Nom de l’établissement requis.').max(120),
   city: z.string().trim().max(80).default(''),
+  rne: z.string().trim().max(16).optional(),
   contactEmail: z.string().trim().email('Email de contact invalide.'),
   inviteCode: z
     .string()
@@ -68,6 +69,7 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     const school = await store.createSchool({
       name: parsed.data.name,
       city: parsed.data.city,
+      rne: parsed.data.rne || undefined,
       contactEmail: parsed.data.contactEmail,
       inviteCode,
       licenseStatus: 'active',

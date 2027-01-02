@@ -5,23 +5,23 @@ export const BREVET_ARCHETYPES: readonly Archetype[] = [
   {
     id: 'nombres_arithmetique_pgcd',
     theme: 'nombres',
-    title: 'Arithmétique : Facteurs premiers & PGCD (partage maximal)',
-    shortTitle: 'Facteurs premiers & PGCD',
+    title: 'Arithmétique : Facteurs premiers & diviseurs communs (partage maximal)',
+    shortTitle: 'Facteurs premiers & diviseurs',
     typicalPoints: 4,
     description:
       'Décomposer un entier en produit de facteurs premiers, tester la divisibilité et trouver le plus grand diviseur commun pour un partage maximal équitable.',
     scaffoldTemplate:
-      "1) Décomposition en facteurs premiers : ... = ...\n2) Le nombre maximal de lots est le PGCD de ... et ..., soit ...\n3) Composition de chaque lot : ... ÷ ... = ... et ... ÷ ... = ...",
+      "1) Décomposition en facteurs premiers : ... = ...\n2) Le nombre maximal de lots est le plus grand diviseur commun à ... et ..., soit ...\n3) Composition de chaque lot : ... ÷ ... = ... et ... ÷ ... = ...",
     criteria: [
       { id: 'c1', label: 'Décomposition en produit de facteurs premiers exacte', weight: 30, blocking: true },
-      { id: 'c2', label: 'Identification du PGCD (ou diviseur commun maximal)', weight: 35, blocking: true },
+      { id: 'c2', label: 'Identification du plus grand diviseur commun', weight: 35, blocking: true },
       { id: 'c3', label: 'Calcul exact de la composition de chaque lot', weight: 25, blocking: false },
       { id: 'c4', label: 'Phrase de conclusion contextualisée', weight: 10, blocking: false },
     ],
     errorCodes: [
       { code: 'ARITH_NON_PRIME', label: 'Facteur non premier dans la décomposition', reminder: 'Tous les facteurs doivent être des nombres premiers (2, 3, 5, 7, 11, 13...) : remplace 4 par 2² ou 9 par 3².' },
-      { code: 'ARITH_WRONG_PGCD', label: 'PGCD inexact (ou confusion avec PPCM)', reminder: 'Pour le PGCD, prends les facteurs premiers COMMUNS avec le PLUS PETIT exposant.' },
-      { code: 'ARITH_NO_COMPOSITION', label: 'Composition du lot oubliée', reminder: 'N’oublie pas de diviser chaque quantité initiale par le PGCD pour donner le contenu d’un lot.' },
+      { code: 'ARITH_WRONG_PGCD', label: 'Plus grand diviseur commun inexact', reminder: 'Pour trouver le plus grand diviseur commun, prends les facteurs premiers COMMUNS avec le PLUS PETIT exposant.' },
+      { code: 'ARITH_NO_COMPOSITION', label: 'Composition du lot oubliée', reminder: 'N’oublie pas de diviser chaque quantité initiale par le nombre de lots pour donner le contenu d’un lot.' },
     ],
   },
   {
